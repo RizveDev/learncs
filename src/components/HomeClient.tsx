@@ -32,6 +32,7 @@ import { ROLES } from "@/data/roles";
 import { TOPIC_CATEGORIES } from "@/data/topics";
 import type { RoleItem } from "@/types/content";
 import { RichText } from "./RichText";
+import { HeroSideDecor, PageSideRails } from "./HomeSideDecor";
 
 const ROLE_ACCENT: Record<string, { iconBg: string; bar: string; hover: string }> = {
   violet: { iconBg: "bg-violet-500/15 text-violet-600 dark:text-violet-400", bar: "bg-violet-500", hover: "hover:border-violet-500/70" },
@@ -83,10 +84,11 @@ export function HomeClient() {
   const plannedRoles = ROLES.filter((r) => r.status === "planned").length;
 
   return (
-    <div className="space-y-16 pb-20">
+    <div className="relative overflow-x-clip space-y-16 pb-20">
       {/* Universal Hero */}
-      <section className="viz-grid border-b border-[var(--border)] bg-gradient-to-b from-emerald-500/6 via-transparent to-transparent">
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-8 sm:py-20 text-center space-y-6">
+      <section className="relative overflow-x-clip viz-grid border-b border-[var(--border)] bg-gradient-to-b from-emerald-500/6 via-transparent to-transparent">
+        <HeroSideDecor />
+        <div className="relative z-10 mx-auto max-w-6xl px-4 py-14 sm:px-8 sm:py-20 text-center space-y-6">
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -144,8 +146,12 @@ export function HomeClient() {
         </div>
       </section>
 
-      {/* Primary Section 1: Job Role Roadmaps */}
-      <section className="mx-auto max-w-6xl px-4 sm:px-8 space-y-6">
+      {/* Main Homepage Sections with Flanking Tech & Coding Side Rails */}
+      <div className="relative space-y-16">
+        <PageSideRails />
+
+        {/* Primary Section 1: Job Role Roadmaps */}
+        <section className="relative z-10 mx-auto max-w-6xl px-4 sm:px-8 space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <div className="inline-flex items-center gap-1.5 font-mono-code text-xs font-bold text-emerald-600 dark:text-emerald-400">
@@ -237,7 +243,7 @@ export function HomeClient() {
       </section>
 
       {/* Primary Section 2: Standalone Topics & Languages */}
-      <section className="mx-auto max-w-6xl px-4 sm:px-8 space-y-6">
+      <section className="relative z-10 mx-auto max-w-6xl px-4 sm:px-8 space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <div className="inline-flex items-center gap-1.5 font-mono-code text-xs font-bold text-cyan-600 dark:text-cyan-400">
@@ -296,7 +302,7 @@ export function HomeClient() {
       </section>
 
       {/* Side-by-Side Explainer Card: .NET Top-Level Engineer vs System Architect */}
-      <section className="mx-auto max-w-6xl px-4 sm:px-8 space-y-5">
+      <section className="relative z-10 mx-auto max-w-6xl px-4 sm:px-8 space-y-5">
         <div className="text-center space-y-1.5">
           <div className="inline-flex items-center gap-1.5 font-mono-code text-xs font-bold text-amber-600 dark:text-amber-400">
             <Scale className="h-4 w-4" />
@@ -426,7 +432,7 @@ export function HomeClient() {
       </section>
 
       {/* Clean Quick Links Strip: Practice, Projects, Dashboard */}
-      <section className="mx-auto max-w-6xl px-4 sm:px-8">
+      <section className="relative z-10 mx-auto max-w-6xl px-4 sm:px-8">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[
             {
@@ -474,6 +480,7 @@ export function HomeClient() {
           })}
         </div>
       </section>
+      </div>
     </div>
   );
 }
