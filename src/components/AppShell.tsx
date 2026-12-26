@@ -175,7 +175,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Cpu className="h-4 w-4" />
               </span>
               <span className="text-base">
-                Sys<span className="text-emerald-600 dark:text-emerald-400">Learn</span>
+                Learn<span className="text-emerald-600 dark:text-emerald-400">CS</span>
               </span>
             </Link>
 

@@ -1,10 +1,10 @@
--- SysLearn v2 — Supabase Postgres Schema with Row Level Security (RLS)
+-- LearnCS — Supabase Postgres Schema with Row Level Security (RLS)
 -- Run this once in your Supabase SQL Editor to enable cloud accounts & public /u/[username] profiles.
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   username text unique not null check (char_length(username) >= 3),
-  display_name text not null default 'SysLearn Learner',
+  display_name text not null default 'LearnCS Learner',
   bio text not null default '',
   target_role text not null default 'Systems & AI Security Engineer',
   is_public boolean not null default true,

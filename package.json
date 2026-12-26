@@ -1,5 +1,5 @@
 {
-  "name": "syslearn-platform",
+  "name": "learncs-platform",
   "version": "1.0.0",
   "private": true,
   "description": "Bilingual (Bangla + English) interactive Systems Engineering learning platform with step-by-step visualizers and C / Rust / C# comparisons.",

@@ -70,7 +70,7 @@ export function DashboardClient() {
     const blob = new Blob([exportProgressJson()], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `syslearn-progress-${profile.username}.json`;
+    a.download = `learncs-progress-${profile.username}.json`;
     a.click();
     setMsg(lang === "bn" ? "ব্যাকআপ ডাউনলোড হয়েছে!" : "Backup downloaded!");
   };

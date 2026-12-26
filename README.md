@@ -1,4 +1,4 @@
-# SysLearn v2 — Interactive Systems, Network & AI-Era Security Platform
+# LearnCS — Interactive Computer Science, Systems & Science Platform
 
 A bilingual (**বাংলা + English**) Next.js 15 platform combining the best patterns from `roadmap.sh`, `VisuAlgo`, `NeetCode`, `PortSwigger Web Security Academy`, and `samwho.dev` — built to take learners from bare bytes to **Systems Engineering, Network Engineering & AI-Era Cybersecurity**.
 

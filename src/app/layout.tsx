@@ -13,9 +13,9 @@ const hind = Hind_Siliguri({
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
 
 export const metadata: Metadata = {
-  title: "SysLearn — Interactive Systems Engineering (C · Rust · C#)",
+  title: "LearnCS — Interactive Computer Science, Systems & Science",
   description:
-    "Bilingual (বাংলা + English) visual learning platform for memory safety, pointers, OS virtual memory, concurrency, and systems architecture.",
+    "Bilingual (বাংলা + English) visual learning platform from fundamentals to mastery — Computer Science, Systems Engineering (C · Rust · C#), DSA, Security, and beyond.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

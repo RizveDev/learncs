@@ -244,7 +244,7 @@ async function runWithJudge0(lang: CompiledLang, code: string, stdin: string) {
 }
 
 async function runWithLocalCompiler(lang: CompiledLang, code: string, stdin: string) {
-  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "syslearn-judge-"));
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "learncs-judge-"));
   const exeExt = process.platform === "win32" ? ".exe" : "";
 
   try {

@@ -25,9 +25,9 @@ export function ProfileClient({ username }: { username: string }) {
   const isLocalOwner = username === "guest" || username === profile.username;
   const displayName = isLocalOwner ? profile.displayName : username;
   const role = isLocalOwner ? profile.targetRole : "Systems & AI Security Learner";
-  const bio = isLocalOwner ? profile.bio : "Public skill profile on SysLearn.";
+  const bio = isLocalOwner ? profile.bio : "Public skill profile on LearnCS.";
   const doneLessons = mounted ? Object.values(lessonStatus).filter((v) => v === "done").length : 0;
-  const verificationId = `SL-${username.slice(0, 6).toUpperCase()}-${doneLessons}${mounted ? solvedExercises.length : 0}`;
+  const verificationId = `LCS-${username.slice(0, 6).toUpperCase()}-${doneLessons}${mounted ? solvedExercises.length : 0}`;
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-8 space-y-8">
