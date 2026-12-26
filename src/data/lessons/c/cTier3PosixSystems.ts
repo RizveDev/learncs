@@ -71,8 +71,8 @@ export const C_TIER3_LESSONS: LessonData[] = [
     },
     predictPuzzle: {
       prompt: t(
-        "প্রোগ্রাম `printf(\"A\\n\"); write(1, \"B\\n\", 2);` যদি `./a.out | cat` দিয়ে চালানো হয়, আউটপুটের ক্রম কী?",
-        "If `printf(\"A\\n\"); write(1, \"B\\n\", 2);` runs as `./a.out | cat`, what is the output order?",
+        "আগে একটু অনুমান করো: `printf(\"A\\n\"); write(1, \"B\\n\", 2);` কোডটি যদি টার্মিনালে না চালিয়ে পাইপ দিয়ে `./a.out | cat` হিসেবে চালাও, তাহলে স্ক্রিনে কোনটি আগে আসবে—`A` নাকি `B`?",
+        "Predict first: if `printf(\"A\\n\"); write(1, \"B\\n\", 2);` runs through a pipe as `./a.out | cat` instead of directly on a terminal, which prints first—`A` or `B`?",
       ),
       answer: t(
         "`B` তারপর `A`। পাইপে `stdout` ফুল-বাফারড; `A` বাফারে থেকে যায় আর `exit`-এর সময় flush হয়, কিন্তু `write` সঙ্গে সঙ্গে কার্নেলে যায়।",
@@ -301,12 +301,12 @@ int main(void) {
       {
         title: "Advanced Programming in the UNIX Environment, 3e",
         author: "W. Richard Stevens & Stephen A. Rago",
-        section: t("Ch 3 (File I/O)", "Ch 3 (File I/O)"),
+        section: t("Ch 3 (File I/O, পৃ. ৬১–৯০; PDF পৃ. ৯৫–১২৪)", "Ch 3 (File I/O, pp. 61–90; PDF pp. 95–124)"),
       },
       {
-        title: "Beej's Guide to C Programming",
+        title: "Beej's Guide to C Programming (v1.1.2)",
         author: "Brian Hall",
-        section: t("Ch 29 (File Input/Output)", "Ch 29 (File Input/Output)"),
+        section: t("Ch 9 (File Input/Output, পৃ. ৫৭–৬৪; PDF পৃ. ৬৭–৭৪ — buffered stdio তুলনার জন্য)", "Ch 9 (File Input/Output, pp. 57–64; PDF pp. 67–74 — for buffered stdio contrast)"),
         isFree: true,
         url: "https://beej.us/guide/bgc/",
       },
@@ -885,12 +885,12 @@ int main(void) {
       {
         title: "Advanced Programming in the UNIX Environment, 3e",
         author: "W. Richard Stevens & Stephen A. Rago",
-        section: t("Ch 8 (Process Control) & Ch 10 (Signals)", "Ch 8 (Process Control) & Ch 10 (Signals)"),
+        section: t("Ch 8 (Process Control, পৃ. ২২৭–২৮২) ও Ch 10 (Signals §§10.5–10.6, 10.14, পৃ. ৩২৭–৩৩১, ৩৪৯–৩৫৪; PDF পৃ. ৩৬২–৩৬৫, ৩৮৪–৩৮৮)", "Ch 8 (Process Control, pp. 227–282) & Ch 10 (Signals §§10.5–10.6, 10.14, pp. 327–331, 349–354; PDF pp. 362–365, 384–388)"),
       },
       {
-        title: "Beej's Guide to C Programming",
+        title: "Beej's Guide to C Programming (v1.1.2)",
         author: "Brian Hall",
-        section: t("Ch 39 (Signals) & Ch 40 (Multithreading / Atomics)", "Ch 39 (Signals) & Ch 40 (Multithreading / Atomics)"),
+        section: t("Ch 31.7 (EINTR ও SA_RESTART নোট, পৃ. ২৩৭–২৩৮; PDF পৃ. ২৪৭–২৪৮ — POSIX signals ISO C-এর বাইরে)", "Ch 31.7 (`EINTR` & `SA_RESTART` note, pp. 237–238; PDF pp. 247–248 — POSIX signals live outside ISO C)"),
         isFree: true,
         url: "https://beej.us/guide/bgc/",
       },
@@ -1146,6 +1146,13 @@ void on_term(int sig) { (void)sig; stop = 1; }`,
             body: t(
               "লিনাক্সে `signalfd()` ব্লক করা সিগন্যালকে সাধারণ `read`-যোগ্য fd বানায় — হ্যান্ডলার লেখারই দরকার হয় না, সরাসরি `epoll`-এ যোগ করা যায়।",
               "On Linux, `signalfd()` turns blocked signals into a normal readable fd — no handler needed, plug it straight into `epoll`.",
+            ),
+          },
+          {
+            title: t("`SA_RESTART` বনাম `EINTR` এবং Async-Signal-Safety (APUE §§10.5–10.6, 10.14; Beej Ch. 31.7)", "`SA_RESTART` vs `EINTR` & Async-Signal Safety (APUE §§10.5–10.6, 10.14; Beej Ch. 31.7)"),
+            body: t(
+              "POSIX `sigaction`-এ ডিফল্টভাবে `SA_RESTART` বন্ধ থাকে, তাই সিগন্যাল এলে `read`/`write`/`wait` `-1` ও `errno = EINTR` দিয়ে ফেরে। `SA_RESTART` দিলে সাধারণ সিগন্যালে syscall স্বয়ংক্রিয়ভাবে চালু হয় ঠিকই—কিন্তু `SIGALRM` টাইমআউটের জন্য এটি **কখনো** দেবে না (APUE Fig. 10.18, পৃ. ৩৫৪), আর `poll`/`select` বেশিরভাগ OS-এ `SA_RESTART` থাকলেও `EINTR` দিয়ে জাগে! আরও মনে রেখো, APUE Fig. 10.4 (পৃ. ৩৩১)-এর async-signal-safe কল (`write`, `waitpid`, `_exit`, `sem_post` ইত্যাদি) ছাড়া হ্যান্ডলারে কিছু ডাকবে না এবং ঢুকে `int saved = errno;` সেভ করে শেষে ফিরিয়ে দেবে।",
+              "In POSIX `sigaction`, `SA_RESTART` is off by default so slow syscalls return `-1` with `errno = EINTR`. Enabling `SA_RESTART` auto-restarts calls like `read`/`waitpid`, yet you must **omit** it for `SIGALRM` I/O timeouts (APUE Fig. 10.18, p. 354)—and `poll`/`select` still return `EINTR` even with `SA_RESTART` on Linux/most UNIX systems. Inside any handler, call only async-signal-safe functions (APUE Fig. 10.4, p. 331: `write`, `waitpid`, `_exit`, `sem_post`, etc.) and always save/restore `errno`.",
             ),
           },
         ],
@@ -1477,7 +1484,7 @@ int main(void) {
       {
         title: "Advanced Programming in the UNIX Environment, 3e",
         author: "W. Richard Stevens & Stephen A. Rago",
-        section: t("Ch 14.8 (Memory-Mapped I/O) & Ch 15 (Interprocess Communication)", "Ch 14.8 (Memory-Mapped I/O) & Ch 15 (Interprocess Communication)"),
+        section: t("Ch 14.8 (Memory-Mapped I/O, পৃ. ৫২৫–৫৩১) ও Ch 15 (IPC, পৃ. ৫৩৩–৫৮৭; PDF পৃ. ৫৬৭–৬২১)", "Ch 14.8 (Memory-Mapped I/O, pp. 525–531) & Ch 15 (Interprocess Communication, pp. 533–587; PDF pp. 567–621)"),
       },
       {
         title: "Modern C, 3e",
@@ -2134,7 +2141,7 @@ int main(void) {
       {
         title: "Advanced Programming in the UNIX Environment, 3e",
         author: "W. Richard Stevens & Stephen A. Rago",
-        section: t("Ch 16 (Network IPC: Sockets)", "Ch 16 (Network IPC: Sockets)"),
+        section: t("Ch 16 (Network IPC: Sockets, পৃ. ৫৮৯–৬২৮; PDF পৃ. ৬২৩–৬৬২)", "Ch 16 (Network IPC: Sockets, pp. 589–628; PDF pp. 623–662)"),
       },
     ],
     deepChapter: {
@@ -2703,9 +2710,9 @@ int main(void) {
         url: "https://man7.org/tlpi/",
       },
       {
-        title: "Beej's Guide to C Programming",
+        title: "Beej's Guide to C Programming (v1.1.2)",
         author: "Brian Hall",
-        section: t("Ch 39–40 (Multithreading & Atomics)", "Ch 39–40 (Multithreading & Atomics)"),
+        section: t("Ch 39 (Multithreading `<threads.h>`, পৃ. ২৭৬–২৯৪; PDF পৃ. ২৮৬–৩০৪) ও Ch 40 (Atomics `<stdatomic.h>`, পৃ. ২৯৫–৩০৯; PDF পৃ. ৩০৫–৩১৯)", "Ch 39 (Multithreading `<threads.h>`, pp. 276–294; PDF pp. 286–304) & Ch 40 (Atomics `<stdatomic.h>`, pp. 295–309; PDF pp. 305–319)"),
         isFree: true,
         url: "https://beej.us/guide/bgc/",
       },
@@ -2927,10 +2934,10 @@ use(secret);`,
             ),
           },
           {
-            title: t("C11 `<threads.h>` বনাম `<pthread.h>`", "C11 `<threads.h>` vs POSIX `<pthread.h>`"),
+            title: t("C11 `<threads.h>` বনাম POSIX `<pthread.h>` (Beej Ch. 39–40, পৃ. ২৭৬–৩০৯)", "C11 `<threads.h>` vs POSIX `<pthread.h>` (Beej Ch. 39–40, pp. 276–309)"),
             body: t(
-              "POSIX প্রোডাকশনে `<pthread.h>` এখনো মানক (rwlock, barriers, thread naming, CPU affinity দেয়), আর `<stdatomic.h>` POSIX ও Windows উভয়েই পোর্টেবল।",
-              "`<pthread.h>` remains the standard on POSIX (rwlocks, naming, affinity), while `<stdatomic.h>` is portable across both POSIX and C11 compilers.",
+              "C11-এ `<threads.h>` (`thrd_t`, `mtx_t`, `cnd_t`, `tss_t`, `call_once`) POSIX threads থেকে অনুপ্রাণিত, তবে এটি **ঐচ্ছিক** ফিচার—ব্যবহারের আগে `__STDC_NO_THREADS__` এবং `<stdatomic.h>`-এর আগে `__STDC_NO_ATOMICS__` চেক করো (আর প্রয়োজনে `-pthread`/`-latomic` লিংক করো)। প্রোডাকশন Unix/Linux সার্ভারে `<pthread.h>` এখনো মানক (rwlock, barriers, thread naming, CPU affinity দেয়), আর সিগন্যাল হ্যান্ডলারের সাথে একই থ্রেডে রিঅর্ডারিং আটকাতে C11-এর `atomic_signal_fence()` (Beej Ch. 40.14, পৃ. ৩০৯) দারুণ কার্যকর।",
+              "C11's `<threads.h>` (`thrd_t`, `mtx_t`, `cnd_t`, `tss_t`, `call_once`) closely mirrors POSIX threads, yet both threading and atomics are **optional**: guard them with `#ifdef __STDC_NO_THREADS__` (Ch. 39, p. 276) and `#ifdef __STDC_NO_ATOMICS__` (Ch. 40.1, p. 295), linking `-pthread` or `-latomic` where needed. `<pthread.h>` remains standard on POSIX (rwlocks, barriers, naming, affinity), and `atomic_signal_fence()` (Ch. 40.14, p. 309) prevents compiler reordering between a thread and its signal handler without emitting hardware fences.",
             ),
           },
         ],

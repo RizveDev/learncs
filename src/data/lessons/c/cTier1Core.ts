@@ -273,9 +273,9 @@ Console.WriteLine("Switch to the C tab for the runnable C17 example.");`,
     ],
     furtherReading: [
       {
-        title: "Beej's Guide to C Programming",
+        title: "Beej's Guide to C Programming (v1.1.2)",
         author: "Brian Hall",
-        section: { bn: "Ch 7 (Strings) & Ch 11 (Pointers II: Arithmetic)", en: "Ch 7 (Strings) & Ch 11 (Pointers II: Arithmetic)" },
+        section: { bn: "Ch 7 (Strings, পৃ. ৪৮–৫২; PDF পৃ. ৫৮–৬২) ও Ch 11 (Pointers II: Arithmetic, পৃ. ৬৯–৭৭; PDF পৃ. ৭৯–৮৭)", en: "Ch 7 (Strings, pp. 48–52; PDF pp. 58–62) & Ch 11 (Pointers II: Arithmetic, pp. 69–77; PDF pp. 79–87)" },
         isFree: true,
         url: "https://beej.us/guide/bgc/",
       },
@@ -1127,9 +1127,9 @@ Console.WriteLine("Switch to the C tab for the runnable C17 example.");`,
     ],
     furtherReading: [
       {
-        title: "Beej's Guide to C Programming",
+        title: "Beej's Guide to C Programming (v1.1.2)",
         author: "Brian Hall",
-        section: { bn: "Ch 8 (Structs), Ch 10 (Typedef) & Ch 20 (Structs II: Padding & Unions)", en: "Ch 8 (Structs), Ch 10 (Typedef) & Ch 20 (Structs II: Padding & Unions)" },
+        section: { bn: "Ch 8 (Structs, পৃ. ৫৩–৫৬), Ch 10 (typedef, পৃ. ৬৫–৬৮) ও Ch 20 (structs II: Padding, offsetof & Unions, পৃ. ১৫২–১৬৮; PDF পৃ. ১৬২–১৭৮)", en: "Ch 8 (Structs, pp. 53–56), Ch 10 (typedef, pp. 65–68) & Ch 20 (structs II: Padding, offsetof & Unions, pp. 152–168; PDF pp. 162–178)" },
         isFree: true,
         url: "https://beej.us/guide/bgc/",
       },
@@ -1646,6 +1646,16 @@ _Static_assert(sizeof(ConnKey) == 16, "ConnKey must stay 16 bytes (zero padding)
             code: `// Prefer natural alignment via field ordering (portable ISO C17):
 // 8-byte fields -> 4-byte fields -> 2-byte fields -> 1-byte fields`,
           },
+          {
+            title: {
+              bn: "৩. `offsetof()` ও `memcmp()` প্যাডিং ফাঁদ (Beej Ch. 8.6, পৃ. ৫৬ ও Ch. 20.6, পৃ. ১৫৮)",
+              en: "3. Inspecting Padding With `offsetof()` & Why `memcmp()` Lies (Beej Ch. 8.6, p. 56; Ch. 20.6, p. 158)",
+            },
+            body: {
+              bn: "`<stddef.h>`-এর `offsetof(struct S, field)` দিয়ে ঠিক কোন বাইটে কোন ফিল্ড বসছে তা মেপে দেখো। দুটি `struct`-এর সব ফিল্ড সমান হলেও তাদের মাঝখানের অ-ইনিশিয়ালাইজড padding বাইটে আবর্জনা থাকতে পারে — তাই `memcmp(&a, &b, sizeof a)` মিথ্যা 'অসমান' রিটার্ন করে! নিরাপদ উপায় হলো প্রতিটি ফিল্ড আলাদাভাবে তুলনা করা।",
+              en: "Use `offsetof(struct S, field)` from `<stddef.h>` to measure exact member offsets. Two structs with identical field values can still hold garbage in their padding bytes, causing `memcmp(&a, &b, sizeof a)` to falsely report inequality—compare structs field-by-field instead.",
+            },
+          },
         ],
         checklist: [
           {
@@ -2007,9 +2017,9 @@ Console.WriteLine("Switch to the C tab for the runnable C17 example.");`,
     ],
     furtherReading: [
       {
-        title: "Beej's Guide to C Programming",
+        title: "Beej's Guide to C Programming (v1.1.2)",
         author: "Brian Hall",
-        section: { bn: "Ch 9 (File Input/Output) & Ch 21 (Outside Environment: argc/argv)", en: "Ch 9 (File Input/Output) & Ch 21 (Outside Environment: argc/argv)" },
+        section: { bn: "Ch 9 (File Input/Output, পৃ. ৫৭–৬৪; PDF পৃ. ৬৭–৭৪) ও Ch 18 (The Outside Environment: argc/argv, পৃ. ১২২–১৩০; PDF পৃ. ১৩২–১৪০)", en: "Ch 9 (File Input/Output, pp. 57–64; PDF pp. 67–74) & Ch 18 (The Outside Environment: argc/argv, pp. 122–130; PDF pp. 132–140)" },
         isFree: true,
         url: "https://beej.us/guide/bgc/",
       },
@@ -2525,6 +2535,16 @@ int main(int argc, char *argv[]) {
 // 2) Check fwrite(...) and fclose(tmp) == 0
 // 3) Call rename("config.json.tmp", "config.json")`,
           },
+          {
+            title: {
+              bn: "৩. `fscanf` / `scanf`-এ আনট্রাস্টেড ইনপুট সতর্কতা (Beej Ch. 9.4, পৃ. ৬০)",
+              en: "3. Untrusted Input With `fscanf`/`scanf` (Beej Ch. 9.4, p. 60)",
+            },
+            body: {
+              bn: "ফাইল বা `stdin` থেকে `fscanf(fp, \"%s\", name)` পড়লে প্রস্থ না দেওয়ায় বাফার ওভারফ্লো হয়, আর অবৈধ সংখ্যা রূপান্তর হলে Undefined Behavior ঘটে! তাই প্রোডাকশনে সবসময় `fgets()` দিয়ে পুরো লাইন পড়ে তারপর `strtol()`/`strtod()` দিয়ে যাচাই করে পার্স করো (আর `fscanf` ব্যবহার করলে অবশ্যই `%63s`-এর মতো প্রস্থ বসাও)।",
+              en: "Calling `fscanf(fp, \"%s\", name)` without a field width overflows buffers on untrusted input, and malformed numeric conversions trigger Undefined Behavior. Prefer `fgets()` followed by `strtol()`/`strtod()`, or always specify an explicit width like `%63s`.",
+            },
+          },
         ],
         checklist: [
           {
@@ -2902,9 +2922,9 @@ Console.WriteLine("Switch to the C tab for the runnable C17 example.");`,
     ],
     furtherReading: [
       {
-        title: "Beej's Guide to C Programming",
+        title: "Beej's Guide to C Programming (v1.1.2)",
         author: "Brian Hall",
-        section: { bn: "Ch 11 (Function Pointers & qsort) & Ch 23 (Pointers III)", en: "Ch 11 (Function Pointers & qsort) & Ch 23 (Pointers III)" },
+        section: { bn: "Ch 11.2 (void* ও qsort, পৃ. ৭৬–৭৭; PDF পৃ. ৮৬–৮৭) ও Ch 23.7 (Pointers to Functions, পৃ. ১৮৫–১৮৭; PDF পৃ. ১৯৫–১৯৭)", en: "Ch 11.2 (`void*` & `qsort`, pp. 76–77; PDF pp. 86–87) & Ch 23.7 (Pointers to Functions, pp. 185–187; PDF pp. 195–197)" },
         isFree: true,
         url: "https://beej.us/guide/bgc/",
       },

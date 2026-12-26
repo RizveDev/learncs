@@ -245,9 +245,9 @@ int main(void) {
     ],
     furtherReading: [
       {
-        title: "Beej's Guide to C Programming — Ch. 1–2: Hello, World!",
+        title: "Beej's Guide to C Programming (v1.1.2) — Ch. 1–2: Foreword & Hello, World!",
         author: "Brian 'Beej' Hall",
-        section: { bn: "GCC/Clang কম্পাইল করা এবং প্রথম C প্রোগ্রাম", en: "Compiling with GCC/Clang and dissecting Hello World" },
+        section: { bn: "GCC/Clang কম্পাইল করা এবং প্রথম C প্রোগ্রাম (পৃ. ১–১০; PDF পৃ. ১১–২০)", en: "Compiling with GCC/Clang and dissecting Hello World (pp. 1–10; PDF pp. 11–20)" },
         isFree: true,
         url: "https://beej.us/guide/bgc/html/split/hello-world.html",
       },
@@ -688,6 +688,16 @@ int main(void) {
  * Strict CI:     gcc -Wall -Wextra -Werror -std=c17 app.c -o app
  */`,
           },
+          {
+            title: {
+              bn: "৩. `printf` ও `%p` এজ কেস (Beej Ch. 15, পৃ. ১০৮)",
+              en: "3. `printf` Edge Case: `%p` Expects `(void *)` (Beej Ch. 15, p. 108)",
+            },
+            body: {
+              bn: "কোনো ভেরিয়েবলের মেমোরি ঠিকানা প্রিন্ট করতে `%p` ব্যবহার করলে পয়েন্টারটিকে স্পষ্টভাবে `(void *)` কাস্ট করো — নাহলে `-Wall -Wpedantic` ওয়ার্নিং দেয় এবং স্ট্যান্ডার্ড অনুযায়ী এটি UB। ঠিক একইভাবে `<ctype.h>` ফাংশনে (যেমন `isdigit`) `char` পাঠানোর আগে `(unsigned char)` কাস্ট করো।",
+              en: "Always cast pointers to `(void *)` when printing addresses with `%p`, or strict compilers warn and ISO C treats non-`void *` arguments as UB. Likewise, cast `char` values to `(unsigned char)` before passing them to `<ctype.h>` helpers.",
+            },
+          },
         ],
         checklist: [
           {
@@ -1024,9 +1034,9 @@ int main(void) {
     ],
     furtherReading: [
       {
-        title: "Beej's Guide to C Programming — Ch. 3 & Ch. 16: Types & `<stdint.h>`",
+        title: "Beej's Guide to C Programming (v1.1.2) — Ch. 3, Ch. 15 & Ch. 37: Types & `<stdint.h>`",
         author: "Brian 'Beej' Hall",
-        section: { bn: "ভ্যারিয়েবল, টাইপ কনভার্সন ও ফিক্সড-উইডথ ইন্টিজার", en: "Variables, conversions, and fixed-width integer types" },
+        section: { bn: "ভ্যারিয়েবল (Ch. 3, পৃ. ১১–২৫), কনভার্সন (Ch. 15, পৃ. ১০১–১০৮) ও ফিক্সড-উইডথ ইন্টিজার/`<inttypes.h>` (Ch. 37, পৃ. ২৬৫–২৬৮; PDF পৃ. ২৭৫–২৭৮)", en: "Variables (Ch. 3, pp. 11–25), conversions (Ch. 15, pp. 101–108), and fixed-width integers/`<inttypes.h>` (Ch. 37, pp. 265–268; PDF pp. 275–278)" },
         isFree: true,
         url: "https://beej.us/guide/bgc/html/split/variables-and-statements.html",
       },
@@ -1509,6 +1519,16 @@ int main(void) {
  * gcc -Wall -Wextra -std=c17 -g -fsanitize=undefined app.c -o app
  */`,
           },
+          {
+            title: {
+              bn: "৩. `<inttypes.h>`-এর পূর্ণ পরিবার: `PRId64`, `PRIu64` ও `SCNd64` (Beej Ch. 37, পৃ. ২৬৫–২৬৮)",
+              en: "3. Full `<inttypes.h>` Family: `PRId64`, `PRIu64`, `SCNd64` & `INT64_C` (Beej Ch. 37, pp. 265–268)",
+            },
+            body: {
+              bn: "শুধু `int64_t` লিখলেই পোর্টেবল হয় না — Linux (`LP64`)-এ এটি `long` (`%ld`) কিন্তু Windows (`LLP64`)-এ `long long` (`%lld`)! তাই প্রিন্টে `PRId64`/`PRIu64` (`PRIx64`, `PRIdLEAST16`, `PRIdMAX`), কনস্ট্যান্টে `INT64_C(x)`/`UINT64_C(x)`, আর `scanf` ব্যবহার করতেই হলে `SCNd64`/`SCNu64` ম্যাক্রো ব্যবহার করো। মনে রেখো, `int_leastN_t` ও `int_fastN_t` সর্বত্র বাধ্যতামূলক হলেও `intN_t` কেবল প্যাডিংবিহীন two's-complement সিস্টেমেই নিশ্চিত।",
+              en: "Using `int64_t` alone is not portable in format strings: it maps to `long` (`%ld`) on `LP64` Unix but `long long` (`%lld`) on `LLP64` Windows. Always pair fixed-width types with `PRId64`/`PRIu64`/`PRIx64` for `printf`, `SCNd64`/`SCNu64` for `scanf`, and `INT64_C(x)`/`UINT64_C(x)` for literal constants (noting `int_leastN_t`/`int_fastN_t` are always guaranteed, while exact `intN_t` requires no padding and two's complement).",
+            },
+          },
         ],
         checklist: [
           {
@@ -1861,9 +1881,9 @@ int main(void) {
     ],
     furtherReading: [
       {
-        title: "Beej's Guide to C Programming — Ch. 3: Operators & Flow Control",
+        title: "Beej's Guide to C Programming (v1.1.2) — Ch. 3: Operators & Flow Control",
         author: "Brian 'Beej' Hall",
-        section: { bn: "অপারেটর, `if`, `switch`, `while`, `do-while`, এবং `for`", en: "Operators, boolean logic, `switch`, and loops" },
+        section: { bn: "অপারেটর, `if`, `switch`, `while`, `do-while`, এবং `for` (পৃ. ১১–২৫; PDF পৃ. ২১–৩৫)", en: "Operators, boolean logic, `switch`, and loops (pp. 11–25; PDF pp. 21–35)" },
         isFree: true,
         url: "https://beej.us/guide/bgc/html/split/variables-and-statements.html",
       },
@@ -2737,16 +2757,16 @@ static int sum_row(size_t rows, const int grid[rows][3], size_t row_idx) {
     ],
     furtherReading: [
       {
-        title: "Beej's Guide to C Programming — Ch. 4: Functions",
+        title: "Beej's Guide to C Programming (v1.1.2) — Ch. 4: Functions",
         author: "Brian 'Beej' Hall",
-        section: { bn: "ফাংশন প্রোটোটাইপ, pass-by-value এবং স্কোপ", en: "Function prototypes, pass-by-value, and empty parameter lists" },
+        section: { bn: "ফাংশন প্রোটোটাইপ, pass-by-value এবং স্কোপ (পৃ. ২৬–৩০; PDF পৃ. ৩৬–৪০)", en: "Function prototypes, pass-by-value, and empty parameter lists (pp. 26–30; PDF pp. 36–40)" },
         isFree: true,
         url: "https://beej.us/guide/bgc/html/split/functions.html",
       },
       {
-        title: "Beej's Guide to C Programming — Ch. 6: Arrays",
+        title: "Beej's Guide to C Programming (v1.1.2) — Ch. 6: Arrays",
         author: "Brian 'Beej' Hall",
-        section: { bn: "1D/2D অ্যারে, `sizeof` ও Array Decay-এর পূর্ণ ব্যাখ্যা", en: "1D/2D arrays, `sizeof`, out-of-bounds UB, and passing arrays" },
+        section: { bn: "1D/2D অ্যারে, `sizeof` ও Array Decay-এর পূর্ণ ব্যাখ্যা (পৃ. ৩৯–৪৭; PDF পৃ. ৪৯–৫৭)", en: "1D/2D arrays, `sizeof`, out-of-bounds UB, and passing arrays (pp. 39–47; PDF pp. 49–57)" },
         isFree: true,
         url: "https://beej.us/guide/bgc/html/split/arrays.html",
       },

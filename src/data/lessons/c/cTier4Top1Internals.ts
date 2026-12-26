@@ -1981,9 +1981,9 @@ Console.WriteLine("Switch to the C tab for the runnable C17 aliasing & alignment
         section: { bn: "Ch 12 — Effective Types, Alignment & Object Representations", en: "Ch 12 — Effective Types, Alignment & Object Representations" },
       },
       {
-        title: "Beej's Guide to C Programming",
+        title: "Beej's Guide to C Programming (v1.1.2)",
         author: "Brian Hall",
-        section: { bn: "Ch 41 — Alignment, Padding & Type Punning", en: "Ch 41 — Alignment, Padding & Type Punning" },
+        section: { bn: "Ch 23.5 (Strict Aliasing ও Type Punning, পৃ. ১৮৩–১৮৫; PDF পৃ. ১৯৩–১৯৫) ও Ch 41.2–41.3 (`alignas`, `alignof` ও C23 `memalignment()`, পৃ. ৩১২–৩১৪; PDF পৃ. ৩২২–৩২৪)", en: "Ch 23.5 (Strict Aliasing & Type Punning, pp. 183–185; PDF pp. 193–195) & Ch 41.2–41.3 (`alignas`, `alignof` & C23 `memalignment()`, pp. 312–314; PDF pp. 322–324)" },
         isFree: true,
         url: "https://beej.us/guide/bgc/",
       },
@@ -2427,6 +2427,16 @@ struct Bad { char a; double b; char c; };
 
 /* Good: 16 bytes (descending alignment) */
 struct Good { double b; char a; char c; };`,
+          },
+          {
+            title: {
+              bn: "২. `alignas`/`alignof` বনাম C23 `memalignment()` (Beej Ch. 41.2–41.3, পৃ. ৩১২–৩১৪)",
+              en: "2. `alignas`/`alignof` vs C23 `memalignment()` (Beej Ch. 41.2–41.3, pp. 312–314)",
+            },
+            body: {
+              bn: "`<stdalign.h>`-এ থাকা `alignas`/`alignof` যথাক্রমে `_Alignas`/`_Alignof`-এর পরিষ্কার নাম (C23-এ এগুলো সরাসরি কিওয়ার্ড)। কিন্তু `alignof` শুধু তখনই কাজ করে যখন কম্পাইল-টাইমে টাইপ জানা থাকে! ধরো তোমার হাতে শুধু একটি কাঁচা `void *p` আছে—সেটি কোনো `atomic_int *` বা SIMD টাইপে কাস্ট করার উপযোগী কি না রানটাইমে যাচাই করতে C23 নতুন **`memalignment(p)`** ফাংশন দিয়েছে (`if (memalignment(p) >= alignof(atomic_int))`)—তবে এটি ব্যবহার করার আগে তোমার কম্পাইলার/libc C23 সাপোর্ট করে কি না নিশ্চিত হয়ে নিও।",
+              en: "`<stdalign.h>` exposes `alignas`/`alignof` as clean aliases for `_Alignas`/`_Alignof` (first-class keywords in C23), plus `max_align_t` in `<stddef.h>` for the platform's strictest fundamental alignment. Because `alignof` requires a known type at compile time, C23 introduces **`memalignment(void *p)`** to query the actual runtime alignment of an untyped pointer before casting it to an atomic or SIMD type (verify your compiler/libc supports it before relying on it).",
+            },
           },
         ],
         checklist: [

@@ -87,8 +87,8 @@ export const C_TIER2_LESSONS: LessonData[] = [
     },
     predictPuzzle: {
       prompt: {
-        bn: "`config.h`-তে লেখা আছে `int counter = 0;` (guard সহ) এবং `a.c` ও `b.c` দুটোই এটি include করে। কম্পাইল সফল হবে? লিংক সফল হবে?",
-        en: "`config.h` contains `int counter = 0;` (with a guard) and both `a.c` and `b.c` include it. Does compiling succeed? Does linking succeed?",
+        bn: "আগে একটু ভেবে বলো: `config.h`-তে লেখা আছে `int counter = 0;` (include guard সহ) এবং `a.c` ও `b.c` দুটোই এটি include করে। এখন বলো তো—কম্পাইল সফল হবে কি? আর লিংক সফল হবে?",
+        en: "Think first: `config.h` contains `int counter = 0;` (with an include guard) and both `a.c` and `b.c` include it. Does compiling succeed? Does linking succeed?",
       },
       answer: {
         bn: "কম্পাইল সফল (guard শুধু এক TU-র ভেতরে double include আটকায়), কিন্তু লিংক ব্যর্থ: দুটি `.o`-তেই `counter`-এর definition আছে → `multiple definition of 'counter'`। Header-এ `extern int counter;` আর একটি `.c`-তে definition দিতে হবে।",
@@ -277,7 +277,7 @@ int main(void) {
       ),
     ],
     furtherReading: [
-      ref("Beej's Guide to C Programming", "Brian Hall", "Ch 16–17 (Multifile projects, Types II)", "Ch 16–17 (Multifile projects, Types II)", "https://beej.us/guide/bgc/"),
+      ref("Beej's Guide to C Programming (v1.1.2)", "Brian Hall", "Ch 14 (Types II, পৃ. ৮৯–১০০), Ch 17 (Multifile Projects, পৃ. ১১৭–১২১; PDF পৃ. ১২৭–১৩১) ও Ch 35.4 (Headers-এ Incomplete Arrays, পৃ. ২৫৮)", "Ch 14 (Types II, pp. 89–100), Ch 17 (Multifile Projects, pp. 117–121; PDF pp. 127–131) & Ch 35.4 (Incomplete Arrays in Headers, p. 258)", "https://beej.us/guide/bgc/"),
       ref("GCC Manual — Link Options", "GNU Project", "Overall options & Linker options", "Overall options & Linker options", "https://gcc.gnu.org/onlinedocs/gcc/Link-Options.html"),
     ],
     deepChapter: {
@@ -565,8 +565,8 @@ int main(void) { printf("%d\n", mathx_clamp(15, 0, 10)); return 0; }
     },
     predictPuzzle: {
       prompt: {
-        bn: "ধরো `#define SQUARE(x) ((x) * (x))` এবং `int a = 3;`। তুমি লিখলে `int r = SQUARE(1 + 2);` এবং পরে `int b = 4; int s = SQUARE(b++);`। `r` ও `s`-এর ক্ষেত্রে কী হবে?",
-        en: "Given `#define SQUARE(x) ((x) * (x))` and `int a = 3;`, what happens for `int r = SQUARE(1 + 2);` and then `int b = 4; int s = SQUARE(b++);`?",
+        bn: "আগে আন্দাজ করো: ধরো `#define SQUARE(x) ((x) * (x))`। তুমি লিখলে `int r = SQUARE(1 + 2);` এবং পরে `int b = 4; int s = SQUARE(b++);`। `r` ও `s`-এর ক্ষেত্রে কী ঘটবে বলে মনে হয়?",
+        en: "Predict first: given `#define SQUARE(x) ((x) * (x))`, what happens for `int r = SQUARE(1 + 2);` and then `int b = 4; int s = SQUARE(b++);`?",
       },
       answer: {
         bn: "`SQUARE(1 + 2)` হয় `((1 + 2) * (1 + 2))` = `9` (ভেতরের ব্র্যাকেট রক্ষা করেছে)। কিন্তু `SQUARE(b++)` হয় `((b++) * (b++))` — একই এক্সপ্রেশনে `b` দুবার পরিবর্তিত হওয়ায় এটি **Undefined Behavior**; GCC `-Wsequence-point` warning দেবে এবং ফলাফল কম্পাইলার ভেদে `16`, `20` বা যা খুশি হতে পারে!",
@@ -762,7 +762,7 @@ int main(void) {
       ),
     ],
     furtherReading: [
-      ref("Beej's Guide to C Programming", "Brian Hall", "Ch 25 (The C Preprocessor) & Ch 31 (_Generic)", "Ch 25 (The C Preprocessor) & Ch 31 (_Generic)", "https://beej.us/guide/bgc/"),
+      ref("Beej's Guide to C Programming (v1.1.2)", "Brian Hall", "Ch 19 (The C Preprocessor, পৃ. ১৩১–১৫১; PDF পৃ. ১৪১–১৬১) ও Ch 32.2 (`_Generic` Selections, পৃ. ২৪৪–২৪৭; PDF পৃ. ২৫৪–২৫৭)", "Ch 19 (The C Preprocessor, pp. 131–151; PDF pp. 141–161) & Ch 32.2 (Generic Selections / `_Generic`, pp. 244–247; PDF pp. 254–257)", "https://beej.us/guide/bgc/"),
       ref("GCC CPP Manual", "GNU Project", "Macros, Stringizing, Concatenation & Conditionals", "Macros, Stringizing, Concatenation & Conditionals", "https://gcc.gnu.org/onlinedocs/cpp/Macros.html"),
     ],
     deepChapter: {
@@ -1260,7 +1260,7 @@ int main(void) {
       ),
     ],
     furtherReading: [
-      ref("Beej's Guide to C Programming", "Brian Hall", "Ch 18 (Qualifiers) & Ch 39–40 (Multithreading / Atomics)", "Ch 18 (Qualifiers) & Ch 39–40 (Multithreading / Atomics)", "https://beej.us/guide/bgc/"),
+      ref("Beej's Guide to C Programming (v1.1.2)", "Brian Hall", "Ch 16 (Qualifiers & Specifiers, পৃ. ১০৯–১১৬; PDF পৃ. ১১৯–১২৬) ও Ch 39–40 (Multithreading & Atomics, পৃ. ২৭৬–৩০৯; PDF পৃ. ২৮৬–৩১৯)", "Ch 16 (Qualifiers & Specifiers, pp. 109–116; PDF pp. 119–126) & Ch 39–40 (Multithreading & Atomics, pp. 276–309; PDF pp. 286–319)", "https://beej.us/guide/bgc/"),
       ref("GCC Manual — Alternate Keywords & Type Qualifiers", "GNU Project", "Restrict, Volatile & Built-in Atomic Functions", "Restrict, Volatile & Built-in Atomic Functions", "https://gcc.gnu.org/onlinedocs/gcc/Restricted-Pointers.html"),
     ],
     deepChapter: {
@@ -1577,8 +1577,8 @@ int main(void) {
     },
     predictPuzzle: {
       prompt: {
-        bn: "`struct Buf { size_t len; unsigned char data[]; };` — `sizeof(struct Buf)` সাধারণত কত (64-bit সিস্টেমে যেখানে `sizeof(size_t) == 8`)? আর `struct Buf b;` স্ট্যাকে নিয়ে `b.data[0] = 1;` করলে কী হবে?",
-        en: "For `struct Buf { size_t len; unsigned char data[]; };` on a 64-bit system (`sizeof(size_t) == 8`), what is `sizeof(struct Buf)`? And what happens if you declare `struct Buf b;` on the stack and write `b.data[0] = 1;`?",
+        bn: "আগে হিসাব করে দেখো: `struct Buf { size_t len; unsigned char data[]; };` — একটি 64-bit সিস্টেমে (`sizeof(size_t) == 8`) `sizeof(struct Buf)` কত হবে? আর স্ট্যাকে সরাসরি `struct Buf b;` বানিয়ে `b.data[0] = 1;` লিখলে কী বিপদ ঘটবে?",
+        en: "Work this out first: for `struct Buf { size_t len; unsigned char data[]; };` on a 64-bit system (`sizeof(size_t) == 8`), what is `sizeof(struct Buf)`? And what happens if you declare `struct Buf b;` on the stack and write `b.data[0] = 1;`?",
       },
       answer: {
         bn: "`sizeof(struct Buf)` হলো **`8`** (`data[]` কোনো সাইজ যোগ করে না)। আর স্ট্যাকে সরাসরি `struct Buf b;` নিলে `data[]`-র জন্য ০ বাইট বরাদ্দ হয় — `b.data[0] = 1;` সরাসরি **out-of-bounds stack corruption (UB)**!",
@@ -1790,7 +1790,7 @@ int main(void) {
       ),
     ],
     furtherReading: [
-      ref("Beej's Guide to C Programming", "Brian Hall", "Ch 20 (Structs II: Bit-fields & Flexible Arrays)", "Ch 20 (Structs II: Bit-fields & Flexible Arrays)", "https://beej.us/guide/bgc/"),
+      ref("Beej's Guide to C Programming (v1.1.2)", "Brian Hall", "Ch 20.4 (Flexible Array Members, পৃ. ১৫৬–১৫৭), Ch 20.8 (Bit-Fields, পৃ. ১৬০–১৬২) ও Ch 31 (`goto`, পৃ. ২৩২–২৪০; PDF পৃ. ২৪২–২৫০)", "Ch 20.4 (Flexible Array Members, pp. 156–157), Ch 20.8 (Bit-Fields, pp. 160–162) & Ch 31 (`goto`, pp. 232–240; PDF pp. 242–250)", "https://beej.us/guide/bgc/"),
       ref("GCC Manual — Zero Length / Flexible Arrays", "GNU Project", "Arrays of Length Zero & C99 FAM", "Arrays of Length Zero & C99 FAM", "https://gcc.gnu.org/onlinedocs/gcc/Zero-Length.html"),
     ],
     deepChapter: {
