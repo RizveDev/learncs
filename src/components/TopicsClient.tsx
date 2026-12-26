@@ -23,6 +23,12 @@ import {
   type CurriculumTierMeta,
 } from "@/data/cRustSyllabus";
 import { CSHARP_LEGACY_TIER_MAP, CSHARP_TIERS } from "@/data/csharpSyllabus";
+import {
+  OS_LEGACY_TIER_MAP,
+  OS_TIERS,
+  SYSTEMS_LEGACY_TIER_MAP,
+  SYSTEMS_TIERS,
+} from "@/data/osSystemsSyllabus";
 import { ALL_LESSONS } from "@/data/lessons";
 import { getRolesForLesson } from "@/data/roles";
 import { TOPIC_CATEGORIES } from "@/data/topics";
@@ -66,7 +72,12 @@ const TIER_ACCENT: Record<number, { ring: string; badge: string; bar: string }> 
   },
 };
 
-type SteppedTrackId = "csharp-dotnet" | "c" | "rust";
+type SteppedTrackId =
+  | "csharp-dotnet"
+  | "c"
+  | "rust"
+  | "os-memory"
+  | "systems-internals";
 
 interface SteppedTrackConfig {
   tiers: CurriculumTierMeta[];
@@ -132,11 +143,47 @@ const STEPPED_TRACKS: Record<SteppedTrackId, SteppedTrackConfig> = {
     },
     batchPillCls: "bg-amber-500/10 text-amber-700 dark:text-amber-300",
   },
+  "os-memory": {
+    tiers: OS_TIERS,
+    resolveTier: (lesson) =>
+      lesson.osCurriculumTier ?? OS_LEGACY_TIER_MAP[lesson.slug] ?? 4,
+    headerBadge: {
+      bn: "OSTEP ZERO → TOP 1% OS ও মেমোরি স্টেপড সিলেবাস",
+      en: "OSTEP ZERO → TOP 1% OS & MEMORY STEPPED SYLLABUS",
+    },
+    searchPlaceholder: {
+      bn: "OS সিলেবাস ফিল্টার করো (যেমন: fork, scheduling, virtual memory, paging, deadlock)...",
+      en: "Filter OS syllabus (e.g., fork, scheduling, virtual memory, paging, deadlock)...",
+    },
+    emptyMsg: {
+      bn: "এই ফিল্টারে কোনো OS ও মেমোরি টপিক পাওয়া যায়নি।",
+      en: "No OS & Memory topics match the current filter.",
+    },
+    batchPillCls: "bg-teal-500/10 text-teal-700 dark:text-teal-300",
+  },
+  "systems-internals": {
+    tiers: SYSTEMS_TIERS,
+    resolveTier: (lesson) =>
+      lesson.systemsCurriculumTier ?? SYSTEMS_LEGACY_TIER_MAP[lesson.slug] ?? 3,
+    headerBadge: {
+      bn: "মেশিন → লিংকার সিস্টেমস ইন্টারনালস স্টেপড সিলেবাস",
+      en: "MACHINE → LINKER SYSTEMS INTERNALS STEPPED SYLLABUS",
+    },
+    searchPlaceholder: {
+      bn: "সিস্টেমস টপিক ফিল্টার করো (যেমন: assembler, linker, ABI, CMake)...",
+      en: "Filter systems topics (e.g., assembler, linker, ABI, CMake)...",
+    },
+    emptyMsg: {
+      bn: "এই ফিল্টারে কোনো সিস্টেমস ইন্টারনালস টপিক পাওয়া যায়নি।",
+      en: "No Systems Internals topics match the current filter.",
+    },
+    batchPillCls: "bg-amber-500/10 text-amber-700 dark:text-amber-300",
+  },
 };
 
 function getSteppedTrackConfig(catId: string): SteppedTrackConfig | null {
-  if (catId === "csharp-dotnet" || catId === "c" || catId === "rust") {
-    return STEPPED_TRACKS[catId];
+  if (Object.prototype.hasOwnProperty.call(STEPPED_TRACKS, catId)) {
+    return STEPPED_TRACKS[catId as SteppedTrackId];
   }
   return null;
 }

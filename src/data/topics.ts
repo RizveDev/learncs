@@ -1,6 +1,7 @@
 import type { TopicCategory } from "@/types/content";
 import { CSHARP_PLANNED_ITEMS } from "./csharpSyllabus";
 import { C_PLANNED_ITEMS, RUST_PLANNED_ITEMS } from "./cRustSyllabus";
+import { OS_PLANNED_ITEMS, SYSTEMS_PLANNED_ITEMS } from "./osSystemsSyllabus";
 
 export const TOPIC_CATEGORIES: TopicCategory[] = [
   {
@@ -174,19 +175,59 @@ export const TOPIC_CATEGORIES: TopicCategory[] = [
     shortLabel: "OS & Memory",
     accent: "teal",
     description: {
-      bn: "বাইট লেআউট, Virtual Memory, Paging/TLB, থ্রেড, রেস কন্ডিশন, Mutex ও Deadlock।",
-      en: "Explore virtual memory, paging & TLB caches, threads, race conditions, mutexes, and deadlocks.",
+      bn: "OSTEP অনুসারে প্রসেস, fork/exec, LDE, CPU শিডিউলিং, ভার্চুয়াল মেমোরি, Paging/TLB, কনকারেন্সি ও ফাইল সিস্টেম।",
+      en: "Follow OSTEP from processes, fork/exec, and LDE through scheduling, virtual memory, concurrency, and persistence.",
     },
     lessonSlugs: [
+      // Tier 0 — OS Intro, Processes & Limited Direct Execution
+      "ostep-os-intro-three-pieces",
+      "ostep-process-abstraction-states",
+      "ostep-process-api-fork-exec-wait",
+      "ostep-limited-direct-execution",
+      // Tier 1 — CPU Scheduling & VM Basics
+      "ostep-cpu-scheduling-basics",
       "bytes-and-addresses",
       "pointers-and-references",
       "stack-vs-heap",
       "memory-safety-models",
       "virtual-memory-address-space",
+      "ostep-vm-segmentation-freespace",
+      // Tier 2 — Paging, TLB & Swapping
       "paging-and-tlb",
+      "ostep-multilevel-page-tables",
+      "ostep-swapping-page-replacement",
+      "ostep-complete-vm-linux",
+      // Tier 3 — Concurrency, Locks, CVs, Semaphores & Monitors
       "threads-and-race-conditions",
       "locks-deadlock-event-loop",
+      "ostep-lock-internals-cas-futex",
+      "ostep-concurrent-data-structures",
+      "ostep-condition-variables",
+      "ostep-semaphores-rwlocks",
+      "ostep-concurrency-bugs-triage",
+      "ostep-event-based-and-monitors",
+      // Tier 4 — Persistence, File Systems & Distributed RPC
+      "ostep-files-dirs-api",
+      "ostep-fs-implementation-vsfs-inodes",
+      "ostep-distributed-systems-rpc",
     ],
+    plannedItems: OS_PLANNED_ITEMS,
+  },
+  {
+    id: "systems-internals",
+    label: { bn: "সিস্টেমস ইন্টারনালস ও টুলচেইন", en: "Systems Internals & Toolchain" },
+    shortLabel: "Systems Internals",
+    accent: "amber",
+    description: {
+      bn: "মেশিন আর্কিটেকচার, টু-পাস অ্যাসেম্বলার, সিম্বল/হ্যাশ টেবিল, ম্যাক্রো, লোডার, ELF লিংকার ও বিল্ড টুলচেইন।",
+      en: "Machine architecture, two-pass assemblers, symbol/hash tables, macros, loaders, ELF linkers, and build toolchains.",
+    },
+    lessonSlugs: [
+      "c-multifile-headers-linker",
+      "c-build-make-cmake",
+      "c-abi-calling-conventions-ffi",
+    ],
+    plannedItems: SYSTEMS_PLANNED_ITEMS,
   },
   {
     id: "networking",

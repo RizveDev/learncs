@@ -31,18 +31,36 @@ export const STAGES: StageInfo[] = [
       en: "OS Abstractions & Concurrency",
     },
     subtitle: {
-      bn: "Virtual Memory, Paging/TLB, Race Condition, Mutex ও Deadlock — সব OS-এর মূল নীতি।",
-      en: "Virtual memory, paging/TLB, race conditions, mutexes & deadlocks across any OS.",
+      bn: "প্রসেস, fork/exec, LDE, CPU শিডিউলিং, Virtual Memory, Paging/TLB, Race Condition, Mutex ও Deadlock।",
+      en: "Processes, fork/exec, LDE, CPU scheduling, virtual memory, paging/TLB, race conditions & deadlocks.",
     },
     status: "live",
     accent: "blue",
     prerequisites: [1],
     dagPos: { col: 1, row: 1 },
     lessonSlugs: [
+      "ostep-os-intro-three-pieces",
+      "ostep-process-abstraction-states",
+      "ostep-process-api-fork-exec-wait",
+      "ostep-limited-direct-execution",
+      "ostep-cpu-scheduling-basics",
       "virtual-memory-address-space",
+      "ostep-vm-segmentation-freespace",
       "paging-and-tlb",
+      "ostep-multilevel-page-tables",
+      "ostep-swapping-page-replacement",
+      "ostep-complete-vm-linux",
       "threads-and-race-conditions",
       "locks-deadlock-event-loop",
+      "ostep-lock-internals-cas-futex",
+      "ostep-concurrent-data-structures",
+      "ostep-condition-variables",
+      "ostep-semaphores-rwlocks",
+      "ostep-concurrency-bugs-triage",
+      "ostep-event-based-and-monitors",
+      "ostep-files-dirs-api",
+      "ostep-fs-implementation-vsfs-inodes",
+      "ostep-distributed-systems-rpc",
     ],
   },
   {
@@ -157,4 +175,7 @@ export const STAGES: StageInfo[] = [
     dagPos: { col: 1, row: 3 },
     lessonSlugs: ["owasp-llm-top10", "secure-rag-defense"],
   },
+  // TRACK 09 readiness: RoadmapClient.tsx currently hardcodes STAGES[0..7] in a 4-row grid
+  // (dagPos rows 0..3, cols 0..2). Add TRACK 09 (Systems Internals, e.g. dagPos { col: 1, row: 4 })
+  // once RoadmapClient.tsx adds a 5th row node slot so it renders cleanly with no layout overlap.
 ];

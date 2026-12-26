@@ -22,6 +22,11 @@ import { RUST_TIER1_LESSONS } from "./rust/rustTier1Core";
 import { RUST_TIER2_LESSONS } from "./rust/rustTier2Abstractions";
 import { RUST_TIER3_LESSONS } from "./rust/rustTier3AsyncWeb";
 import { RUST_TIER4_LESSONS } from "./rust/rustTier4Top1Internals";
+import { OS_TIER0_LESSONS } from "./os/osTier0Cpu";
+import { OS_TIER1_LESSONS } from "./os/osTier1VmBasics";
+import { OS_TIER2_LESSONS } from "./os/osTier2VmDeep";
+import { OS_TIER3_LESSONS } from "./os/osTier3Concurrency";
+import { OS_TIER4_LESSONS } from "./os/osTier4PersistenceDist";
 import { POINTERS_DEEP } from "./deep/pointersDeep";
 import { STACK_HEAP_DEEP } from "./deep/stackHeapDeep";
 import { DOTNET_DI_DEEP } from "./deep/dotnetDiDeep";
@@ -43,15 +48,17 @@ const DEEP_CHAPTER_MAP: Record<string, DeepChapterContent> = {
 };
 
 function attachDeepChapter(lesson: LessonData): LessonData {
-  const deep = DEEP_CHAPTER_MAP[lesson.slug];
+  const deep = DEEP_CHAPTER_MAP[lesson.slug] ?? lesson.deepChapter;
   if (!deep) return lesson;
+  const existingQuizIds = new Set(lesson.quiz.map((q) => q.id));
+  const extraQuiz = (deep.extraQuiz ?? []).filter((q) => !existingQuizIds.has(q.id));
   return {
     ...lesson,
     deepChapter: deep,
     tradeoffs: deep.extraTradeoffs
       ? [...lesson.tradeoffs, ...deep.extraTradeoffs]
       : lesson.tradeoffs,
-    quiz: deep.extraQuiz ? [...lesson.quiz, ...deep.extraQuiz] : lesson.quiz,
+    quiz: extraQuiz.length > 0 ? [...lesson.quiz, ...extraQuiz] : lesson.quiz,
   };
 }
 
@@ -79,6 +86,11 @@ export const ALL_LESSONS: LessonData[] = [
   ...RUST_TIER2_LESSONS,
   ...RUST_TIER3_LESSONS,
   ...RUST_TIER4_LESSONS,
+  ...OS_TIER0_LESSONS,
+  ...OS_TIER1_LESSONS,
+  ...OS_TIER2_LESSONS,
+  ...OS_TIER3_LESSONS,
+  ...OS_TIER4_LESSONS,
 ].map(attachDeepChapter);
 
 export function getLessonBySlug(slug: string): LessonData | undefined {

@@ -2903,4 +2903,583 @@ int main(void) {
       },
     ],
   },
+
+  "locks-deadlock-event-loop": {
+    primer: {
+      title: {
+        bn: "Locks, Deadlock ও Event Loop-এর ৫টি মূল শব্দ",
+        en: "Five Core Terms for Locks, Deadlock & Event Loops",
+      },
+      intro: {
+        bn: "MySQL, Apache ও Mozilla-এর মতো বাস্তব প্রোডাকশন কোডবেসের ১০৫টি কনকারেন্সি বাগ বিশ্লেষণ করে Lu et al. (OSTEP Ch. 32.1, p. 2) দেখিয়েছেন: ৭৪টি ছিল Non-Deadlock এবং ৩১টি ছিল Deadlock! নিচের ৫টি ধারণা পরিষ্কার হলে পুরো কনকারেন্সি ডিবাগিং হাতের মুঠোয় চলে আসবে।",
+        en: "Analyzing 105 real concurrency bugs across MySQL, Apache, Mozilla, and OpenOffice (OSTEP Ch. 32.1, p. 2), Lu et al. found 74 non-deadlock bugs and 31 deadlocks. Master these five concepts to diagnose real freezes quickly.",
+      },
+      terms: [
+        {
+          term: "Mutex & Two-Phase / Futex Lock",
+          meaning: {
+            bn: "কেবল একটি থ্রেডকে critical section-এ ঢুকতে দেয়। শুধু স্পিন করলে CPU পোড়ে, তাই Linux **futex** (`futex_wait`/`futex_wake`) ও **Two-Phase Lock** একটু স্পিন করে তারপর থ্রেডকে ঘুমিয়ে দেয় (OSTEP Ch. 28.15–28.16, pp. 18–20)।",
+            en: "Enforces mutual exclusion around critical sections. Because pure spinlocks burn CPU, modern Linux **futexes** and **two-phase locks** spin briefly (uncontended fast path) then sleep in the kernel (OSTEP Ch. 28.15–28.16, pp. 18–20).",
+          },
+        },
+        {
+          term: "Atomicity Violation",
+          meaning: {
+            bn: "যে কয়েকটি মেমোরি এক্সেস একসাথে অবিভাজ্য (atomic) হওয়ার কথা ছিল, মাঝে অন্য থ্রেড ঢুকে তা ভেঙে দেওয়া (যেমন `if (thd->proc_info)` চেক ও ব্যবহারের মাঝে `NULL` হয়ে যাওয়া — Ch. 32.2, p. 2)।",
+            en: "Desired serializability across multiple accesses is broken—e.g., Thread 2 sets `thd->proc_info = NULL` between Thread 1's null check and `fputs` (Ch. 32.2, p. 2).",
+          },
+        },
+        {
+          term: "Order Violation",
+          meaning: {
+            bn: "দুটি থ্রেডের কাজের প্রত্যাশিত ক্রম (`A` আগে, `B` পরে) জোর করে রক্ষা না করা—যেমন `mThread` তৈরি হওয়ার আগেই `mMain` তা dereference করে ক্র্যাশ করা (সমাধান: Condition Variable — Ch. 32.2, pp. 4–5)।",
+            en: "Code assumes action `A` always executes before `B` without enforcing it (e.g., reading `mThread->State` before `mThread` is initialized). Fixed with condition variables or semaphores (Ch. 32.2, pp. 4–5).",
+          },
+        },
+        {
+          term: "Coffman's 4 Deadlock Conditions",
+          meaning: {
+            bn: "ডেডলক ঘটার জন্য একই সাথে ৪টি শর্ত লাগে: **Mutual Exclusion**, **Hold-and-Wait**, **No Preemption**, ও **Circular Wait**। যেকোনো ১টি ভাঙলেই ডেডলক অসম্ভব! (Ch. 32.3, p. 7)",
+            en: "All four must hold simultaneously for deadlock: **Mutual Exclusion**, **Hold-and-Wait**, **No Preemption**, and **Circular Wait**. Break any single one to prevent deadlock (Ch. 32.3, p. 7).",
+          },
+        },
+        {
+          term: "Event Loop (`select`/`poll`/`epoll`)",
+          meaning: {
+            bn: "একক থ্রেডে `while(1) { events = getEvents(); processEvent(e); }` চালিয়ে হাজারো কানেকশন সামলানো—কোনো লক বা ডেডলক লাগে না, তবে **কখনোই blocking syscall ডাকা যাবে না!** (Ch. 33.1–33.5, pp. 1–5)",
+            en: "A single-threaded loop dispatching ready I/O events (`select`/`poll`/`epoll`). Avoids locks and deadlocks entirely, under one iron rule: **never issue a blocking call on the loop!** (Ch. 33.1–33.5, pp. 1–5).",
+          },
+        },
+      ],
+    },
+
+    naiveExample: {
+      heading: {
+        bn: "প্রথম চেষ্টা: ব্যাংক ট্রান্সফারে AB/BA Deadlock (CPU ০%, তবুও সার্ভার ফ্রিজ!)",
+        en: "First Attempt: Classic AB/BA Account Transfer Deadlock (0% CPU Hang)",
+      },
+      intro: {
+        bn: "ধরো দুটি থ্রেড একই সময়ে বিপরীত দিকে টাকা পাঠাচ্ছে: Thread 1 চালাচ্ছে `transfer(&A, &B, 50)` আর Thread 2 চালাচ্ছে `transfer(&B, &A, 20)`! প্রতিটি অ্যাকাউন্টে আলাদা মিউটেক্স আছে—তবুও সার্ভার পুরো জমে যাবে!",
+        en: "Two threads transfer money in opposite directions at the exact same millisecond: Thread 1 calls `transfer(&A, &B, 50)` while Thread 2 calls `transfer(&B, &A, 20)`. Everything looks thread-safe—until the entire service freezes at 0% CPU!",
+      },
+      lang: "c",
+      code: `#include <pthread.h>
+
+typedef struct { int id; long balance; pthread_mutex_t mu; } Account;
+
+void transfer_deadlock(Account *from, Account *to, long amt) {
+    pthread_mutex_lock(&from->mu);   // T1 grabs A, T2 grabs B!
+    pthread_mutex_lock(&to->mu);     // T1 waits for B, T2 waits for A -> HANG!
+
+    from->balance -= amt;
+    to->balance   += amt;
+
+    pthread_mutex_unlock(&to->mu);
+    pthread_mutex_unlock(&from->mu);
+}`,
+      output: `(DEADLOCK! T1 holds A waiting for B; T2 holds B waiting for A — 0% CPU, permanent hang!)`,
+      whyItFailed: [
+        {
+          bn: "এখানে Coffman-এর ৪টি শর্তই একসাথে সত্য: `Mutex` (Mutual Exclusion), একটি ধরে আরেকটি চাওয়া (Hold-and-Wait), জোর করে লক কাড়া যায় না (No Preemption), এবং `T1 -> B -> T2 -> A -> T1` চক্র (**Circular Wait** — OSTEP Ch. 32.3, Fig. 32.7, p. 6)!",
+          en: "All four Coffman conditions hold at once, forming the exact cycle `T1 -> B -> T2 -> A -> T1` depicted in OSTEP Ch. 32.3, Fig. 32.7 (p. 6).",
+        },
+        {
+          bn: "ভয়ংকর দিক হলো এটি **প্রতিবার ঘটে না**—কেবল দুটো থ্রেডের context switch ঠিক দুটো `lock()`-এর মাঝখানে পড়লেই ঘটে! তাই ল্যাপটপ টেস্টে পাস করে প্রোডাকশনে লোডের সময় ফেটে পড়ে।",
+          en: "Deadlock is timing-dependent: if Thread 1 grabs both locks before switching, it passes 10,000 tests and freezes only in production traffic.",
+        },
+        {
+          bn: "একইভাবে এনক্যাপসুলেশনের ভেতরে লুকানো থাকে—যেমন OSTEP Ch. 32.3 (pp. 6–7)-এর Java `v1.AddAll(v2)` বনাম `v2.AddAll(v1)` বাগ!",
+          en: "Encapsulation hides lock order easily—just like the classic `v1.AddAll(v2)` vs `v2.AddAll(v1)` deadlock cited in OSTEP Ch. 32.3 (pp. 6–7).",
+        },
+      ],
+    },
+
+    microSteps: [
+      {
+        stepTitle: {
+          bn: "ধাপ ১: Atomicity Violation ধরা ও লক দিয়ে ঘিরে দেওয়া (MySQL বাগ)",
+          en: "Step 1: Fix an Atomicity Violation With a Lock (MySQL Example)",
+        },
+        explain: {
+          bn: "চেক (`if (thd->proc_info)`) আর ব্যবহার (`fputs`) দুটি আলাদা লাইন বলে মাঝে অন্য থ্রেড `NULL` বসিয়ে ক্র্যাশ ঘটায়। পুরো জোড়া কাজটিকে একই মিউটেক্সের ভেতরে আনতে হবে (OSTEP Ch. 32.2, pp. 2–3)।",
+          en: "Wrapping *both* the null check and the dereference inside the same mutex enforces atomicity across the check-then-use region (OSTEP Ch. 32.2, pp. 2–3).",
+        },
+        lang: "c",
+        code: `pthread_mutex_lock(&proc_info_lock);
+if (thd->proc_info) {
+    fputs(thd->proc_info, log_fp); // protected together with the check!
+}
+pthread_mutex_unlock(&proc_info_lock);`,
+        output: `Safe: Thread 2 cannot set proc_info = NULL between check and fputs`,
+        breakdown: [
+          {
+            bn: "Lu et al.-এর গবেষণায় দেখা গেছে ৯৭% Non-Deadlock বাগই হয় Atomicity Violation অথবা Order Violation (Ch. 32.2, p. 5)!",
+            en: "In Lu et al.'s study, 97% of non-deadlock concurrency bugs are either atomicity or order violations (Ch. 32.2, p. 5).",
+          },
+        ],
+      },
+      {
+        stepTitle: {
+          bn: "ধাপ ২: Order Violation সারাতে Condition Variable",
+          en: "Step 2: Enforce Execution Order With a Condition Variable",
+        },
+        explain: {
+          bn: "যখন Thread 2-এর জন্য Thread 1-এর কাজ (`mtInit = 1`) আগে শেষ হওয়া বাধ্যতামূলক, তখন শুধু মিউটেক্স যথেষ্ট নয়—`pthread_cond_wait` লুপ দিয়ে স্পষ্ট অর্ডার বেঁধে দিতে হয় (Ch. 32.2, Fig. 32.5, p. 4)।",
+          en: "Mutexes alone do not enforce ordering. Pair a mutex + boolean state + condition variable inside a `while` loop so Thread 2 sleeps until Thread 1 finishes initializing.",
+        },
+        lang: "c",
+        code: `// Thread 2 waits safely until Thread 1 signals initialization:
+pthread_mutex_lock(&mtLock);
+while (mtInit == 0) {
+    pthread_cond_wait(&mtCond, &mtLock); // atomically releases lock & sleeps
+}
+pthread_mutex_unlock(&mtLock);
+// Now mThread is guaranteed non-NULL!`,
+        output: `Safe: Thread 2 waits even if scheduled before Thread 1`,
+        breakdown: [
+          {
+            bn: "সবসময় `if`-এর বদলে `while (mtInit == 0)` লিখো, যাতে spurious wakeup হলেও শর্ত পুনরায় যাচাই হয়।",
+            en: "Always check the predicate in a `while` loop (never `if`) to stay immune to spurious wakeups.",
+          },
+        ],
+      },
+      {
+        stepTitle: {
+          bn: "ধাপ ৩: Global Lock Ordering (বা Lock Address Order) দিয়ে Circular Wait ভাঙো",
+          en: "Step 3: Break Circular Wait With Lock Address Ordering",
+        },
+        explain: {
+          bn: "OSTEP Ch. 32.3 (p. 8)-এর চমৎকার টিপ: অ্যাকাউন্টে ID না থাকলেও মেমোরি ঠিকানা (`&from->mu < &to->mu`) দিয়ে সবসময় ছোট-থেকে-বড় অর্ডারে লক নিলে Circular Wait গাণিতিকভাবে অসম্ভব!",
+          en: "Even without numeric IDs, acquiring locks in consistent memory-address order (after guarding `from == to`) makes circular wait mathematically impossible (OSTEP Ch. 32.3, p. 8).",
+        },
+        lang: "c",
+        code: `void transfer_safe(Account *from, Account *to, long amt) {
+    if (from == to) return; // guard against self-deadlock!
+    Account *first  = (&from->mu < &to->mu) ? from : to;
+    Account *second = (&from->mu < &to->mu) ? to   : from;
+
+    pthread_mutex_lock(&first->mu);
+    pthread_mutex_lock(&second->mu);
+    from->balance -= amt;
+    to->balance   += amt;
+    pthread_mutex_unlock(&second->mu);
+    pthread_mutex_unlock(&first->mu);
+}`,
+        output: `Deadlock-free: both transfer(A, B) and transfer(B, A) lock the exact same mutex first!`,
+        breakdown: [
+          {
+            bn: "লক্ষ্য করো: **Lock Ordering** শুধু কনভেনশন—পুরো টিমকে মেনে চলতে হয়; আর একটি ফাংশনের ভেতর `from == to` চেক না দিলে নন-রিকার্সিভ মিউটেক্সেই self-deadlock হবে!",
+            en: "Guard `from == to` first, otherwise locking the same non-recursive mutex twice causes an instant self-deadlock.",
+          },
+        ],
+      },
+      {
+        stepTitle: {
+          bn: "ধাপ ৪: Event Loop মডেল — I/O সার্ভারে লক ছাড়াই কনকারেন্সি",
+          en: "Step 4: Event Loop Architecture — High Concurrency Without Locks",
+        },
+        explain: {
+          bn: "Node.js, Redis ও Nginx-এর মূল মন্ত্র: একক থ্রেডে `select`/`poll`/`epoll` লুপ চালিয়ে প্রতি ইভেন্টে ছোট নন-ব্লকিং কাজ করো। যেহেতু এক মুহূর্তে কেবল ১টি হ্যান্ডলার চলে, তাই লক বা ডেডলক লাগেই না (Ch. 33.1–33.4, pp. 1–5)!",
+          en: "By dispatching one non-blocking event at a time on a single event loop (`select`/`poll`/`epoll`), servers like Redis and Node.js eliminate lock overhead and AB/BA deadlocks completely.",
+        },
+        lang: "csharp",
+        code: `using System;
+using System.Threading;
+using System.Threading.Tasks;
+
+// Async/non-blocking alternative to holding a blocking lock across I/O:
+using var gate = new SemaphoreSlim(1, 1);
+
+await gate.WaitAsync();
+try {
+    await Task.Delay(10); // non-blocking I/O — does NOT hold an OS thread!
+    Console.WriteLine("Updated safely without blocking thread pool");
+} finally {
+    gate.Release();
+}`,
+        output: `Updated safely without blocking thread pool`,
+        breakdown: [
+          {
+            bn: "সতর্কতা: Event Loop-এ একটানা ভারী CPU কাজ বা সিঙ্ক্রোনাস ডিস্ক `read()`/`Thread.Sleep` করলে পুরো সার্ভার একসাথে থেমে যায় (Ch. 33.5, p. 5)!",
+            en: "Iron rule of event loops: any blocking syscall or long CPU task freezes *every* connected client simultaneously (Ch. 33.5, p. 5).",
+          },
+        ],
+      },
+    ],
+
+    symbolWarning: {
+      title: {
+        bn: "সতর্কতা: Lock, Deadlock ও Async-এর ৪টি বিভ্রান্তিকর ফাঁদ",
+        en: "Watch Out: Four Lock, Deadlock & Async Pitfalls",
+      },
+      items: [
+        {
+          symbol: "Deadlock vs Livelock",
+          context: { bn: "`pthread_mutex_trylock` রিট্রাই", en: "`trylock` backoff loop" },
+          meaning: {
+            bn: "Deadlock-এ থ্রেডগুলো ঘুমন্ত (0% CPU); Livelock-এ দুজনই বারবার `trylock` নিয়ে ব্যর্থ হয়ে আনলক করে ঘুরতে থাকে (100% CPU, কিন্তু অগ্রগতি শূন্য!)—সমাধান: র‍্যান্ডম ব্যাকঅফ (Ch. 32.3, p. 9)।",
+            en: "Deadlocked threads sleep forever (0% CPU); livelocked threads actively retry and back off endlessly (high CPU, zero progress). Add random jitter/backoff (Ch. 32.3, p. 9).",
+          },
+        },
+        {
+          symbol: "Priority Inversion",
+          context: { bn: "৩-থ্রেড লকিং (Mars Pathfinder!)", en: "High-priority waiting on low-priority" },
+          meaning: {
+            bn: "কম প্রায়োরিটির `T1` লক ধরে রেখেছে, মাঝারি `T2` CPU দখল করায় `T1` চলতে পারছে না—ফলে সর্বোচ্চ প্রায়োরিটির `T3` আটকে থাকে! সমাধান: **Priority Inheritance** (Ch. 28.14, p. 17)।",
+            en: "Medium-priority `T2` preempts lock-holder `T1`, indirectly starving highest-priority `T3`. Fix with **priority inheritance** (Ch. 28.14, p. 17).",
+          },
+        },
+        {
+          symbol: "Coarse vs Fine-Grained Locks",
+          context: { bn: "লকিং গ্র্যানুলারিটি ট্রেড-অফ", en: "Contention vs complexity" },
+          meaning: {
+            bn: "একটা বড় গ্লোবাল লক (Coarse) সহজ ও ডেডলক-মুক্ত, কিন্তু স্কেল করে না; অনেক ছোট লক (Fine) কনকারেন্সি বাড়ায় কিন্তু AB/BA ডেডলকের ঝুঁকি বাড়ায় (Ch. 28.2, p. 2)।",
+            en: "Coarse locks are simple and deadlock-free yet serialize traffic; fine-grained locks scale better but multiply lock-ordering hazards.",
+          },
+        },
+        {
+          symbol: "lock {} + await [C#]",
+          context: { bn: "Async-এর ভেতর ব্লকিং লক", en: "Sync lock across `await`" },
+          meaning: {
+            bn: "C# `lock {}` ব্লকের ভেতরে `await` কম্পাইলেই অবৈধ (`CS1996`)—আর `.Result` / `.Wait()` কল করলে সিঙ্গেল-কনটেক্সট সার্ভারে ক্লাসিক async deadlock হয়! `SemaphoreSlim.WaitAsync()` ব্যবহার করো।",
+            en: "C# forbids `await` inside `lock {}`, and blocking with `.Wait()`/`.Result` causes thread-pool starvation or synchronization-context deadlocks. Use `SemaphoreSlim.WaitAsync()`.",
+          },
+        },
+      ],
+    },
+
+    expressionInspector: [
+      {
+        expr: "if (m1 > m2) lock(m1), lock(m2) else lock(m2), lock(m1)",
+        type: "Lock Ordering Rule",
+        value: "Breaks Circular Wait",
+        explanation: {
+          bn: "প্যারামিটার যে ক্রমেই আসুক না কেন, দুটি থ্রেড সবসময় ঠিক একই ক্রমে লক অধিগ্রহণ করবে।",
+          en: "Guarantees identical lock acquisition order regardless of argument order.",
+        },
+      },
+      {
+        expr: "pthread_mutex_trylock(&L2)",
+        type: "Non-blocking acquire",
+        value: "0 = acquired, EBUSY = held",
+        explanation: {
+          bn: "ব্যর্থ হলে `L1` ছেড়ে দিয়ে পরে চেষ্টা করে (No Preemption ভাঙে); কিন্তু র‍্যান্ডম ডিলে না দিলে Livelock হতে পারে।",
+          en: "Lets a thread voluntarily release held locks and retry, breaking No Preemption (watch for livelock).",
+        },
+      },
+      {
+        expr: "futex_wait(mutex, expected)",
+        type: "Linux syscall (Ch. 28.15)",
+        value: "Sleeps iff *mutex == expected",
+        explanation: {
+          bn: "লক আনকনটেন্ডেড থাকলে কার্নেলে না গিয়েই ১টি অ্যাটমিক ইনস্ট্রাকশনে লক মেলে; কেবল সংঘর্ষ হলেই থ্রেড ঘুমায়।",
+          en: "Uncontended fast path stays purely in userspace; kernel sleep happens only under contention.",
+        },
+      },
+      {
+        expr: "while (1) { events = select(...); process(e); }",
+        type: "Event Loop (Ch. 33.2)",
+        value: "Single-thread mux",
+        explanation: {
+          bn: "একসাথে অনেক সকেট মনিটর করে রেডি সকেটটিই প্রসেস করে—কোনো থ্রেড সুইচ বা লক ছাড়াই।",
+          en: "Multiplexes many sockets on one thread without mutexes—never call blocking disk I/O inside `process(e)`.",
+        },
+      },
+    ],
+
+    walkthroughTitle: {
+      bn: "সম্পূর্ণ তুলনা: ডেডলক-মুক্ত লকিং ও RAII — C বনাম Rust বনাম C#",
+      en: "Complete Walkthrough: Deadlock-Free Locking & Auto-Unlock in C, Rust, and C#",
+    },
+
+    traps: [
+      {
+        title: {
+          bn: "Trap 1 (C): `from == to` হলে Self-Deadlock!",
+          en: "Trap 1 (C): Self-Deadlock When Both Arguments Point to the Same Account",
+        },
+        severity: "crash",
+        lang: "c",
+        incorrectCode: `void transfer(Account *a, Account *b, long amt) {
+    // Missing: if (a == b) return;
+    Account *first  = (a->id < b->id) ? a : b;
+    Account *second = (a->id < b->id) ? b : a; // ALSO equals 'a'!
+    pthread_mutex_lock(&first->mu);
+    pthread_mutex_lock(&second->mu); // locks SAME non-recursive mutex twice -> HANG!
+}`,
+        errorOutput: `(Permanent self-deadlock on transfer(&acct1, &acct1, 100)!)`,
+        correctCode: `void transfer(Account *a, Account *b, long amt) {
+    if (a == b) return; // must guard identical locks first!
+    Account *first  = (a->id < b->id) ? a : b;
+    Account *second = (a->id < b->id) ? b : a;
+    pthread_mutex_lock(&first->mu);
+    pthread_mutex_lock(&second->mu);
+    a->balance -= amt;
+    b->balance += amt;
+    pthread_mutex_unlock(&second->mu);
+    pthread_mutex_unlock(&first->mu);
+}`,
+        explanation: {
+          bn: "POSIX-এর ডিফল্ট মিউটেক্স non-recursive—একই থ্রেড একই মিউটেক্স দুবার লক করতে গেলে নিজের জন্যই অনন্তকাল অপেক্ষা করে!",
+          en: "Default POSIX mutexes are non-recursive; locking the same mutex twice from one thread immediately deadlocks itself.",
+        },
+      },
+      {
+        title: {
+          bn: "Trap 2 (C): Error Branch-এ `unlock` ভুলে যাওয়া → স্থায়ী হ্যাং!",
+          en: "Trap 2 (C): Returning Early Without Unlocking Freezes Every Other Thread",
+        },
+        severity: "crash",
+        lang: "c",
+        incorrectCode: `int withdraw(Account *a, long amt) {
+    pthread_mutex_lock(&a->mu);
+    if (a->balance < amt) return -1; // BUG: mutex left LOCKED forever!
+    a->balance -= amt;
+    pthread_mutex_unlock(&a->mu);
+    return 0;
+}`,
+        errorOutput: `(All future threads calling withdraw() on Account 'a' hang forever!)`,
+        correctCode: `int withdraw(Account *a, long amt) {
+    int rc = 0;
+    pthread_mutex_lock(&a->mu);
+    if (a->balance < amt) { rc = -1; goto out; }
+    a->balance -= amt;
+out:
+    pthread_mutex_unlock(&a->mu);
+    return rc;
+}`,
+        explanation: {
+          bn: "C-তে RAII না থাকায় একটি `goto out;` অথবা প্রতিটি return-এ unlock নিশ্চিত করতে হয়; Rust ও C# স্বয়ংক্রিয়ভাবে এটি সামলায়।",
+          en: "Without RAII, C requires single-exit cleanup (`goto out;`) so error paths never abandon a held mutex.",
+        },
+      },
+      {
+        title: {
+          bn: "Trap 3 (Rust): লক গার্ড ধরে রেখে `std::thread::sleep` বা `.await` পার করা!",
+          en: "Trap 3 (Rust): Holding a `std::sync::MutexGuard` Across `.await` or Blocking I/O",
+        },
+        severity: "perf",
+        lang: "rust",
+        incorrectCode: `// Holding a sync MutexGuard across .await blocks the async executor thread
+// and even fails to compile when futures must be Send!
+let guard = shared.lock().unwrap();
+do_network_io().await; // WRONG: drops concurrency or deadlocks!`,
+        errorOutput: `error: future cannot be sent between threads safely (\`MutexGuard\` is not \`Send\`)`,
+        correctCode: `let snapshot = {
+    let guard = shared.lock().unwrap();
+    guard.clone() // copy minimal data & release lock immediately!
+}; // <- guard dropped before .await
+do_network_io_with(snapshot).await;`,
+        explanation: {
+          bn: "Rust-এর `!Send` `MutexGuard` কম্পাইল টাইমেই তোমাকে মনে করিয়ে দেয়: লক ধরে রেখে কখনোই স্লো I/O বা `.await` করো না—ছোট স্কোপে ডেটা বের করে দ্রুত লক ছেড়ে দাও!",
+          en: "Keep lock scopes tiny: extract data, drop the `MutexGuard` immediately, then perform slow I/O or `.await`.",
+        },
+      },
+      {
+        title: {
+          bn: "Trap 4 (C#): Async কোডে `.Result` বা `.Wait()` → ThreadPool Deadlock!",
+          en: "Trap 4 (C#): Calling `.Result` / `.Wait()` on Async Methods (Sync-Over-Async Deadlock)",
+        },
+        severity: "crash",
+        lang: "csharp",
+        incorrectCode: `string HandleRequest() {
+    // Blocks the thread waiting for an async continuation that may need THIS thread!
+    return FetchUserAsync().Result;
+}`,
+        errorOutput: `(Deadlock on single-threaded SynchronizationContext or severe ThreadPool starvation!)`,
+        correctCode: `async Task<string> HandleRequestAsync() {
+    return await FetchUserAsync(); // non-blocking all the way down!
+}`,
+        explanation: {
+          bn: "'Async all the way'—কখনোই `.Result`/`.Wait()` দিয়ে async টাস্ক ব্লক কোরো না; এতে থ্রেড-পুল স্টারভেশন ও ডেডলক তৈরি হয়।",
+          en: "Go async all the way down—blocking on `Task.Result` starves worker threads and triggers classic synchronization-context deadlocks.",
+        },
+      },
+    ],
+
+    advancedDive: {
+      heading: {
+        bn: "ডেডলক মোকাবিলার ৪টি কৌশল ও Lock-Free CAS-এর বাস্তব সীমানা",
+        en: "The 4 Deadlock Strategies & Real Limits of Lock-Free CAS",
+      },
+      intro: {
+        bn: "OSTEP Ch. 32.3 (pp. 7–14) ডেডলক সামলানোর সম্পূর্ণ রোডম্যাপ সাজিয়ে দেয়: প্রতিরোধ (Prevention), পরিহার (Avoidance), শনাক্ত-ও-পুনরুদ্ধার (Detect & Recover), এবং লক-মুক্ত কনকারেন্সি!",
+        en: "Ch. 32.3 (pp. 7–14) surveys the full spectrum of deadlock handling—from practical lock ordering to Banker's Algorithm, database cycle detectors, and lock-free CAS.",
+      },
+      blocks: [
+        {
+          title: {
+            bn: "১. Prevention, Avoidance (Banker's Algorithm) ও Detect-and-Recover",
+            en: "1. Lock Ordering vs Banker's Algorithm vs Cycle Detection",
+          },
+          body: {
+            bn: "**Prevention (Lock Ordering)** প্র্যাকটিক্যাল ও দ্রুত; Linux মেমোরি-ম্যাপিং কোডেও ১০টি আংশিক লক-অর্ডার (partial ordering) লেখা আছে (Ch. 32.3, p. 8)। **Avoidance** (Dijkstra's Banker's Algorithm, p. 13) আগেভাগেই সব লক জানার শর্ত চায় ও কনকারেন্সি কমায় বলে সাধারণ OS-এ চলে না। আর **Detect-and-Recover** (p. 14) ডাটাবেস সিস্টেমে (যেমন PostgreSQL/MySQL) রিসোর্স-গ্রাফে চক্র খুঁজে একটি ট্রানজ্যাকশন রোলব্যাক করে দেয়!",
+            en: "Total/partial **lock ordering** is the gold standard in systems code (Linux documents explicit MM lock tiers). **Banker's Algorithm** requires unrealistic upfront knowledge and kills parallelism. **Databases** pragmatically detect cycles in wait-for graphs and abort one victim transaction.",
+          },
+        },
+        {
+          title: {
+            bn: "২. Lock-Free (`CompareAndSwap`) এবং 'Non-Blocking Server' ভারসাম্য",
+            en: "2. Lock-Free CAS & Hybrid Event-Loop + Worker Designs",
+          },
+          body: {
+            bn: "Mutual Exclusion পুরোপুরি এড়াতে হার্ডওয়্যার `CAS` দিয়ে lock-free স্ট্রাকচার বানানো যায় (Ch. 32.3, pp. 10–11)—ডেডলক হয় না, যদিও কনটেনশনে livelock হতে পারে এবং কোড জটিল। আধুনিক সার্ভারগুলো (যেমন Node.js libuv, Nginx, Kestrel) তাই **event loop (নেটওয়ার্ক I/O) + worker pool (ডিস্ক/CPU)** মিশিয়ে হাইব্রিড মডেল ব্যবহার করে (Ch. 33.5+)!",
+            en: "Lock-free `CompareAndSwap` eliminates locks and deadlocks (though livelock and ABA hazards remain complex). Modern servers pair event-loop multiplexing for sockets with background worker pools for blocking disk/CPU work.",
+          },
+        },
+      ],
+      checklist: [
+        {
+          bn: "দুটির বেশি লক লাগলে সবসময় গ্লোবাল বা অ্যাড্রেস-ভিত্তিক Lock Ordering (ও `a == b` গার্ড) অনুসরণ করো।",
+          en: "Enforce global or address-based lock ordering whenever acquiring multiple locks (and guard `a == b`).",
+        },
+        {
+          bn: "চেক-এবং-ব্যবহার (`if (x) use(x)`) একক লকের ভেতর রেখে Atomicity Violation ঠেকাও।",
+          en: "Keep check-then-use invariants inside the same critical section to avoid atomicity violations.",
+        },
+        {
+          bn: "থ্রেডগুলোর মধ্যে ক্রম (`A` আগে `B`) বাধ্যতামূলক হলে Condition Variable + `while` লুপ ব্যবহার করো।",
+          en: "Use condition variables (or channels/semaphores) with `while` predicates to fix order violations.",
+        },
+        {
+          bn: "Event Loop বা `async` পাথে কখনোই ব্লকিং I/O, `Thread.Sleep` বা `.Result` কল করবে না।",
+          en: "Never invoke blocking syscalls, `Thread.Sleep`, or `.Result` on an event loop or async worker path.",
+        },
+      ],
+    },
+
+    practicePrompt: {
+      title: {
+        bn: "মিনি চ্যালেঞ্জ: `trylock` ভিত্তিক Deadlock-মুক্ত Transfer (ব্যাকঅফসহ)",
+        en: "Mini Challenge: Deadlock-Free `trylock` Acquisition With Backoff",
+      },
+      prompt: {
+        bn: "C-তে দুটি মিউটেক্স `m1` ও `m2` অর্ডারিং ছাড়াই নিরাপদে ধরার `lock_pair_trylock(pthread_mutex_t *m1, pthread_mutex_t *m2)` লেখো, যা `m2` ব্যস্ত থাকলে `m1` ছেড়ে দিয়ে `sched_yield()` করে আবার চেষ্টা করবে (এবং `m1 == m2` কেস সামলাবে)।",
+        en: "Write `lock_pair_trylock` in C that acquires two mutexes without imposing lock ordering: lock `m1`, call `pthread_mutex_trylock(m2)`, and on `EBUSY` unlock `m1`, yield briefly, and retry (handling `m1 == m2`).",
+      },
+      hint: {
+        bn: "প্রথমে `if (m1 == m2) { pthread_mutex_lock(m1); return; }`। লুপের ভেতরে `trylock` শূন্য না হলে `unlock(m1)` ও `sched_yield()` বা ছোট র‍্যান্ডম ব্যাকঅফ দাও।",
+        en: "Handle `m1 == m2` first, then loop locking `m1` and trying `m2`; release `m1` on failure before yielding to reduce livelock.",
+      },
+      lang: "c",
+      sampleSolution: `#include <pthread.h>
+#include <sched.h>
+
+void lock_pair_trylock(pthread_mutex_t *m1, pthread_mutex_t *m2) {
+    if (m1 == m2) {
+        pthread_mutex_lock(m1);
+        return;
+    }
+    for (;;) {
+        pthread_mutex_lock(m1);
+        if (pthread_mutex_trylock(m2) == 0) {
+            return; // both locks held safely!
+        }
+        pthread_mutex_unlock(m1); // release held lock to prevent deadlock
+        sched_yield();            // reduce livelock contention
+    }
+}`,
+    },
+
+    nextBridge: {
+      text: {
+        bn: "অভিনন্দন! তুমি OS মেমোরি, পেজিং, থ্রেড, অ্যাটমিক, ডেডলক ও Event Loop-এর পুরো মূল ভিত্তি শেষ করেছ। এবার এই সার্ভারগুলো কীভাবে তার ওয়্যারের ওপর দিয়ে কথা বলে? চলো ট্র্যাক ৩-এর শুরুতে **TCP 3-Way Handshake ও TLS 1.3** দেখি!",
+        en: "Awesome—you've finished the full OS memory, paging, threads, deadlock, and event-loop foundation! Next, see how servers talk reliably and securely over the wire in **TCP 3-Way Handshake & TLS 1.3**.",
+      },
+      nextSlug: "ipv4-tcp-tls-handshake",
+      nextTitle: { bn: "TCP 3-Way Handshake ও TLS 1.3", en: "TCP 3-Way Handshake & TLS 1.3" },
+    },
+
+    extraTradeoffs: [
+      {
+        label: { bn: "Unlock Guarantee", en: "Unlock Guarantee" },
+        c: { bn: "ম্যানুয়াল `pthread_mutex_unlock` (ভুললে হ্যাং)", en: "Manual unlock (`goto out` pattern needed)" },
+        rust: { bn: "`MutexGuard` স্কোপ ছাড়লেই auto-unlock (RAII)", en: "Automatic RAII unlock via `MutexGuard` drop" },
+        csharp: { bn: "`lock {}` ব্লকে `try/finally` auto-unlock", en: "`lock {}` auto-unlocks via `try/finally`" },
+      },
+      {
+        label: { bn: "Async / Non-Blocking I/O", en: "Async / Non-Blocking I/O" },
+        c: { bn: "`select`/`poll`/`epoll` + `O_NONBLOCK`", en: "Manual `select`/`poll`/`epoll` state machines" },
+        rust: { bn: "`async/await` + Tokio (`!Send` guard চেক!)", en: "`async/await` + Tokio (catches bad guards statically)" },
+        csharp: { bn: "`async/await` + `SemaphoreSlim.WaitAsync()`", en: "`async/await` + `SemaphoreSlim.WaitAsync()`" },
+      },
+      {
+        label: { bn: "Deadlock Prevention", en: "Deadlock Prevention" },
+        c: { bn: "Lock ordering বা `trylock` (টিম কনভেনশন)", en: "Manual lock ordering or `trylock`" },
+        rust: { bn: "ডেটা-রেস বন্ধ করে, তবে AB/BA ডেডলক এখনো সম্ভব (অর্ডারিং লাগে)", en: "Prevents data races; AB/BA deadlock still needs ordering" },
+        csharp: { bn: "অর্ডারিং জরুরি; `Monitor.TryEnter(obj, timeout)` আছে", en: "Needs ordering; offers `Monitor.TryEnter` timeouts" },
+      },
+    ],
+
+    extraQuiz: [
+      {
+        id: "dl-q2",
+        question: {
+          bn: "Coffman-এর ৪টি Deadlock শর্তের মধ্যে **কোনটি** লক অর্ডারিং (সবাই `A` তারপর `B` লক নেবে) দ্বারা ভাঙা হয়?",
+          en: "Which of Coffman's four deadlock conditions is directly broken by global lock ordering (always acquire `A` before `B`)?",
+        },
+        options: [
+          { bn: "Mutual Exclusion", en: "Mutual Exclusion" },
+          { bn: "Circular Wait", en: "Circular Wait" },
+          { bn: "No Preemption", en: "No Preemption" },
+        ],
+        correctIndex: 1,
+        explanation: {
+          bn: "কঠোর ক্রমে লক নিলে অপেক্ষার গ্রাফে কখনোই চক্র (cycle) তৈরি হতে পারে না—তাই Circular Wait ভেঙে যায় (OSTEP Ch. 32.3, p. 7)।",
+          en: "Strict total/partial ordering guarantees the wait-for graph stays acyclic, breaking Circular Wait.",
+        },
+      },
+      {
+        id: "dl-q3",
+        question: {
+          bn: "একটি থ্রেড `if (p != NULL) fputs(p, fp);` চালানোর সময় মাঝে আরেকটি থ্রেড `p = NULL;` করে ক্র্যাশ ঘটাল—এটি কোন ধরনের কনকারেন্সি বাগ?",
+          en: "Thread 1 checks `if (p != NULL)` then calls `fputs(p, fp)`, while Thread 2 sets `p = NULL` in between. What bug class is this?",
+        },
+        options: [
+          { bn: "Atomicity Violation", en: "Atomicity Violation" },
+          { bn: "Deadlock", en: "Deadlock" },
+          { bn: "Livelock", en: "Livelock" },
+        ],
+        correctIndex: 0,
+        explanation: {
+          bn: "চেক ও ব্যবহার একসাথে অবিভাজ্য (atomic) থাকার অনুমান ভেঙে গেছে—সমাধান: উভয় লাইন একই মিউটেক্সের ভেতর আনা (OSTEP Ch. 32.2, pp. 2–3)।",
+          en: "This violates the atomicity assumption spanning the check and use; lock around both lines together.",
+        },
+      },
+      {
+        id: "dl-q4",
+        question: {
+          bn: "দুটি থ্রেড `trylock` ব্যর্থ হয়ে বারবার `unlock` করে পুনরায় চেষ্টা করতে থাকে—CPU ব্যবহৃত হচ্ছে কিন্তু কোনো কাজই এগোচ্ছে না। একে কী বলে?",
+          en: "Two threads repeatedly grab Lock 1, fail `trylock` on Lock 2, unlock Lock 1, and retry forever—burning CPU with zero progress. What is this called?",
+        },
+        options: [
+          { bn: "Livelock (সমাধান: র‍্যান্ডম ব্যাকঅফ)", en: "Livelock (mitigate with random backoff)" },
+          { bn: "External Fragmentation", en: "External Fragmentation" },
+          { bn: "Minor Page Fault", en: "Minor Page Fault" },
+        ],
+        correctIndex: 0,
+        explanation: {
+          bn: "এটি Deadlock নয় কারণ থ্রেডগুলো সচল আছে, কিন্তু অগ্রগতি শূন্য—র‍্যান্ডম ডিলে যোগ করলে লুপের সংঘর্ষ ভেঙে যায় (OSTEP Ch. 32.3, p. 9)।",
+          en: "Livelock keeps threads running without making progress; adding randomized backoff breaks the lockstep retry cycle.",
+        },
+      },
+      {
+        id: "dl-q5",
+        question: {
+          bn: "একটি সিঙ্গেল-থ্রেডেড Event Loop সার্ভারে (`select`/`poll`/`epoll`) নিচের কোন কাজটি পুরো সার্ভারকে একসাথে ফ্রিজ করে দেবে?",
+          en: "In a single-threaded event-loop server (`select`/`poll`/`epoll`), what instantly stalls *all* connected clients?",
+        },
+        options: [
+          { bn: "একটি ইভেন্ট হ্যান্ডলারের ভেতরে ব্লকিং সিস্টেম কল (যেমন ডিস্ক `read()` বা `sleep()`) করা", en: "Calling a blocking system call (like disk `read()` or `sleep()`) inside an event handler" },
+          { bn: "কোনো মিউটেক্স না রাখা", en: "Omitting mutexes on single-threaded state" },
+          { bn: "নন-ব্লকিং সকেটে `EAGAIN` রিটার্ন পাওয়া", en: "Receiving `EAGAIN` on a non-blocking socket" },
+        ],
+        correctIndex: 0,
+        explanation: {
+          bn: "Event Loop-এ অন্য কোনো থ্রেড নেই; তাই হ্যান্ডলার ব্লক হলে লুপ থেমে যায় এবং অন্য কোনো ক্লায়েন্ট সেবা পায় না (OSTEP Ch. 33.5, p. 5)।",
+          en: "Because one loop handles every event sequentially, a single blocking syscall freezes the entire server until it returns.",
+        },
+      },
+    ],
+  },
 };

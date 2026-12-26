@@ -82,7 +82,13 @@ export type VisualizerId =
   | "dotnet-gc-generations"
   | "dotnet-span-slice"
   | "c-pointer-string"
-  | "rust-ownership-move";
+  | "rust-ownership-move"
+  | "process-fork-tree"
+  | "cpu-scheduler"
+  | "page-replacement"
+  | "cv-semaphore-lab"
+  | "fs-inode-layout"
+  | "two-pass-assembler";
 
 export type CodeMode = "tri-lang" | "csharp-only" | "c-only" | "rust-only";
 
@@ -175,6 +181,8 @@ export interface LessonData {
   csharpCurriculumTier?: 0 | 1 | 2 | 3 | 4;
   cCurriculumTier?: 0 | 1 | 2 | 3 | 4;
   rustCurriculumTier?: 0 | 1 | 2 | 3 | 4;
+  osCurriculumTier?: 0 | 1 | 2 | 3 | 4;
+  systemsCurriculumTier?: 0 | 1 | 2 | 3 | 4;
   title: BiText;
   shortTitle: BiText;
   summary: BiText;
