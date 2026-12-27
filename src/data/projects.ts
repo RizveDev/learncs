@@ -153,7 +153,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     trackId: 2,
     tier: "Practitioner",
     title: {
-      bn: "Mini UNIX Shell (`fork`/`execvp`, পাইপ, রিডাইরেকশন ও জব কন্ট্রোল)",
+      bn: "Mini UNIX Shell (fork/execvp, পাইপ, রিডাইরেকশন ও জব কন্ট্রোল)",
       en: "Mini UNIX Shell (Pipelines, Redirection & Job Control)",
     },
     tagline: {
@@ -242,6 +242,78 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     interviewPitch: {
       bn: "কম্পাইলার, টুলচেইন ও লো-লেভেল সিস্টেমস টিমের জন্য গোল্ড-স্ট্যান্ডার্ড প্রজেক্ট — দেখায় তুমি সোর্স কোড থেকে অবজেক্ট বাইনারি পর্যন্ত পুরো পাইপলাইন বানাতে পারো!",
       en: "A standout systems/toolchain project showing you can engineer the full path from assembly mnemonics to relocatable object code.",
+    },
+  },
+  {
+    slug: "raft-consensus-kv",
+    trackId: 5,
+    tier: "Expert",
+    title: {
+      bn: "Raft Consensus Replicated Key-Value Store",
+      en: "Raft Consensus Replicated Key-Value Store",
+    },
+    tagline: {
+      bn: "লিডার নির্বাচন, লগ রেপ্লিকেশন, Term Fencing এবং Split-Brain পার্টিশন টেস্টসহ একটি ফল্ট-টলারেন্ট ৩/৫-নোড রেপ্লিকেটেড KV স্টোর তৈরি করো!",
+      en: "Build a fault-tolerant 3/5-node replicated KV store implementing Raft leader election, log replication, term fencing, and automated split-brain chaos tests.",
+    },
+    skills: ["Raft Consensus", "Leader Election", "Log Replication", "Term Fencing", "Fault Injection"],
+    estimatedHours: "18–24 hrs",
+    deliverables: [
+      { bn: "RPC ভিত্তিক Raft কোর: `RequestVote` (up-to-date log চেকসহ), হার্টবিট ও র‍্যান্ডমাইজড ইলেকশন টাইমআউট", en: "RPC-based Raft core: `RequestVote` with log up-to-date checks, heartbeats, and randomized election timeouts" },
+      { bn: "`AppendEntries` লগ রেপ্লিকেশন, majority commit index ট্র্যাকিং ও স্টেট মেশিন (`GET`/`PUT`/`DEL`) অ্যাপ্লাই লুপ", en: "`AppendEntries` log replication, majority commit-index tracking, and deterministic KV state-machine apply loop" },
+      { bn: "Term fencing, stale leader step-down এবং পার্টিশন সিমুলেটর (২-বনাম-৩ split-brain ও ক্র্যাশ-রিকভারি টেস্ট সুইট)", en: "Term fencing, stale-leader step-down, and automated network-partition tests (2-vs-3 split-brain & node crash recovery)" },
+    ],
+    interviewPitch: {
+      bn: "প্রুভ করে তুমি etcd/CockroachDB-র পেছনের ডিস্ট্রিবিউটেড কনসেনসাস শুধু পড়োনি — split-brain, stale term ও log conflict হাতে-কলমে সামলে চালিয়ে দেখিয়েছ!",
+      en: "Signals top-tier distributed systems depth: you didn't just read Raft — you built election safety, log replication, fencing, and split-brain chaos tests.",
+    },
+  },
+  {
+    slug: "mvcc-transactional-store",
+    trackId: 4,
+    tier: "Practitioner",
+    title: {
+      bn: "In-Memory MVCC Transactional Key-Value Store",
+      en: "In-Memory MVCC Transactional Store",
+    },
+    tagline: {
+      bn: "ভার্সন চেইন, Snapshot Isolation, রাইট-রাইট কনফ্লিক্ট ডিটেকশন এবং SSI Write-Skew প্রতিরোধসহ একটি কনকারেন্ট ডেটাবেস ট্রানজ্যাকশন ইঞ্জিন বানাও!",
+      en: "Engineer a concurrent in-memory MVCC store featuring version chains, Snapshot Isolation, write-conflict detection, and SSI write-skew prevention.",
+    },
+    skills: ["MVCC", "Snapshot Isolation", "Write-Skew / SSI", "Concurrency Control", "Deterministic Tests"],
+    estimatedHours: "12–16 hrs",
+    deliverables: [
+      { bn: "প্রতিটি কী-এর জন্য timestamped version chain (`begin_ts`, `end_ts`, value/tombstone) যাতে রিডার রাইটারকে ব্লক না করে", en: "Per-key timestamped version chains (`begin_ts`, `end_ts`, value/tombstone) so readers never block writers" },
+      { bn: "`BEGIN` / `READ` / `WRITE` / `COMMIT` / `ABORT` ইঞ্জিন + Snapshot Isolation ও প্রথম-কমিট জয়ী (write-write conflict) ডিটেকশন", en: "`BEGIN`/`READ`/`WRITE`/`COMMIT`/`ABORT` API with Snapshot Isolation and first-committer-wins conflict detection" },
+      { bn: "হসপিটাল অন-কল Write-Skew রিপ্রো টেস্ট এবং হালকা `SIREAD`/rw-antidependency ট্র্যাকিং দিয়ে SSI মোড চালু করে বাগটি আটকানো + পুরনো ভার্সন GC", en: "Hospital on-call Write-Skew repro test defeated by an SSI rw-antidependency detector, plus safe garbage collection of dead versions" },
+    ],
+    interviewPitch: {
+      bn: "ব্যাকএন্ড ও ডেটাবেস ইন্টারভিউতে PostgreSQL/MySQL আইসোলেশন লেভেল নিয়ে যেকোনো প্রশ্নে তুমি নিজের বানানো MVCC ও SSI কোডের রেফারেন্স দিতে পারবে!",
+      en: "Turns abstract isolation-level questions into concrete code you shipped: version chains, non-blocking snapshots, conflict aborts, and SSI write-skew prevention.",
+    },
+  },
+  {
+    slug: "event-driven-order-ddd",
+    trackId: 6,
+    tier: "Expert",
+    title: {
+      bn: "Event-Driven Order Platform with DDD & Outbox",
+      en: "Event-Driven Order Platform with DDD & Outbox",
+    },
+    tagline: {
+      bn: "আলাদা DDD Bounded Context, Aggregate ইনভ্যারিয়েন্ট, Transactional Outbox, Idempotent Consumer এবং একটি পরিচ্ছন্ন Anti-Corruption Layer দিয়ে প্রোডাকশন-মানের অর্ডার সিস্টেম গড়ো!",
+      en: "Architect an order platform spanning DDD bounded contexts with aggregate roots, transactional outbox, idempotent consumers, and an anti-corruption layer.",
+    },
+    skills: ["DDD Tactical/Strategic", "Aggregates", "Transactional Outbox", "Idempotent Consumers", "Anti-Corruption Layer"],
+    estimatedHours: "14–18 hrs",
+    deliverables: [
+      { bn: "কমপক্ষে ২টি আলাদা Bounded Context (`Orders`, `Billing/Inventory`) — প্রতিটির নিজের Entity, Value Object ও Aggregate Root ইনভ্যারিয়েন্ট", en: "At least 2 decoupled Bounded Contexts (`Orders`, `Billing/Inventory`), each enforcing Entity, Value Object, and Aggregate Root invariants" },
+      { bn: "ডুয়াল-রাইট বাগ এড়াতে Transactional Outbox টেবিল + ব্যাকগ্রাউন্ড রিলে পাবলিশার ও `message_id` দিয়ে Idempotent Consumer", en: "Transactional Outbox table + relay worker eliminating dual-write bugs, paired with deduplicating idempotent consumers" },
+      { bn: "একটি ইচ্ছাকৃত অগোছালো মক লেগ্যাসি ERP/পেমেন্ট অ্যাডাপ্টার এবং তার সামনে পরিষ্কার Anti-Corruption Layer (ACL) + কন্ট্রাক্ট টেস্ট", en: "Mock messy legacy ERP adapter wrapped behind a strict Anti-Corruption Layer (ACL) verified by contract tests" },
+    ],
+    interviewPitch: {
+      bn: "সিনিয়র আর্কিটেকচার ও সিস্টেম ডিজাইন ইন্টারভিউতে প্রমাণ করে তুমি শুধু মাইক্রোসার্ভিস আঁকো না — ডুয়াল-রাইট, ডুপ্লিকেট ইভেন্ট ও লেগ্যাসি ড্রিফট প্রোডাকশন-গ্রেড প্যাটার্নে সমাধান করো!",
+      en: "Demonstrates senior architectural maturity: real bounded contexts, zero dual-write data loss via Outbox, safe message retries, and clean legacy isolation via ACL.",
     },
   },
 ];

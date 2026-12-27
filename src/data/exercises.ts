@@ -1,5 +1,6 @@
 import type { ExerciseItem } from "@/types/content";
 import { SYSTEMS_EXERCISES } from "./exercisesSystems";
+import { DATA_SYSTEMS_EXERCISES } from "./exercisesDataSystems";
 
 export const EXERCISES: ExerciseItem[] = [
   {
@@ -405,4 +406,5 @@ println!("{first}");`,
     xp: 25,
   },
   ...SYSTEMS_EXERCISES,
+  ...DATA_SYSTEMS_EXERCISES,
 ];

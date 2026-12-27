@@ -527,12 +527,12 @@ export const COURSES: CourseDef[] = [
     title: { bn: "ডেটাবেস ইন্টারনালস ও SQL টিউনিং", en: "Databases Internals & SQL Tuning" },
     shortTitle: "Databases & SQL",
     tagline: {
-      bn: "DDIA ফাউন্ডেশন ও স্লটেড পেজ থেকে B-Tree/LSM, ARIES WAL, MVCC আইসোলেশন, রেপ্লিকেশন ও শার্ডিং।",
-      en: "From DDIA foundations and slotted pages to B-Tree/LSM, ARIES WAL, MVCC isolation, replication, and sharding.",
+      bn: "DDIA ফাউন্ডেশন ও স্লটেড পেজ থেকে B-Tree/LSM, ARIES WAL, MVCC, রেপ্লিকেশন, Raft কনসেনসাস ও স্ট্রিম প্রসেসিং।",
+      en: "From DDIA foundations and slotted pages to B-Tree/LSM, ARIES WAL, MVCC, replication, Raft consensus, and stream processing.",
     },
     description: {
-      bn: "শুধু `SELECT`/`JOIN` লেখা নয় — Martin Kleppmann-এর DDIA এবং Alex Petrov-এর Database Internals অনুসারে ডেটা সিস্টেম রিলায়েবিলিটি, এনকোডিং, স্লটেড পেজ ও B-Tree স্প্লিট, ARIES ক্র্যাশ রিকভারি, SQL/ORM টিউনিং, MVCC ট্রানজ্যাকশন আইসোলেশন এবং মাল্টি-নোড রেপ্লিকেশন ও শার্ডিং গভীরভাবে শিখবে।",
-      en: "Move far beyond basic SQL queries with a curriculum grounded in Martin Kleppmann's DDIA and Alex Petrov's Database Internals. Master reliability and schema evolution, slotted pages and B-Tree splits, ARIES WAL crash recovery, SQL/EF Core index tuning, MVCC isolation levels, quorum replication, and horizontal sharding.",
+      bn: "শুধু `SELECT`/`JOIN` লেখা নয় — Martin Kleppmann-এর DDIA এবং Alex Petrov-এর Database Internals অনুসারে ডেটা মডেল ও এনকোডিং, স্লটেড পেজ ও B-Tree স্প্লিট, ARIES ক্র্যাশ রিকভারি, MVCC আইসোলেশন, রেপ্লিকেশন/শার্ডিং, ডিস্ট্রিবিউটেড ফল্ট, Raft কনসেনসাস এবং লগ-ভিত্তিক স্ট্রিম প্রসেসিং গভীরভাবে শিখবে।",
+      en: "Move far beyond basic SQL queries with a curriculum grounded in Martin Kleppmann's DDIA and Alex Petrov's Database Internals. Master reliability and schema evolution, slotted pages and B-Tree splits, ARIES WAL crash recovery, SQL/EF Core tuning, MVCC isolation, quorum replication, distributed faults, Raft consensus, and batch/stream processing.",
     },
     outcomes: [
       {
@@ -548,8 +548,8 @@ export const COURSES: CourseDef[] = [
         en: "Diagnose and prevent concurrency anomalies across Read Committed, MVCC Snapshot Isolation, 2PL, and Serializable (SSI) transactions.",
       },
       {
-        bn: "লিডার-ফলোয়ার রেপ্লিকেশন ল্যাগ, লিডারলেস কোরাম (`W + R > N`), পার্টিশনিং ও Consistent Hashing দিয়ে হট-স্পটমুক্ত স্কেলিং ডিজাইন করা।",
-        en: "Design leader-follower and quorum (`W + R > N`) replication, partitioning, and consistent hashing rings without hot spots.",
+        bn: "লিডার-ফলোয়ার ও কোরাম (`W + R > N`) রেপ্লিকেশন, পার্টিশনিং, নেটওয়ার্ক ফল্ট/ক্লক স্কিউ এবং Raft কনসেনসাস ও লগ-ভিত্তিক স্ট্রিমিং ডিজাইন করা।",
+        en: "Design leader/quorum (`W + R > N`) replication, sharding, fault/clock safety, Raft consensus, and log-based CDC/stream processing pipelines.",
       },
     ],
     prerequisites: {
@@ -614,8 +614,31 @@ export const COURSES: CourseDef[] = [
           "consistent-hashing-ring",
         ],
       },
+      {
+        id: "databases-sql-mod-4",
+        order: 4,
+        badge: "MODULE 4 · CONSENSUS, FAULTS & STREAMING",
+        title: {
+          bn: "ডিস্ট্রিবিউটেড কনসেনসাস, ফল্ট ও স্ট্রিমিং",
+          en: "Distributed Consensus, Faults & Streaming",
+        },
+        subtitle: {
+          bn: "পার্শিয়াল ফেইলিউর ও ক্লক স্কিউ, লিনিয়ারাইজেবিলিটি ও Raft কনসেনসাস, এবং ব্যাচ/লগ-ভিত্তিক স্ট্রিম প্রসেসিং (CDC ও ওয়াটারমার্ক)।",
+          en: "Partial failures and clock skew, linearizability and Raft consensus, plus batch/log-based stream processing (CDC & watermarks).",
+        },
+        books: "Designing Data-Intensive Applications (Ch. 8–12) · Database Internals (Ch. 8–9, 14)",
+        lessonSlugs: [
+          "ddia-distributed-faults-clocks",
+          "ddia-consistency-consensus-raft",
+          "ddia-batch-stream-processing",
+        ],
+      },
     ],
-    relatedProjectSlugs: ["mini-kv-wal-engine"],
+    relatedProjectSlugs: [
+      "mini-kv-wal-engine",
+      "mvcc-transactional-store",
+      "raft-consensus-kv",
+    ],
   },
 
   // 9. System Design
@@ -627,29 +650,29 @@ export const COURSES: CourseDef[] = [
     title: { bn: "ডিস্ট্রিবিউটেড সিস্টেম ডিজাইন", en: "Distributed System Design" },
     shortTitle: "System Design",
     tagline: {
-      bn: "Consistent Hashing, Rate Limiter, স্টোরেজ ইঞ্জিন, DI পাইপলাইন ও SQL স্কেলিং বিল্ডিং ব্লক।",
-      en: "Master the core distributed building blocks: consistent hashing, rate limiters, storage engines, and backend scale.",
+      bn: "জিরো-টু-মিলিয়ন স্কেলিং, Consistent Hashing, Rate Limiter, Raft কনসেনসাস, স্ট্রিমিং ও রিয়েল-ওয়ার্ল্ড কেস স্টাডি।",
+      en: "Zero-to-millions scaling, consistent hashing, rate limiters, Raft consensus, streaming pipelines, and real-world case studies.",
     },
     description: {
-      bn: "হাই-থ্রুপুট ও ফল্ট-টলারেন্ট ব্যাকএন্ড সিস্টেম ডিজাইনের বাস্তব বিল্ডিং ব্লকগুলো হাতে-কলমে শেখার কোর্স। ডিস্ট্রিবিউটেড রাউটিং, API প্রোটেকশন, স্টোরেজ ট্রেড-অফ এবং সার্ভিস/ডেটা-লেয়ার টিউনিং একসাথে যুক্ত করা হয়েছে।",
-      en: "Learn the concrete building blocks behind high-throughput, fault-tolerant systems. Combine distributed partitioning, token-bucket rate limiting, B-Tree/LSM storage trade-offs, and production backend/database scaling.",
+      bn: "Alex Xu-এর System Design Interview এবং Martin Kleppmann-এর DDIA-এর সমন্বয়ে হাই-থ্রুপুট ও ফল্ট-টলারেন্ট সিস্টেম ডিজাইনের পূর্ণাঙ্গ কোর্স। ব্যাক-অফ-দ্য-এনভেলপ এস্টিমেশন, Consistent Hashing ও Rate Limiter থেকে নেটওয়ার্ক ফল্ট, Raft কনসেনসাস, ইভেন্ট স্ট্রিমিং এবং ডিস্ট্রিবিউটেড KV স্টোর, নিউজ ফিড, চ্যাট ও ফাইল স্টোরেজ আর্কিটেকচার হাতে-কলমে শিখবে।",
+      en: "A comprehensive system design track combining Alex Xu's System Design Interview with Martin Kleppmann's DDIA. Progress from zero-to-millions scaling, consistent hashing, and rate limiters through distributed faults, Raft consensus, and event streaming to real-world KV store, Snowflake ID, URL shortener, News Feed, Chat, and Drive architectures.",
     },
     outcomes: [
       {
-        bn: "Consistent Hashing ও ভার্চুয়াল নোড দিয়ে স্কেলেবল ক্যাশ ও শার্ডেড স্টোরেজ রাউটিং ডিজাইন করা।",
-        en: "Design scalable cache and sharded storage routing with consistent hashing and virtual nodes.",
+        bn: "ব্যাক-অফ-দ্য-এনভেলপ এস্টিমেশন, লোড ব্যালান্সার, CDN, ক্যাশিং, Consistent Hashing ও ডিস্ট্রিবিউটেড রেট লিমিটার ডিজাইন করা।",
+        en: "Scale systems from zero to millions using capacity estimation, load balancing, caching, consistent hashing, and distributed rate limiters.",
       },
       {
-        bn: "ডিস্ট্রিবিউটেড Token-Bucket রেট লিমিটার ডিজাইন করে API ও ডাউনস্ট্রিম সার্ভিস রক্ষা করা।",
-        en: "Architect distributed token-bucket rate limiters to protect APIs and downstream dependencies.",
+        bn: "পার্শিয়াল ফেইলিউর, ক্লক স্কিউ, ফেন্সিং টোকেন, লিনিয়ারাইজেবিলিটি ও Raft কনসেনসাস দিয়ে স্প্লিট-ব্রেইনমুক্ত সিস্টেম বানানো।",
+        en: "Prevent split-brain and silent corruption using fencing tokens, monotonic clocks, linearizability, and Raft consensus quorums.",
       },
       {
-        bn: "রিড-হেভি বনাম রাইট-হেভি ওয়ার্কলোডের জন্য সঠিক স্টোরেজ ইঞ্জিন (B-Tree বনাম LSM-Tree) নির্বাচন করা।",
-        en: "Choose the right storage engine (B-Tree vs LSM-Tree) for read-heavy versus write-heavy workloads.",
+        bn: "লগ-ভিত্তিক ইভেন্ট স্ট্রিমিং, কনজিউমার গ্রুপ, CDC ও ইভেন্ট-টাইম ওয়াটারমার্ক দিয়ে ডিরাইভড ডেটা পাইপলাইন ডিজাইন করা।",
+        en: "Architect log-based stream processing pipelines with consumer groups, CDC, event-time watermarks, and idempotent sinks.",
       },
       {
-        bn: "মিডলওয়্যার, DI লাইফটাইম ও SQL ইনডেক্স টিউনিং করে এন্ড-টু-এন্ড p99 ল্যাটেন্সি কমিয়ে আনা।",
-        en: "Reduce end-to-end p99 latency by tuning service pipelines, DI lifetimes, and SQL query plans.",
+        bn: "ডিস্ট্রিবিউটেড KV স্টোর, Snowflake ID, URL Shortener, নিউজ ফিড/চ্যাট/Google Drive এবং B-Tree/LSM, SQL ও DI স্কেলিং ডিজাইন করা।",
+        en: "Design production architectures for KV stores, Snowflake IDs, URL shorteners, News Feeds, Chat, and Drive backed by tuned storage and services.",
       },
     ],
     prerequisites: {
@@ -660,39 +683,69 @@ export const COURSES: CourseDef[] = [
       {
         id: "system-design-mod-1",
         order: 1,
-        badge: "MODULE 1 · DISTRIBUTED PRIMITIVES",
+        badge: "MODULE 1 · SCALING FOUNDATIONS & CORE PRIMITIVES",
         title: {
-          bn: "ডিস্ট্রিবিউটেড স্কেলিং প্রিমিটিভস",
-          en: "Distributed Scaling Primitives",
+          bn: "জিরো টু মিলিয়ন স্কেলিং ও কোর বিল্ডিং ব্লক",
+          en: "Zero-to-Millions Scaling & Core Primitives",
         },
         subtitle: {
-          bn: "Consistent Hashing রিং, Token-Bucket রেট লিমিটার এবং B-Tree/LSM স্টোরেজ ট্রেড-অফ।",
-          en: "Consistent hashing rings, token-bucket rate limiting, and B-Tree/LSM storage trade-offs.",
+          bn: "ব্যাক-অফ-দ্য-এনভেলপ এস্টিমেশন, ৪-ধাপ ডিজাইন ইন্টারভিউ ফ্রেমওয়ার্ক, LB/CDN/ক্যাশ স্কেলিং, Consistent Hashing রিং এবং Token-Bucket রেট লিমিটার।",
+          en: "Back-of-the-envelope estimation, 4-step design interview framework, LB/CDN/cache scaling, consistent hashing rings, and distributed token-bucket rate limiters.",
         },
+        books: "System Design Interview Vol. 1 (Ch. 1–5)",
         lessonSlugs: [
+          "sysdesign-scale-zero-to-millions",
+          "sysdesign-interview-framework-tradeoffs",
           "consistent-hashing-ring",
           "api-rate-limiter",
-          "btree-vs-lsm-wal",
         ],
       },
       {
         id: "system-design-mod-2",
         order: 2,
-        badge: "MODULE 2 · SERVICE & DATA SCALE",
+        badge: "MODULE 2 · DISTRIBUTED FAULTS, CONSENSUS & STREAMING",
         title: {
-          bn: "ব্যাকএন্ড সার্ভিস ও ডেটা-লেয়ার স্কেলিং",
-          en: "Backend Service & Data-Layer Scale",
+          bn: "ডিস্ট্রিবিউটেড ফল্ট, Raft কনসেনসাস ও স্ট্রিম পাইপলাইন",
+          en: "Distributed Faults, Raft Consensus & Stream Pipelines",
         },
         subtitle: {
-          bn: "রিকোয়েস্ট পাইপলাইন, DI লাইফটাইম এবং হাই-লোড SQL/ORM কোয়েরি টিউনিং।",
-          en: "Request pipelines, DI lifetimes, and high-load SQL/ORM query tuning.",
+          bn: "নেটওয়ার্ক পার্টিশন ও ক্লক স্কিউ, লিনিয়ারাইজেবিলিটি ও Raft লিডার ইলেকশন এবং লগ-ভিত্তিক ইভেন্ট স্ট্রিমিং ও ওয়াটারমার্ক।",
+          en: "Network partitions and clock skew, linearizability and Raft consensus, and log-based batch/stream processing pipelines.",
         },
-        lessonSlugs: ["dotnet-aspnetcore-di", "efcore-sql-query-tuning"],
+        books: "Designing Data-Intensive Applications (Ch. 8–12) · Database Internals (Ch. 8–9, 14)",
+        lessonSlugs: [
+          "ddia-distributed-faults-clocks",
+          "ddia-consistency-consensus-raft",
+          "ddia-batch-stream-processing",
+        ],
+      },
+      {
+        id: "system-design-mod-3",
+        order: 3,
+        badge: "MODULE 3 · REAL-WORLD CASE STUDIES & BACKEND SCALE",
+        title: {
+          bn: "রিয়েল-ওয়ার্ল্ড সিস্টেম ডিজাইন কেস স্টাডি ও ব্যাকএন্ড স্কেল",
+          en: "Real-World Case Studies & Backend Storage Scale",
+        },
+        subtitle: {
+          bn: "ডিস্ট্রিবিউটেড KV স্টোর, Snowflake ID, URL Shortener, নিউজ ফিড/চ্যাট/Google Drive এবং B-Tree/LSM, SQL ও DI স্কেলিং।",
+          en: "Distributed KV stores, Snowflake IDs, URL shorteners, News Feed/Chat/Drive patterns, plus B-Tree/LSM, SQL, and DI backend tuning.",
+        },
+        books: "System Design Interview Vol. 1 (Ch. 6–8, 10–15) · Designing Data-Intensive Applications (Ch. 3)",
+        lessonSlugs: [
+          "sysdesign-kv-store-unique-id-url",
+          "sysdesign-feed-chat-drive-patterns",
+          "btree-vs-lsm-wal",
+          "efcore-sql-query-tuning",
+          "dotnet-aspnetcore-di",
+        ],
       },
     ],
     relatedProjectSlugs: [
       "gateway-rate-limiter",
       "mini-kv-wal-engine",
+      "raft-consensus-kv",
+      "mvcc-transactional-store",
       "zero-trust-reverse-proxy",
     ],
   },
@@ -739,21 +792,44 @@ export const COURSES: CourseDef[] = [
       {
         id: "system-architecture-mod-1",
         order: 1,
-        badge: "MODULE 1 · BOUNDARIES & DI",
+        badge: "MODULE 1 · SIMPLICITY & CORE FOUNDATIONS",
         title: {
-          bn: "ক্লিন বাউন্ডারি, SOLID ও DDD",
-          en: "Clean Boundaries, SOLID & DDD",
+          bn: "SOLID ফাউন্ডেশন ও Code Simplicity সূত্র",
+          en: "SOLID Foundations & Code Simplicity Laws",
         },
         subtitle: {
-          bn: "মডিউলার আর্কিটেকচার, DDD Bounded Context এবং Dependency Injection কম্পোজিশন।",
-          en: "Modular architecture, DDD Bounded Contexts, and Dependency Injection composition.",
+          bn: "ক্লিন মডিউল বাউন্ডারি, SOLID নীতি এবং দীর্ঘমেয়াদি রক্ষণাবেক্ষণ খরচ কমানোর সফটওয়্যার ডিজাইন সমীকরণ।",
+          en: "Clean module boundaries, SOLID principles, and the Equation of Software Design for sustainable change.",
         },
-        lessonSlugs: ["system-architecture-solid-ddd", "dotnet-aspnetcore-di"],
+        books: "Code Simplicity (Max Kanat-Alexander, Ch. 1–12)",
+        lessonSlugs: [
+          "system-architecture-solid-ddd",
+          "code-simplicity-design-laws",
+        ],
       },
       {
         id: "system-architecture-mod-2",
         order: 2,
-        badge: "MODULE 2 · TRADEOFFS & TRUST",
+        badge: "MODULE 2 · DDD TACTICAL & STRATEGIC DESIGN",
+        title: {
+          bn: "DDD ট্যাকটিক্যাল/স্ট্র্যাটেজিক ডিজাইন ও DI",
+          en: "DDD Tactical/Strategic Design & DI",
+        },
+        subtitle: {
+          bn: "Entity/Value Object/Aggregate ইনভ্যারিয়েন্ট, Bounded Context, Context Map/ACL এবং Dependency Injection কম্পোজিশন।",
+          en: "Entity/Value Object/Aggregate invariants, Bounded Contexts, Context Maps/ACL, and Dependency Injection composition.",
+        },
+        books: "Domain-Driven Design (Eric Evans, Parts I–IV)",
+        lessonSlugs: [
+          "ddd-tactical-entities-aggregates",
+          "ddd-strategic-bounded-contexts",
+          "dotnet-aspnetcore-di",
+        ],
+      },
+      {
+        id: "system-architecture-mod-3",
+        order: 3,
+        badge: "MODULE 3 · TRADEOFFS & TRUST",
         title: {
           bn: "আর্কিটেকচারাল ট্রেড-অফ ও Security-by-Design",
           en: "Architectural Trade-offs & Security-by-Design",
@@ -762,10 +838,15 @@ export const COURSES: CourseDef[] = [
           bn: "জটিলতার দীর্ঘমেয়াদি খরচ, CAP/PACELC ট্রেড-অফ এবং Zero Trust নেটওয়ার্ক/IAM বাউন্ডারি।",
           en: "Long-term complexity costs, CAP/PACELC trade-offs, and Zero Trust IAM/network boundaries.",
         },
+        books: "Designing Data-Intensive Applications (Ch. 1, 12)",
         lessonSlugs: ["system-thinking-tradeoffs", "zero-trust-iam-firewall"],
       },
     ],
-    relatedProjectSlugs: ["zero-trust-reverse-proxy", "gateway-rate-limiter"],
+    relatedProjectSlugs: [
+      "event-driven-order-ddd",
+      "zero-trust-reverse-proxy",
+      "gateway-rate-limiter",
+    ],
   },
 
   // 11. System Thinking
@@ -777,12 +858,12 @@ export const COURSES: CourseDef[] = [
     title: { bn: "সিস্টেম থিংকিং ও ইঞ্জিনিয়ারিং ট্রেড-অফ", en: "System Thinking & Engineering Trade-offs" },
     shortTitle: "System Thinking",
     tagline: {
-      bn: "ফিডব্যাক লুপ, ব্যাকপ্রেশার, CAP/PACELC ট্রেড-অফ, কনটেনশন ও জটিলতা নিয়ন্ত্রণের মানসিক মডেল।",
-      en: "Mental models for feedback loops, queues & backpressure, CAP/PACELC trade-offs, contention, and complexity.",
+      bn: "ফিডব্যাক লুপ, ব্যাকপ্রেশার, CAP/PACELC ট্রেড-অফ, Code Simplicity এবং সিস্টেম ডিজাইন ইন্টারভিউ ফ্রেমওয়ার্ক।",
+      en: "Mental models for feedback loops, backpressure, CAP/PACELC trade-offs, Code Simplicity, and design frameworks.",
     },
     description: {
-      bn: "সিনিয়র ও স্টাফ ইঞ্জিনিয়াররা শুধু কোড নয়, পুরো সিস্টেমের ডায়নামিকস দেখেন। রিট্রাই স্টর্ম, কিউ ব্যাকপ্রেশার, লক কনটেনশন, ডেডলক এবং সরলতা বনাম ওভার-ইঞ্জিনিয়ারিংয়ের ট্রেড-অফ গভীরভাবে বিশ্লেষণ করতে শিখবে।",
-      en: "Senior and staff engineers reason about whole-system dynamics, not isolated functions. Analyze feedback loops, retry storms, bounded-queue backpressure, lock contention, and the long-term maintenance cost of complexity.",
+      bn: "সিনিয়র ও স্টাফ ইঞ্জিনিয়াররা শুধু কোড নয়, পুরো সিস্টেমের ডায়নামিকস দেখেন। রিট্রাই স্টর্ম, কিউ ব্যাকপ্রেশার, লক কনটেনশন, Code Simplicity-র ডিজাইন সূত্র এবং ৪-ধাপের সিস্টেম ডিজাইন ট্রেড-অফ ফ্রেমওয়ার্ক গভীরভাবে বিশ্লেষণ করতে শিখবে।",
+      en: "Senior and staff engineers reason about whole-system dynamics, not isolated functions. Analyze feedback loops, retry storms, bounded-queue backpressure, lock contention, Code Simplicity design laws, and structured system design trade-offs.",
     },
     outcomes: [
       {
@@ -790,12 +871,12 @@ export const COURSES: CourseDef[] = [
         en: "Identify reinforcing and balancing feedback loops such as retry storms and cascading failures.",
       },
       {
-        bn: "CAP/PACELC এবং সরলতা বনাম অকাল অ্যাবস্ট্রাকশনের ট্রেড-অফ যুক্তিসহ উপস্থাপন করা।",
-        en: "Articulate CAP/PACELC and simplicity-vs-flexibility trade-offs in design reviews.",
+        bn: "CAP/PACELC এবং Code Simplicity-র ভ্যালু বনাম এফর্ট ট্রেড-অফ যুক্তিসহ উপস্থাপন করা।",
+        en: "Articulate CAP/PACELC and Code Simplicity value-vs-effort trade-offs in design reviews.",
       },
       {
-        bn: "রেট লিমিটিং ও বাউন্ডেড কিউয়ের মাধ্যমে ব্যাকপ্রেশার তৈরি করে সিস্টেমকে ওভারলোড থেকে বাঁচানো।",
-        en: "Apply rate limiting and bounded queues to enforce backpressure and protect overloaded services.",
+        bn: "৪-ধাপ সিস্টেম ডিজাইন ফ্রেমওয়ার্ক, রেট লিমিটিং ও বাউন্ডেড কিউয়ের মাধ্যমে ব্যাকপ্রেশার ও স্কেল পরিচালনা করা।",
+        en: "Apply the 4-step system design framework, rate limiting, and bounded queues to handle scale and overload.",
       },
       {
         bn: "লক কনটেনশন, ডেডলক ও ইভেন্ট-লুপ ব্লকিং কীভাবে থ্রুপুট ধসিয়ে দেয় তা নির্ণয় করা।",
@@ -810,36 +891,47 @@ export const COURSES: CourseDef[] = [
       {
         id: "system-thinking-mod-1",
         order: 1,
-        badge: "MODULE 1 · FEEDBACK & BOUNDARIES",
+        badge: "MODULE 1 · FEEDBACK, SIMPLICITY & BOUNDARIES",
         title: {
-          bn: "ফিডব্যাক লুপ, ট্রেড-অফ ও বাউন্ডারি ডিজাইন",
-          en: "Feedback Loops, Trade-offs & Boundary Design",
+          bn: "ফিডব্যাক লুপ, সরলতার সূত্র ও বাউন্ডারি ডিজাইন",
+          en: "Feedback Loops, Simplicity Laws & Boundary Design",
         },
         subtitle: {
-          bn: "CAP/PACELC, সরলতা বনাম জটিলতার খরচ এবং টেকসই মডিউল বাউন্ডারি।",
-          en: "CAP/PACELC, complexity budgets, and sustainable module boundaries.",
+          bn: "CAP/PACELC, Code Simplicity সমীকরণ এবং টেকসই মডিউল বাউন্ডারি।",
+          en: "CAP/PACELC, Code Simplicity design laws, and sustainable module boundaries.",
         },
+        books: "Code Simplicity (Max Kanat-Alexander) · DDIA (Ch. 1, 12)",
         lessonSlugs: [
           "system-thinking-tradeoffs",
+          "code-simplicity-design-laws",
           "system-architecture-solid-ddd",
         ],
       },
       {
         id: "system-thinking-mod-2",
         order: 2,
-        badge: "MODULE 2 · BACKPRESSURE & CONTENTION",
+        badge: "MODULE 2 · FRAMEWORKS, BACKPRESSURE & CONTENTION",
         title: {
-          bn: "কিউ, ব্যাকপ্রেশার ও কনটেনশন ডায়নামিকস",
-          en: "Queues, Backpressure & Contention Dynamics",
+          bn: "ডিজাইন ফ্রেমওয়ার্ক, ব্যাকপ্রেশার ও কনটেনশন ডায়নামিকস",
+          en: "Design Frameworks, Backpressure & Contention Dynamics",
         },
         subtitle: {
-          bn: "ট্রাফিক শেপিং, রেট লিমিটিং, লক কনটেনশন, ডেডলক ও ইভেন্ট-লুপ স্থিতিশীলতা।",
-          en: "Traffic shaping, rate limiting, lock contention, deadlocks, and event-loop stability.",
+          bn: "৪-ধাপ সিস্টেম ডিজাইন ও ট্রেড-অফ ফ্রেমওয়ার্ক, রেট লিমিটিং, লক কনটেনশন ও ইভেন্ট-লুপ স্থিতিশীলতা।",
+          en: "4-step system design trade-off framework, rate limiting, lock contention, deadlocks, and event-loop stability.",
         },
-        lessonSlugs: ["api-rate-limiter", "locks-deadlock-event-loop"],
+        books: "System Design Interview Vol. 1 (Ch. 2–3)",
+        lessonSlugs: [
+          "sysdesign-interview-framework-tradeoffs",
+          "api-rate-limiter",
+          "locks-deadlock-event-loop",
+        ],
       },
     ],
-    relatedProjectSlugs: ["gateway-rate-limiter", "deadlock-free-worker-pool"],
+    relatedProjectSlugs: [
+      "gateway-rate-limiter",
+      "deadlock-free-worker-pool",
+      "event-driven-order-ddd",
+    ],
   },
 
   // 12. Cybersecurity & AI

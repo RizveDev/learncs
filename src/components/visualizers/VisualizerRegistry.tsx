@@ -42,15 +42,8 @@ import { FsInodeLayoutViz } from "./FsInodeLayoutViz";
 import { TwoPassAssemblerViz } from "./TwoPassAssemblerViz";
 import { MvccIsolationViz } from "./MvccIsolationViz";
 import { ReplicationQuorumViz } from "./ReplicationQuorumViz";
-
-function PlannedVisualizerCard({ title, subtitle }: { title: string; subtitle: string }) {
-  return (
-    <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/60 dark:bg-slate-900/50 p-6 text-center">
-      <div className="text-sm font-semibold text-slate-800 dark:text-slate-100">{title}</div>
-      <div className="mt-1 text-xs text-slate-600 dark:text-slate-400">{subtitle}</div>
-    </div>
-  );
-}
+import { RaftConsensusViz } from "./RaftConsensusViz";
+import { StreamPipelineViz } from "./StreamPipelineViz";
 
 export function VisualizerRegistry({ id }: { id: VisualizerId }) {
   switch (id) {
@@ -135,18 +128,8 @@ export function VisualizerRegistry({ id }: { id: VisualizerId }) {
     case "replication-quorum":
       return <ReplicationQuorumViz />;
     case "raft-consensus":
-      return (
-        <PlannedVisualizerCard
-          title="Raft Consensus & Leader Election Simulator"
-          subtitle="Interactive Raft terms, heartbeats, and log replication lab (Wave B)."
-        />
-      );
+      return <RaftConsensusViz />;
     case "stream-pipeline":
-      return (
-        <PlannedVisualizerCard
-          title="Log-Based Stream Processing & CDC Pipeline"
-          subtitle="Interactive partitioned log, consumer groups, and backpressure lab (Wave B)."
-        />
-      );
+      return <StreamPipelineViz />;
   }
 }
