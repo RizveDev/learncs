@@ -39,34 +39,7 @@ import { CpuSchedulerViz } from "./CpuSchedulerViz";
 import { PageReplacementViz } from "./PageReplacementViz";
 import { CvSemaphoreLabViz } from "./CvSemaphoreLabViz";
 import { FsInodeLayoutViz } from "./FsInodeLayoutViz";
-import { useApp } from "@/context/AppContext";
-
-function PlannedVisualizerCard({
-  wave,
-  titleBn,
-  titleEn,
-}: {
-  wave: string;
-  titleBn: string;
-  titleEn: string;
-}) {
-  const { lang } = useApp();
-  return (
-    <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface-alt)] p-6 text-center space-y-1.5">
-      <span className="inline-block rounded-full bg-amber-500/15 px-2.5 py-0.5 font-mono-code text-[10px] font-bold text-amber-700 dark:text-amber-300">
-        {wave}
-      </span>
-      <div className="text-sm font-bold text-[var(--text)]">
-        {lang === "bn" ? titleBn : titleEn}
-      </div>
-      <p className="text-xs text-[var(--text-muted)]">
-        {lang === "bn"
-          ? "এই ইন্টারেক্টিভ ভিজ্যুয়ালাইজারটি পরবর্তী ওয়েভে যুক্ত হবে।"
-          : "This interactive visualizer is scheduled for an upcoming wave."}
-      </p>
-    </div>
-  );
-}
+import { TwoPassAssemblerViz } from "./TwoPassAssemblerViz";
 
 export function VisualizerRegistry({ id }: { id: VisualizerId }) {
   switch (id) {
@@ -145,12 +118,6 @@ export function VisualizerRegistry({ id }: { id: VisualizerId }) {
     case "fs-inode-layout":
       return <FsInodeLayoutViz />;
     case "two-pass-assembler":
-      return (
-        <PlannedVisualizerCard
-          wave="WAVE 4"
-          titleBn="টু-পাস অ্যাসেম্বলার সিমুলেটর"
-          titleEn="Two-Pass Assembler Simulator"
-        />
-      );
+      return <TwoPassAssemblerViz />;
   }
 }

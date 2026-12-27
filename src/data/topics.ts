@@ -232,6 +232,14 @@ export const TOPIC_CATEGORIES: TopicCategory[] = [
       en: "Machine architecture, two-pass assemblers, symbol/hash tables, macros, loaders, ELF linkers, and build toolchains.",
     },
     lessonSlugs: [
+      // Tier 0 — Machine Structure & Assembly
+      "donovan-machine-structure-assembly",
+      // Tier 1 — Two-Pass Assembler & Symbol Tables
+      "donovan-two-pass-assembler",
+      // Tier 2 — Table Processing, Searching & Hashing
+      "donovan-table-processing-hashing",
+      // Tier 3 — Macros, Loaders, ELF Linkers & Build Toolchains
+      "donovan-macros-loaders-linkers-modern",
       "c-multifile-headers-linker",
       "c-build-make-cmake",
       "c-abi-calling-conventions-ffi",

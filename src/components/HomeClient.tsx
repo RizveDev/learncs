@@ -9,6 +9,7 @@ import {
   Briefcase,
   Brain,
   CheckCircle2,
+  Clock,
   Code2,
   Compass,
   Cpu,
@@ -29,7 +30,12 @@ import { ALL_LESSONS } from "@/data/lessons";
 import { EXERCISES } from "@/data/exercises";
 import { PORTFOLIO_PROJECTS } from "@/data/projects";
 import { ROLES } from "@/data/roles";
-import { TOPIC_CATEGORIES } from "@/data/topics";
+import {
+  COURSES,
+  formatCourseDuration,
+  getCourseLessonSlugs,
+  getCourseStats,
+} from "@/data/courses";
 import type { RoleItem } from "@/types/content";
 import { RichText } from "./RichText";
 import { HeroSideDecor, PageSideRails } from "./HomeSideDecor";
@@ -45,17 +51,17 @@ const ROLE_ACCENT: Record<string, { iconBg: string; bar: string; hover: string }
   slate: { iconBg: "bg-slate-500/15 text-slate-600 dark:text-slate-400", bar: "bg-slate-500", hover: "hover:border-slate-500/70" },
 };
 
-const TOPIC_ACCENT: Record<string, { badge: string; hover: string; dot: string }> = {
-  violet: { badge: "bg-violet-500/15 text-violet-700 dark:text-violet-300", hover: "hover:border-violet-500/70", dot: "bg-violet-500" },
-  emerald: { badge: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300", hover: "hover:border-emerald-500/70", dot: "bg-emerald-500" },
-  amber: { badge: "bg-amber-500/15 text-amber-700 dark:text-amber-300", hover: "hover:border-amber-500/70", dot: "bg-amber-500" },
-  blue: { badge: "bg-blue-500/15 text-blue-700 dark:text-blue-300", hover: "hover:border-blue-500/70", dot: "bg-blue-500" },
-  teal: { badge: "bg-teal-500/15 text-teal-700 dark:text-teal-300", hover: "hover:border-teal-500/70", dot: "bg-teal-500" },
-  cyan: { badge: "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300", hover: "hover:border-cyan-500/70", dot: "bg-cyan-500" },
-  indigo: { badge: "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300", hover: "hover:border-indigo-500/70", dot: "bg-indigo-500" },
-  sky: { badge: "bg-sky-500/15 text-sky-700 dark:text-sky-300", hover: "hover:border-sky-500/70", dot: "bg-sky-500" },
-  slate: { badge: "bg-slate-500/15 text-slate-700 dark:text-slate-300", hover: "hover:border-slate-500/70", dot: "bg-slate-500" },
-  rose: { badge: "bg-rose-500/15 text-rose-700 dark:text-rose-300", hover: "hover:border-rose-500/70", dot: "bg-rose-500" },
+const TOPIC_ACCENT: Record<string, { badge: string; hover: string; dot: string; bar: string }> = {
+  violet: { badge: "bg-violet-500/15 text-violet-700 dark:text-violet-300", hover: "hover:border-violet-500/70", dot: "bg-violet-500", bar: "bg-violet-500" },
+  emerald: { badge: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300", hover: "hover:border-emerald-500/70", dot: "bg-emerald-500", bar: "bg-emerald-500" },
+  amber: { badge: "bg-amber-500/15 text-amber-700 dark:text-amber-300", hover: "hover:border-amber-500/70", dot: "bg-amber-500", bar: "bg-amber-500" },
+  blue: { badge: "bg-blue-500/15 text-blue-700 dark:text-blue-300", hover: "hover:border-blue-500/70", dot: "bg-blue-500", bar: "bg-blue-500" },
+  teal: { badge: "bg-teal-500/15 text-teal-700 dark:text-teal-300", hover: "hover:border-teal-500/70", dot: "bg-teal-500", bar: "bg-teal-500" },
+  cyan: { badge: "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300", hover: "hover:border-cyan-500/70", dot: "bg-cyan-500", bar: "bg-cyan-500" },
+  indigo: { badge: "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300", hover: "hover:border-indigo-500/70", dot: "bg-indigo-500", bar: "bg-indigo-500" },
+  sky: { badge: "bg-sky-500/15 text-sky-700 dark:text-sky-300", hover: "hover:border-sky-500/70", dot: "bg-sky-500", bar: "bg-sky-500" },
+  slate: { badge: "bg-slate-500/15 text-slate-700 dark:text-slate-300", hover: "hover:border-slate-500/70", dot: "bg-slate-500", bar: "bg-slate-500" },
+  rose: { badge: "bg-rose-500/15 text-rose-700 dark:text-rose-300", hover: "hover:border-rose-500/70", dot: "bg-rose-500", bar: "bg-rose-500" },
 };
 
 function getRoleIcon(icon: string) {
@@ -96,8 +102,8 @@ export function HomeClient() {
           >
             <Sparkles className="h-3.5 w-3.5" />
             {lang === "bn"
-              ? `v3 · ${liveRoles}টি ক্যারিয়ার রোল · ${TOPIC_CATEGORIES.length}টি টপিক লাইব্রেরি · ${ALL_LESSONS.length}টি ভিজ্যুয়াল লেসন`
-              : `v3 · ${liveRoles} Career Roles · ${TOPIC_CATEGORIES.length} Topic Libraries · ${ALL_LESSONS.length} Visual Lessons`}
+              ? `v3 · ${liveRoles}টি ক্যারিয়ার রোল · ${COURSES.length}টি ইন্টারেক্টিভ কোর্স · ${ALL_LESSONS.length}টি ভিজ্যুয়াল লেসন`
+              : `v3 · ${liveRoles} Career Roles · ${COURSES.length} Interactive Courses · ${ALL_LESSONS.length} Visual Lessons`}
           </motion.div>
 
           <motion.h1
@@ -134,9 +140,9 @@ export function HomeClient() {
               <Briefcase className="h-4 w-4" />
               {lang === "bn" ? "জব রোল রোডম্যাপ" : "Explore Roles"} <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link href="/topics" className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-sm font-bold hover:border-emerald-500">
+            <Link href="/courses" className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-sm font-bold hover:border-emerald-500">
               <BookOpen className="h-4 w-4 text-emerald-500" />
-              {lang === "bn" ? "টপিক ও ভাষা লাইব্রেরি" : "Browse Topics"}
+              {lang === "bn" ? "কোর্স ক্যাটালগ দেখো" : "Explore Courses"}
             </Link>
             <Link href="/practice" className="inline-flex items-center gap-2 rounded-xl bg-fuchsia-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-fuchsia-700">
               <FlaskConical className="h-4 w-4" />
@@ -242,58 +248,87 @@ export function HomeClient() {
         </div>
       </section>
 
-      {/* Primary Section 2: Standalone Topics & Languages */}
+      {/* Primary Section 2: Structured Interactive Courses */}
       <section className="relative z-10 mx-auto max-w-6xl px-4 sm:px-8 space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <div className="inline-flex items-center gap-1.5 font-mono-code text-xs font-bold text-cyan-600 dark:text-cyan-400">
               <Code2 className="h-4 w-4" />
-              {lang === "bn" ? "সেকশন ২ · যেকোনো টপিক সরাসরি শেখো" : "SECTION 2 · STANDALONE LIBRARY"}
+              {lang === "bn" ? "সেকশন ২ · স্ট্রাকচার্ড কোর্স ক্যাটালগ" : "SECTION 2 · INTERACTIVE COURSES"}
             </div>
             <h2 className="mt-1 text-2xl font-extrabold sm:text-3xl">
               {lang === "bn"
-                ? `টপিক ও ভাষা লাইব্রেরি (${TOPIC_CATEGORIES.length}টি ক্যাটাগরি)`
-                : `Standalone Topics & Languages (${TOPIC_CATEGORIES.length} Categories)`}
+                ? `ইন্টারেক্টিভ কোর্সসমূহ (${COURSES.length}টি কোর্স)`
+                : `Structured Interactive Courses (${COURSES.length} Courses)`}
             </h2>
             <p className="mt-1 text-xs sm:text-sm text-[var(--text-muted)]">
               {lang === "bn"
-                ? "কোনো রোল ছাড়াই যেকোনো ভাষা বা কম্পিউটার সায়েন্স টপিক W3Schools-স্টাইলে সরাসরি ব্রাউজ করো।"
-                : "Skip the roadmap anytime — jump straight into any language or CS topic like a reference library."}
+                ? "মডিউল-ভিত্তিক সিলেবাস, ইন্টারেক্টিভ ভিজ্যুয়ালাইজার, কুইজ ও লাইভ অগ্রগতিসহ যেকোনো কোর্স শুরু করো।"
+                : "Module-by-module syllabi with interactive visualizers, quizzes, and live progress tracking."}
             </p>
           </div>
-          <Link href="/topics" className="text-sm font-bold text-cyan-600 hover:underline dark:text-cyan-400">
-            {lang === "bn" ? "সব টপিক খোলো →" : "Open full library →"}
+          <Link href="/courses" className="text-sm font-bold text-cyan-600 hover:underline dark:text-cyan-400">
+            {lang === "bn" ? "সব কোর্স দেখো →" : "Explore all courses →"}
           </Link>
         </div>
 
         <div className="grid gap-3.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-          {TOPIC_CATEGORIES.map((cat) => {
-            const st = TOPIC_ACCENT[cat.accent] ?? TOPIC_ACCENT.emerald;
-            const doneCount = mounted ? cat.lessonSlugs.filter((s) => lessonStatus[s] === "done").length : 0;
+          {COURSES.map((course) => {
+            const st = TOPIC_ACCENT[course.accent] ?? TOPIC_ACCENT.emerald;
+            const slugs = getCourseLessonSlugs(course);
+            const stats = getCourseStats(course);
+            const doneCount = mounted ? slugs.filter((s) => lessonStatus[s] === "done").length : 0;
+            const total = slugs.length;
+            const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
             return (
               <Link
-                key={cat.id}
-                href={cat.href ?? `/topics?cat=${cat.id}`}
+                key={course.slug}
+                href={`/courses/${course.slug}`}
                 className={`group flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm transition hover:-translate-y-0.5 ${st.hover}`}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
                     <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-bold ${st.badge}`}>
                       <span className={`h-1.5 w-1.5 rounded-full ${st.dot}`} />
-                      {cat.lessonSlugs.length} {lang === "bn" ? "লেসন" : "lessons"}
+                      {course.level}
+                    </span>
+                    <span className="inline-flex items-center gap-1 font-mono-code text-[10px] font-semibold text-[var(--text-muted)]">
+                      <Clock className="h-3 w-3" />
+                      {formatCourseDuration(stats.totalMinutes, lang)}
+                    </span>
+                  </div>
+                  <h3 className="mt-2.5 text-sm font-extrabold leading-snug group-hover:text-emerald-600 dark:group-hover:text-emerald-400">
+                    {course.title[lang]}
+                  </h3>
+                  <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-muted)] line-clamp-2">
+                    {course.tagline[lang]}
+                  </p>
+                </div>
+
+                <div className="mt-3 space-y-2 border-t border-[var(--border)] pt-2.5">
+                  <div className="flex items-center justify-between text-[10px] font-mono-code font-semibold text-[var(--text-muted)]">
+                    <span>
+                      {stats.moduleCount}M · {stats.lessonCount}L · {stats.quizCount}Q
                     </span>
                     <ArrowRight className="h-3.5 w-3.5 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5 group-hover:text-emerald-500" />
                   </div>
-                  <h3 className="mt-2.5 text-sm font-extrabold">{cat.label[lang]}</h3>
-                  <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-muted)] line-clamp-2">
-                    {cat.description[lang]}
-                  </p>
-                </div>
-                <div className="mt-3 flex items-center justify-between border-t border-[var(--border)] pt-2 text-[11px] font-semibold text-[var(--text-muted)]">
-                  <span>{lang === "bn" ? "সম্পন্ন" : "Completed"}</span>
-                  <span className="font-mono-code text-emerald-600 dark:text-emerald-400">
-                    {doneCount}/{cat.lessonSlugs.length}
-                  </span>
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between text-[11px] font-semibold">
+                      <span className="inline-flex items-center gap-1 text-[var(--text-muted)]">
+                        <CheckCircle2 className="h-3 w-3 text-emerald-500" />
+                        {doneCount}/{total}
+                      </span>
+                      <span className="font-mono-code text-emerald-600 dark:text-emerald-400">
+                        {pct}%
+                      </span>
+                    </div>
+                    <div className="h-1.5 overflow-hidden rounded-full bg-[var(--surface-alt)]">
+                      <div
+                        className={`h-full rounded-full ${st.bar} transition-all duration-300`}
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </div>
                 </div>
               </Link>
             );

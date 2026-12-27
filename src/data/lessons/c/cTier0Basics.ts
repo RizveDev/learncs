@@ -159,12 +159,12 @@ int main(void) {
           en: "Which `gcc` flag runs only the preprocessing stage (expanding `#include` and `#define`) and stops?",
         },
         options: [
-          { bn: "`-E`", en: "`-E`" },
+          { bn: "`-o`", en: "`-o`" },
           { bn: "`-S`", en: "`-S`" },
           { bn: "`-c`", en: "`-c`" },
-          { bn: "`-o`", en: "`-o`" },
+          { bn: "`-E`", en: "`-E`" },
         ],
-        correctIndex: 0,
+        correctIndex: 3,
         explanation: {
           bn: "`-E` প্রিপ্রসেসরের পর থেমে এক্সপ্যান্ডেড C সোর্স দেখায়। `-S` অ্যাসেম্বলি তৈরি করে, `-c` অবজেক্ট ফাইল (`.o`) তৈরি করে, আর `-o` আউটপুট ফাইলের নাম নির্ধারণ করে।",
           en: "`-E` stops after preprocessing. `-S` emits assembly, `-c` emits an object file (`.o`), and `-o` sets the output filename.",
@@ -178,11 +178,11 @@ int main(void) {
         },
         options: [
           { bn: "`-c` কোডকে সরাসরি রান করে, লিংক করে না", en: "`-c` executes the code immediately without compiling" },
-          { bn: "`-c` অ্যাসেম্বলি ধাপের পর থেমে `app.o` অবজেক্ট ফাইল বানায় কিন্তু লিংক করে না", en: "`-c` stops after assembling to produce `app.o` without running the linker" },
           { bn: "`-c` সব কম্পাইলার ওয়ার্নিং বন্ধ করে দেয়", en: "`-c` disables all compiler warnings" },
+          { bn: "`-c` অ্যাসেম্বলি ধাপের পর থেমে `app.o` অবজেক্ট ফাইল বানায় কিন্তু লিংক করে না", en: "`-c` stops after assembling to produce `app.o` without running the linker" },
           { bn: "`-c` শুধু Windows-এ কাজ করে", en: "`-c` only works on Windows" },
         ],
-        correctIndex: 1,
+        correctIndex: 2,
         explanation: {
           bn: "`-c` প্রিপ্রসেস, কম্পাইল ও অ্যাসেম্বল করে `.o` অবজেক্ট ফাইল তৈরি করে—মাল্টি-ফাইল প্রজেক্টে প্রতিটি `.c` ফাইল আলাদাভাবে কম্পাইল করে শেষে একসাথে লিংক করতে এটি ব্যবহৃত হয়।",
           en: "`-c` produces a relocatable object file (`.o`) without invoking the linker, which is essential for multi-file builds.",
@@ -196,11 +196,11 @@ int main(void) {
         },
         options: [
           { bn: "`int main()` কম্পাইল এরর দেয়", en: "`int main()` is a syntax error in C17" },
-          { bn: "`int main(void)` স্পষ্টভাবে বলে দেয় ফাংশনটি ০টি আর্গুমেন্ট নেয়, যেখানে C17-এ `int main()` আর্গুমেন্ট তালিকা অনির্দিষ্ট রাখে", en: "`int main(void)` explicitly declares zero parameters, whereas in C17 `int main()` leaves the parameter list unspecified" },
-          { bn: "`void` লিখলে প্রোগ্রাম ২ গুণ দ্রুত চলে", en: "Adding `void` makes the binary twice as fast" },
           { bn: "`int main(void)` লিখলে `#include <stdio.h>` লাগে না", en: "`int main(void)` removes the need for `#include <stdio.h>`" },
+          { bn: "`void` লিখলে প্রোগ্রাম ২ গুণ দ্রুত চলে", en: "Adding `void` makes the binary twice as fast" },
+          { bn: "`int main(void)` স্পষ্টভাবে বলে দেয় ফাংশনটি ০টি আর্গুমেন্ট নেয়, যেখানে C17-এ `int main()` আর্গুমেন্ট তালিকা অনির্দিষ্ট রাখে", en: "`int main(void)` explicitly declares zero parameters, whereas in C17 `int main()` leaves the parameter list unspecified" },
         ],
-        correctIndex: 1,
+        correctIndex: 3,
         explanation: {
           bn: "C17-এ ফাংশনের খালি `()` মানে 'অনির্দিষ্ট সংখ্যক আর্গুমেন্ট', কিন্তু `(void)` স্পষ্টভাবে ঘোষণা করে কোনো আর্গুমেন্ট গ্রহণ করা হবে না। (C23-এ `()`-কেও `void` ধরা হয়েছে, তবু `(void)` সর্বত্র পরিষ্কার ও নিরাপদ।)",
           en: "In C17, empty `()` means an unspecified parameter list, while `(void)` explicitly forbids arguments (K. N. King & Modern C best practice).",
@@ -213,12 +213,12 @@ int main(void) {
           en: "What does returning `0` from `main` communicate to the operating system?",
         },
         options: [
-          { bn: "প্রোগ্রামটি ক্র্যাশ করেছে", en: "The program crashed" },
           { bn: "প্রোগ্রামটি কোনো ত্রুটি ছাড়াই সফলভাবে শেষ হয়েছে (`EXIT_SUCCESS`)", en: "The program terminated successfully (`EXIT_SUCCESS`)" },
+          { bn: "প্রোগ্রামটি ক্র্যাশ করেছে", en: "The program crashed" },
           { bn: "প্রোগ্রামটি ০ বাইট RAM ব্যবহার করেছে", en: "The program used zero bytes of RAM" },
           { bn: "কনসোলে `0` প্রিন্ট করতে হবে", en: "The terminal must print `0`" },
         ],
-        correctIndex: 1,
+        correctIndex: 0,
         explanation: {
           bn: "POSIX ও Windows উভয় শেল-এ এক্সিট কোড `0` মানে সফল সমাপ্তি; নন-জিরো কোড (যেমন `1`) ব্যর্থতা বোঝায়, যা `&&` চেইনিং বা CI স্ক্রিপ্ট ব্যবহার করে।",
           en: "Exit status `0` signals success to shells and scripts (allowing `&&` chaining to continue); non-zero signals an error.",
@@ -949,11 +949,11 @@ int main(void) {
         },
         options: [
           { bn: "`long` শুধু নেগেটিভ সংখ্যা রাখতে পারে", en: "`long` can only hold negative values" },
-          { bn: "`long`-এর বাইট সাইজ OS ভেদে বদলায় (Linux 64-bit-এ ৮ বাইট, Windows 64-bit-এ ৪ বাইট), কিন্তু `int32_t` সর্বত্র ঠিক ৩২ বিট", en: "`long` varies by platform (8 bytes on 64-bit Linux vs 4 bytes on 64-bit Windows), whereas `int32_t` is guaranteed exactly 32 bits" },
           { bn: "`int32_t` কখনো ওভারফ্লো হয় না", en: "`int32_t` can never overflow" },
+          { bn: "`long`-এর বাইট সাইজ OS ভেদে বদলায় (Linux 64-bit-এ ৮ বাইট, Windows 64-bit-এ ৪ বাইট), কিন্তু `int32_t` সর্বত্র ঠিক ৩২ বিট", en: "`long` varies by platform (8 bytes on 64-bit Linux vs 4 bytes on 64-bit Windows), whereas `int32_t` is guaranteed exactly 32 bits" },
           { bn: "`long` C17 স্ট্যান্ডার্ড থেকে বাদ দেওয়া হয়েছে", en: "`long` was removed in C17" },
         ],
-        correctIndex: 1,
+        correctIndex: 2,
         explanation: {
           bn: "Linux/macOS (`LP64`) ও Windows (`LLP64`)-এ `long`-এর প্রস্থ ভিন্ন। ফিক্সড-উইডথ টাইপ সব প্ল্যাটফর্মে হুবহু সমান মেমোরি লেআউট নিশ্চিত করে।",
           en: "Because Linux/macOS use `LP64` (8-byte `long`) while Windows uses `LLP64` (4-byte `long`), fixed-width types keep data layouts portable.",
@@ -967,11 +967,11 @@ int main(void) {
         },
         options: [
           { bn: "`%d`", en: "`%d`" },
-          { bn: "`%zu`", en: "`%zu`" },
-          { bn: "`%f`", en: "`%f`" },
           { bn: "`%c`", en: "`%c`" },
+          { bn: "`%f`", en: "`%f`" },
+          { bn: "`%zu`", en: "`%zu`" },
         ],
-        correctIndex: 1,
+        correctIndex: 3,
         explanation: {
           bn: "`sizeof` অপারেটর সবসময় `size_t` টাইপ রিটার্ন করে, আর `size_t`-এর অফিশিয়াল C99/C17 স্পেসিফায়ার হলো `%zu`।",
           en: "`sizeof` always yields `size_t`, whose standard `printf` conversion specifier is `%zu`.",
@@ -984,12 +984,12 @@ int main(void) {
           en: "How does the C standard distinguish signed overflow (`INT_MAX + 1`) from unsigned overflow (`UINT_MAX + 1U`)?",
         },
         options: [
-          { bn: "দুটিই Undefined Behavior", en: "Both are Undefined Behavior" },
-          { bn: "দুটিই সবসময় ০-এ র‍্যাপ করে", en: "Both always wrap cleanly to 0" },
           { bn: "সাইনড ওভারফ্লো হলো Undefined Behavior, আর আনসাইনড ওভারফ্লো সুনির্দিষ্টভাবে modulo `2^N`-এ র‍্যাপ করে", en: "Signed overflow is Undefined Behavior, whereas unsigned overflow is well-defined modulo `2^N` wraparound" },
+          { bn: "দুটিই সবসময় ০-এ র‍্যাপ করে", en: "Both always wrap cleanly to 0" },
+          { bn: "দুটিই Undefined Behavior", en: "Both are Undefined Behavior" },
           { bn: "আনসাইনড ওভারফ্লো কম্পাইল এরর দেয়", en: "Unsigned overflow causes a compile-time error" },
         ],
-        correctIndex: 2,
+        correctIndex: 0,
         explanation: {
           bn: "কম্পাইলার ধরে নেয় সাইনড ওভারফ্লো কখনো ঘটবে না—তাই ওভারফ্লো ঘটলে অপ্টিমাইজার অপ্রত্যাশিতভাবে নিরাপত্তা চেকও মুছে ফেলতে পারে। আনসাইনড অ্যারিথমেটিক সম্পূর্ণ নির্ধারিত।",
           en: "Optimizers are allowed to assume signed overflow never happens (even deleting overflow checks!), while unsigned wraparound is guaranteed by the standard.",
@@ -1003,11 +1003,11 @@ int main(void) {
         },
         options: [
           { bn: "`1` (true)", en: "`1` (true)" },
-          { bn: "`0` (false), কারণ `x` আনসাইনডে রূপান্তর হয়ে বিশাল ধনাত্মক সংখ্যা হয়", en: "`0` (false), because `x` converts to a huge unsigned value" },
           { bn: "`-3`", en: "`-3`" },
+          { bn: "`0` (false), কারণ `x` আনসাইনডে রূপান্তর হয়ে বিশাল ধনাত্মক সংখ্যা হয়", en: "`0` (false), because `x` converts to a huge unsigned value" },
           { bn: "রানটাইম ক্র্যাশ", en: "A runtime crash" },
         ],
-        correctIndex: 1,
+        correctIndex: 2,
         explanation: {
           bn: "একই র‍্যাংকের সাইনড ও আনসাইনড তুলনা করলে সাইনড মানটি আনসাইনডে রূপান্তরিত হয়; `-5` হয়ে যায় `UINT_MAX - 4`, যা `2U`-এর চেয়ে অনেক বড়।",
           en: "Usual arithmetic conversions promote `-5` to `unsigned int` (`UINT_MAX - 4`), making `x < y` evaluate to `0` (false).",
@@ -1814,11 +1814,11 @@ int main(void) {
         },
         options: [
           { bn: "`A` প্রিন্ট হবে এবং `ok` থাকবে `1`", en: "It prints `A` and `ok` stays `1`" },
-          { bn: "`ok`-এ `0` অ্যাসাইন হবে, শর্তটি মিথ্যা হবে, এবং `B` প্রিন্ট হবে (আর `-Wall` ওয়ার্নিং দেবে)", en: "`ok` is assigned `0`, the condition evaluates to false (`0`), and `B` prints (while `-Wall` warns)" },
-          { bn: "এটি সবসময় সিনট্যাক্স এরর", en: "It is always a syntax error in C" },
           { bn: "কিছুই প্রিন্ট হবে না", en: "Nothing prints" },
+          { bn: "এটি সবসময় সিনট্যাক্স এরর", en: "It is always a syntax error in C" },
+          { bn: "`ok`-এ `0` অ্যাসাইন হবে, শর্তটি মিথ্যা হবে, এবং `B` প্রিন্ট হবে (আর `-Wall` ওয়ার্নিং দেবে)", en: "`ok` is assigned `0`, the condition evaluates to false (`0`), and `B` prints (while `-Wall` warns)" },
         ],
-        correctIndex: 1,
+        correctIndex: 3,
         explanation: {
           bn: "অ্যাসাইনমেন্ট `ok = 0` নিজেই `0` (মিথ্যা) রিটার্ন করে, তাই `else` ব্লক চলে। `-Wall` এর `-Wparentheses` ওয়ার্নিং এই কুখ্যাত বাগ ধরে দেয়।",
           en: "Assignment `ok = 0` sets `ok` to `0` and evaluates to `0` (false), taking the `else` branch. `-Wall` warns via `-Wparentheses`.",
@@ -1831,12 +1831,12 @@ int main(void) {
           en: "When `p` is `NULL`, why does `if (p != NULL && *p > 0)` safely evaluate to false instead of crashing?",
         },
         options: [
-          { bn: "C-তে `NULL` ডিরেফারেন্স করা বৈধ", en: "Dereferencing `NULL` is valid in C" },
           { bn: "`&&` বাম থেকে ডানে শর্ট-সার্কিট করে—`p != NULL` মিথ্যা (`0`) হলে `*p > 0` কখনোই ইভ্যালুয়েট হয় না", en: "`&&` short-circuits left-to-right—since `p != NULL` is false, `*p > 0` is never evaluated" },
+          { bn: "C-তে `NULL` ডিরেফারেন্স করা বৈধ", en: "Dereferencing `NULL` is valid in C" },
           { bn: "কম্পাইলার `*p > 0` কোডটি মুছে দেয়", en: "The compiler deletes `*p > 0` permanently" },
           { bn: "`<stdbool.h>` ক্র্যাশ আটকে দেয়", en: "`<stdbool.h>` catches null dereferences" },
         ],
-        correctIndex: 1,
+        correctIndex: 0,
         explanation: {
           bn: "C স্ট্যান্ডার্ড গ্যারান্টি দেয় `&&` প্রথমে বাম অপারেন্ড ইভ্যালুয়েট করে; সেটি `0` হলে ডান পাশ স্কিপ করা হয়।",
           en: "C guarantees `&&` evaluates its left operand first and skips the right operand whenever the left is `0`.",
@@ -2671,12 +2671,12 @@ static int sum_row(size_t rows, const int grid[rows][3], size_t row_idx) {
           en: "Given `void bump(int x) { x = x + 5; }`, after calling `int n = 10; bump(n);`, what is `n` in `main`?",
         },
         options: [
-          { bn: "`15`", en: "`15`" },
           { bn: "`10` — কারণ C pass-by-value-তে `n`-এর একটি কপি `bump`-এর স্ট্যাক ফ্রেমে পাঠায়", en: "`10` — because C passes a copy of `n` by value into `bump`'s stack frame" },
+          { bn: "`15`", en: "`15`" },
           { bn: "`0`", en: "`0`" },
           { bn: "Undefined Behavior", en: "Undefined Behavior" },
         ],
-        correctIndex: 1,
+        correctIndex: 0,
         explanation: {
           bn: "`bump` শুধু তার নিজের লোকাল কপি `x`-কে ১৫ বানায়, যা ফাংশন শেষে মুছে যায়। `main`-এর `n` অপরিবর্তিত (`10`) থাকে।",
           en: "`bump` mutates only its local copy `x`, which disappears when `bump`'s stack frame pops; `n` remains `10`.",
@@ -2726,11 +2726,11 @@ static int sum_row(size_t rows, const int grid[rows][3], size_t row_idx) {
         },
         options: [
           { bn: "Column-major: `m[0][0], m[1][0], m[0][1], m[1][1]...`", en: "Column-major: `m[0][0], m[1][0], m[0][1], m[1][1]...`" },
-          { bn: "Row-major: `m[0][0], m[0][1], m[0][2], m[1][0], m[1][1], m[1][2]`", en: "Row-major: `m[0][0], m[0][1], m[0][2], m[1][0], m[1][1], m[1][2]`" },
-          { bn: "এলোমেলো হিপ লোকেশনে", en: "Scattered randomly across the heap" },
           { bn: "উল্টো ক্রমে `m[1][2]` থেকে শুরু হয়ে", en: "In reverse order starting from `m[1][2]`" },
+          { bn: "এলোমেলো হিপ লোকেশনে", en: "Scattered randomly across the heap" },
+          { bn: "Row-major: `m[0][0], m[0][1], m[0][2], m[1][0], m[1][1], m[1][2]`", en: "Row-major: `m[0][0], m[0][1], m[0][2], m[1][0], m[1][1], m[1][2]`" },
         ],
-        correctIndex: 1,
+        correctIndex: 3,
         explanation: {
           bn: "C-তে 2D অ্যারে হলো 'অ্যারের অ্যারে'—তাই পুরো রো ০ আগে, তারপর রো ১ পাশাপাশি বসে (**Row-Major Order**)। রো ধরে লুপ চালালে CPU ক্যাশ হিট সর্বোচ্চ হয়!",
           en: "C 2D arrays are arrays of arrays stored in contiguous **row-major order**, making row-by-row iteration cache-friendly.",

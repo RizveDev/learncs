@@ -20,8 +20,8 @@ export function ProjectsClient() {
         </h1>
         <p className="max-w-3xl text-sm text-[var(--text-muted)]">
           <RichText text={lang === "bn"
-            ? "চাকরির অভিজ্ঞতা না থাকলেও নিয়োগকর্তারা **বাস্তব প্রমাণ** খোঁজে! নিচের ৬টি প্রজেক্ট বানিয়ে তোমার GitHub লিংক যুক্ত করো — সেটি তোমার পাবলিক প্রোফাইলে (`/u/username`) স্বয়ংক্রিয়ভাবে দেখাবে!"
-            : "Employers hire proof, not buzzwords. Build these portfolio labs, attach your GitHub URLs, and showcase them on your public `/u/username` profile."} />
+            ? `চাকরির অভিজ্ঞতা না থাকলেও নিয়োগকর্তারা **বাস্তব প্রমাণ** খোঁজে! নিচের ${PORTFOLIO_PROJECTS.length}টি প্রজেক্ট বানিয়ে তোমার GitHub লিংক যুক্ত করো — সেটি তোমার পাবলিক প্রোফাইলে (\`/u/username\`) স্বয়ংক্রিয়ভাবে দেখাবে!`
+            : `Employers hire proof, not buzzwords. Build these ${PORTFOLIO_PROJECTS.length} portfolio labs, attach your GitHub URLs, and showcase them on your public \`/u/username\` profile.`} />
         </p>
       </header>
 

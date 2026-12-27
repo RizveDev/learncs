@@ -320,11 +320,11 @@ Console.WriteLine($"RR(q=5) | Avg Turnaround: {turn:F2} | Avg Response: {resp:F2
         ),
         options: [
           t("50 সেকেন্ড", "50 seconds"),
-          t("110 সেকেন্ড (`(100 + 110 + 120) / 3`)", "110 seconds (`(100 + 110 + 120) / 3`)"),
-          t("40 সেকেন্ড", "40 seconds"),
           t("103.33 সেকেন্ড", "103.33 seconds"),
+          t("40 সেকেন্ড", "40 seconds"),
+          t("110 সেকেন্ড (`(100 + 110 + 120) / 3`)", "110 seconds (`(100 + 110 + 120) / 3`)"),
         ],
-        correctIndex: 1,
+        correctIndex: 3,
         explanation: t(
           "FIFO-তে `A` শেষ হয় `100`-এ, `B` `110`-এ, আর `C` `120`-এ — গড় `(100 + 110 + 120) / 3 = 110s`। এটাই Convoy Effect (OSTEP Ch. 7.3, p. 3)।",
           "`A` finishes at 100, `B` at 110, `C` at 120 -> average `110s`. Running `B, C, A` (SJF) cuts this to `50s`!",
@@ -337,12 +337,12 @@ Console.WriteLine($"RR(q=5) | Avg Turnaround: {turn:F2} | Avg Response: {resp:F2
           "Job `A = 100s` arrives at `t = 0`; `B = 10s` and `C = 10s` arrive at `t = 10`. Why does non-preemptive SJF struggle while STCF wins?",
         ),
         options: [
-          t("SJF চলমান `A`-কে থামাতে পারে না বলে `B` ও `C` অপেক্ষা করে (`103.33s`); STCF `A`-কে প্রিম্পট করে `B, C` শেষ করে (`50s`)", "SJF cannot preempt running `A` (`103.33s` avg); STCF preempts `A` to run `B, C` immediately (`50s` avg)"),
-          t("STCF কখনোই `A` চালায় না", "STCF deletes job `A` completely"),
           t("SJF সবসময় `C`-কে সবার আগে চালায়", "SJF always runs `C` first"),
+          t("STCF কখনোই `A` চালায় না", "STCF deletes job `A` completely"),
+          t("SJF চলমান `A`-কে থামাতে পারে না বলে `B` ও `C` অপেক্ষা করে (`103.33s`); STCF `A`-কে প্রিম্পট করে `B, C` শেষ করে (`50s`)", "SJF cannot preempt running `A` (`103.33s` avg); STCF preempts `A` to run `B, C` immediately (`50s` avg)"),
           t("দুটোর উত্তরই হুবহু সমান", "Both produce identical schedules"),
         ],
-        correctIndex: 0,
+        correctIndex: 2,
         explanation: t(
           "STCF (Preemptive SJF)-এ `t = 10`-এ `A`-এর বাকি `90s`, কিন্তু `B, C`-এর মাত্র `10s`; তাই প্রিম্পট করে গড় Turnaround `((120-0)+(20-10)+(30-10))/3 = 50s` (OSTEP Ch. 7.5, p. 6)।",
           "At `t = 10`, `A` has `90s` remaining vs `10s` for `B` and `C`. Preempting `A` drops average turnaround from `103.33s` to `50s`.",
@@ -374,11 +374,11 @@ Console.WriteLine($"RR(q=5) | Avg Turnaround: {turn:F2} | Avg Response: {resp:F2
         ),
         options: [
           t("`A`-এর I/O শেষ না হওয়া পর্যন্ত CPU বন্ধ রাখে", "Halts the CPU until `A`'s disk I/O finishes"),
-          t("`A`-এর প্রতিটি `10 ms` CPU বার্স্টকে আলাদা ছোট জব ধরে চালায় ও I/O অপেক্ষার সময় `B`-কে চালায় (overlap)", "Treats each `10 ms` CPU burst of `A` as a short independent sub-job and runs `B` during `A`'s I/O"),
           t("`B`-কে আগে শেষ করে তারপর `A` শুরু করে", "Runs all of `B` before starting `A`"),
+          t("`A`-এর প্রতিটি `10 ms` CPU বার্স্টকে আলাদা ছোট জব ধরে চালায় ও I/O অপেক্ষার সময় `B`-কে চালায় (overlap)", "Treats each `10 ms` CPU burst of `A` as a short independent sub-job and runs `B` during `A`'s I/O"),
           t("ডিস্ক I/O বাতিল করে দেয়", "Cancels `A`'s disk I/O"),
         ],
-        correctIndex: 1,
+        correctIndex: 2,
         explanation: t(
           "এভাবে CPU ও Disk একসাথে (overlap হয়ে) কাজ করে; `A`-ও দ্রুত রেসপন্স পায় এবং CPU অলস বসে থাকে না (OSTEP Ch. 7.8, pp. 9–10)।",
           "Overlapping `A`'s I/O waits with `B`'s CPU execution keeps both CPU and disk utilized while giving interactive `A` snappy service.",
@@ -945,11 +945,11 @@ int main(void) {
         ),
         options: [
           t("এটি OS কার্নেলকে প্রতিবার জিজ্ঞেস করে", "It asks the kernel via a syscall every time"),
-          t("এটি সাধারণত ইউজারকে ফেরত দেওয়া পয়েন্টারের ঠিক আগের ছোট একটি **header** ব্লকে `size` (ও sanity `magic`) সংরক্ষণ করে রাখে", "It stores a small **header** (`size` and often a `magic` check) immediately before the pointer handed to the caller"),
           t("এটি NULL টার্মিনেটর `'\\0'` না পাওয়া পর্যন্ত স্ক্যান করে", "It scans memory until hitting `'\\0'`"),
+          t("এটি সাধারণত ইউজারকে ফেরত দেওয়া পয়েন্টারের ঠিক আগের ছোট একটি **header** ব্লকে `size` (ও sanity `magic`) সংরক্ষণ করে রাখে", "It stores a small **header** (`size` and often a `magic` check) immediately before the pointer handed to the caller"),
           t("সব `malloc` সবসময় ৪ KB নেয়", "Every `malloc` always allocates exactly 4 KB"),
         ],
-        correctIndex: 1,
+        correctIndex: 2,
         explanation: t(
           "`header_t *hptr = (header_t *)ptr - 1;` দিয়ে অ্যালোকেটর পয়েন্টারের ঠিক আগের মেটাডেটা থেকে সাইজ পড়ে (OSTEP Ch. 17.2, pp. 5–6)।",
           "Simple free-list allocators rewind by one struct (`(header_t *)ptr - 1`) to read `size` and validate `magic` before coalescing.",
@@ -962,12 +962,12 @@ int main(void) {
           "Three adjacent 10-byte blocks sit free (`[0..9]`, `[10..19]`, `[20..29]`). Without **coalescing**, why does `malloc(20)` fail?",
         ),
         options: [
-          t("কারণ কোনো একটি একক ফ্রি-লিস্ট এন্ট্রি ২০ বাইটের সমান বা বড় নয় (External Fragmentation)", "No single free-list node is at least 20 bytes contiguous (external fragmentation)"),
+          t("কারণ ফ্রি ব্লকগুলো read-only থাকে", "Because free blocks are read-only"),
           t("কারণ `malloc` ২০ বাইট অনুমোদন করে না", "Because `malloc` forbids 20-byte requests"),
           t("কারণ ৩০ < ২০", "Because 30 is less than 20"),
-          t("কারণ ফ্রি ব্লকগুলো read-only থাকে", "Because free blocks are read-only"),
+          t("কারণ কোনো একটি একক ফ্রি-লিস্ট এন্ট্রি ২০ বাইটের সমান বা বড় নয় (External Fragmentation)", "No single free-list node is at least 20 bytes contiguous (external fragmentation)"),
         ],
-        correctIndex: 0,
+        correctIndex: 3,
         explanation: t(
           "Coalescing না করলে ফ্রি-লিস্টে ৩টি আলাদা ১০-বাইট ব্লক পড়ে থাকে; পাশের ফ্রি ব্লকগুলো মার্জ করলেই ৩০ বাইটের একক ব্লক তৈরি হয় (OSTEP Ch. 17.2, p. 4)।",
           "Freeing a block without merging adjacent free neighbors leaves fragmented 10-byte nodes that cannot satisfy a 20-byte request.",

@@ -148,4 +148,100 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       en: "Demonstrates real systems maturity: bounded queues, backpressure, and race-free shutdown.",
     },
   },
+  {
+    slug: "mini-unix-shell",
+    trackId: 2,
+    tier: "Practitioner",
+    title: {
+      bn: "Mini UNIX Shell (`fork`/`execvp`, পাইপ, রিডাইরেকশন ও জব কন্ট্রোল)",
+      en: "Mini UNIX Shell (Pipelines, Redirection & Job Control)",
+    },
+    tagline: {
+      bn: "শূন্য থেকে নিজের POSIX শেল বানাও যা `cmd1 | cmd2 > out.txt`, ব্যাকগ্রাউন্ড জব (`&`), এবং `SIGINT`/`SIGTSTP` জব কন্ট্রোল সাপোর্ট করে!",
+      en: "Build a real POSIX shell in C/Rust supporting `fork`/`execvp`/`waitpid`, multi-stage pipes, I/O redirection, and `SIGINT`/`SIGTSTP` job control.",
+    },
+    skills: ["POSIX Process API", "fork/exec/waitpid", "Pipes & dup2", "Signals & PGID", "Job Control"],
+    estimatedHours: "10–14 hrs",
+    deliverables: [
+      { bn: "টোকেনাইজার + বিল্ট-ইন কমান্ড (`cd`, `exit`, `jobs`, `fg`, `bg`) এবং `fork`/`execvp`/`waitpid` লুপ", en: "Command parser, built-ins (`cd`, `exit`, `jobs`, `fg`, `bg`), and `fork`/`execvp`/`waitpid` execution loop" },
+      { bn: "`pipe()` + `dup2()` দিয়ে মাল্টি-স্টেজ পাইপলাইন (`ls -la | grep .c | wc -l`) ও `<`, `>`, `>>` ফাইল রিডাইরেকশন", en: "Multi-stage pipelines (`pipe()` + `dup2()`) and `<`, `>`, `>>` file redirection with zero leaked FDs" },
+      { bn: "`setpgid()` ও `tcsetpgrp()` দিয়ে ফোরগ্রাউন্ড/ব্যাকগ্রাউন্ড জব কন্ট্রোল, জম্বি-মুক্ত `SIGCHLD` রিপিং ও `SIGINT`/`SIGTSTP` হ্যান্ডলিং", en: "Foreground/background job control via `setpgid()`/`tcsetpgrp()`, zombie-free `SIGCHLD` reaping, and safe `SIGINT`/`SIGTSTP` handling" },
+    ],
+    interviewPitch: {
+      bn: "যেকোনো সিস্টেমস বা ব্যাকএন্ড ইন্টারভিউতে প্রমাণ করে তুমি `fork`, FD টেবিল, পাইপ ও সিগন্যাল — লিনাক্স প্রসেস মডেলের সব স্তর হাতে-কলমে বোঝো!",
+      en: "Instantly proves deep mastery of the UNIX process model, file descriptor tables, pipelines, and terminal signal groups.",
+    },
+  },
+  {
+    slug: "epoll-http-daemon",
+    trackId: 2,
+    tier: "Expert",
+    title: {
+      bn: "Production UNIX HTTP Daemon (setsid + epoll Event Loop)",
+      en: "Production UNIX HTTP Daemon (setsid + epoll)",
+    },
+    tagline: {
+      bn: "ডাবল-ফর্ক ডেমনাইজেশন, `syslog`, `fcntl` PID লকফাইল এবং নন-ব্লকিং `epoll` ইভেন্ট লুপ দিয়ে একটি হাই-কনকারেন্সি স্ট্যাটিক HTTP ডেমন বানাও!",
+      en: "Engineer a single-instance UNIX daemon with double-fork `setsid`, `syslog`, `fcntl` PID lockfile, and a non-blocking `epoll` HTTP server.",
+    },
+    skills: ["Daemonization", "epoll / Non-blocking I/O", "fcntl Lockfile", "syslog", "Graceful Reload"],
+    estimatedHours: "14–18 hrs",
+    deliverables: [
+      { bn: "APUE-কমপ্লায়েন্ট ডাবল-ফর্ক ডেমনাইজার (`umask`, `setsid`, `chdir(\"/\")`, `/dev/null` রিডাইরেক্ট) + `syslog` লগিং", en: "APUE-compliant double-fork daemonizer (`umask`, `setsid`, `chdir(\"/\")`, `/dev/null` redirect) with `syslog` logging" },
+      { bn: "`fcntl(F_SETLK)` দিয়ে সিঙ্গেল-ইনস্ট্যান্স PID লকফাইল যাতে একসাথে দুটি ডেমন চালু না হয়", en: "Single-instance PID lockfile enforced with `fcntl(F_SETLK)`" },
+      { bn: "নন-ব্লকিং সকেট + `epoll` ইভেন্ট লুপ (`wrk`/`ab` বেঞ্চমার্ক সহ) এবং `SIGTERM` গ্রেসফুল শাটডাউন / `SIGHUP` কনফিগ রিলোড", en: "Non-blocking `epoll` HTTP event loop benchmarked with `wrk`/`ab`, plus `SIGTERM` graceful shutdown and `SIGHUP` reload" },
+    ],
+    interviewPitch: {
+      bn: "Nginx/Redis-এর মতো বাস্তব সার্ভার কীভাবে ডেমন হিসেবে চলে ও হাজার হাজার কানেকশন সিঙ্গেল ইভেন্ট লুপে সামলায়—তা সরাসরি কোড ও বেঞ্চমার্কে দেখাবে!",
+      en: "Shows you can architect real Linux network daemons like Nginx/Redis from scratch—handling daemon lifecycles, locking, and C10K non-blocking I/O.",
+    },
+  },
+  {
+    slug: "toy-vsfs-disk-tool",
+    trackId: 2,
+    tier: "Practitioner",
+    title: {
+      bn: "Toy VSFS Disk Image & Inode Inspector (mkfs / ls / ln / unlink)",
+      en: "Toy VSFS Binary Disk Image & Inode Tool",
+    },
+    tagline: {
+      bn: "একটি ফ্ল্যাট বাইনারি ফাইলের ভেতর সুপারব্লক, ইনোড/ডেটা বিটম্যাপ, ইনোড টেবিল এবং হার্ড/সিম্বলিক লিঙ্কসহ নিজস্ব মিনি ফাইল সিস্টেম বানাও!",
+      en: "Implement a binary VSFS disk image format with superblock, inode/data bitmaps, inode table, hard/symbolic links, and `unlink` block reclamation.",
+    },
+    skills: ["File Systems (VSFS)", "Inodes & Bitmaps", "Binary I/O", "Hard & Symlinks", "Crash Consistency"],
+    estimatedHours: "12–16 hrs",
+    deliverables: [
+      { bn: "অন-ডিস্ক লেআউট (`mkfs`): Superblock, Inode Bitmap, Data Bitmap, Inode Table ও Data Region ফরম্যাট করা", en: "On-disk binary layout (`mkfs`): Superblock, Inode/Data Bitmaps, Inode Table, and Data Blocks" },
+      { bn: "`create`, `write`, `cat`, `ls`, `stat` এবং ডিরেক্টরি-এন্ট্রি ↔ ইনোড ম্যাপিং", en: "CLI commands (`create`, `write`, `cat`, `ls`, `stat`) backed by directory-entry-to-inode lookup" },
+      { bn: "হার্ড লিঙ্ক (`ln`), সিম্বলিক লিঙ্ক (`ln -s`) এবং `unlink` যা কেবল `nlink == 0` হলেই ইনোড ও ডেটা বিটম্যাপ ফ্রি করে + `fsck` ভ্যালিডেটর", en: "Hard links (`ln`), symlinks (`ln -s`), `unlink` reclaiming blocks only at `nlink == 0`, plus a basic `fsck` consistency checker" },
+    ],
+    interviewPitch: {
+      bn: "ফাইল সিস্টেম, ইনোড আর হার্ড-লিঙ্ক নিয়ে যেকোনো সিস্টেমস বা স্টোরেজ ইন্টারভিউ প্রশ্নে তুমি নিজের হাতে বানানো বাইনারি ফাইল সিস্টেমের রেফারেন্স দিতে পারবে!",
+      en: "Proves concrete mastery of on-disk storage structures, inode indirection, link counts, and filesystem consistency checking.",
+    },
+  },
+  {
+    slug: "two-pass-mini-assembler",
+    trackId: 1,
+    tier: "Expert",
+    title: {
+      bn: "Two-Pass Mini Assembler & Relocation Engine (Donovan)",
+      en: "Two-Pass Mini Assembler & Relocation Engine",
+    },
+    tagline: {
+      bn: "Donovan-এর আর্কিটেকচার মেনে MOT, POT, ওপেন-অ্যাড্রেসিং Symbol Table এবং Relocation Table সহ পূর্ণাঙ্গ Two-Pass অ্যাসেম্বলার বানাও!",
+      en: "Build a Donovan-style Two-Pass Assembler with MOT/POT tables, open-addressing Symbol Table, forward-reference resolution, and a Relocation Table.",
+    },
+    skills: ["Two-Pass Assembler", "Open-Addressing Hashing", "MOT/POT/LC", "Object Code", "Relocation Table"],
+    estimatedHours: "12–16 hrs",
+    deliverables: [
+      { bn: "Pass 1 ইঞ্জিন: Location Counter (`LC`) ট্র্যাকিং, MOT/POT লুকআপ এবং Linear/Quadratic Probing ওপেন-অ্যাড্রেসিং Symbol Table (Tombstone ডিলিশনসহ)", en: "Pass 1 engine: Location Counter (`LC`) tracking, MOT/POT lookup, and open-addressing Symbol Table with tombstone support" },
+      { bn: "Pass 2 ইঞ্জিন: Forward Reference রিজলভ করে মেশিন অবজেক্ট কোড এবং আনরিজলভড এক্সটার্নাল সিম্বলের জন্য Relocation Table জেনারেট করা", en: "Pass 2 engine: resolving forward references into binary/hex object code and emitting a Relocation Table for external symbols" },
+      { bn: "ডায়াগনস্টিক ডাম্প (`--dump-symtab`, `--dump-reloc`) ও স্যাম্পল অ্যাসেম্বলি প্রোগ্রামের এন্ড-টু-এন্ড টেস্ট সুইট", en: "Diagnostic dump flags (`--dump-symtab`, `--dump-reloc`) and an end-to-end test suite of sample assembly programs" },
+    ],
+    interviewPitch: {
+      bn: "কম্পাইলার, টুলচেইন ও লো-লেভেল সিস্টেমস টিমের জন্য গোল্ড-স্ট্যান্ডার্ড প্রজেক্ট — দেখায় তুমি সোর্স কোড থেকে অবজেক্ট বাইনারি পর্যন্ত পুরো পাইপলাইন বানাতে পারো!",
+      en: "A standout systems/toolchain project showing you can engineer the full path from assembly mnemonics to relocatable object code.",
+    },
+  },
 ];

@@ -30,6 +30,7 @@ import { OS_TIER4_LESSONS } from "./os/osTier4PersistenceDist";
 import { APUE_FILES_ENV_LESSONS } from "./apue/apueFilesEnv";
 import { APUE_DAEMONS_IO_LESSONS } from "./apue/apueDaemonsIo";
 import { APUE_IPC_TERMINALS_LESSONS } from "./apue/apueIpcTerminals";
+import { DONOVAN_SYSTEMS_LESSONS } from "./systems/donovanSystems";
 import { POINTERS_DEEP } from "./deep/pointersDeep";
 import { STACK_HEAP_DEEP } from "./deep/stackHeapDeep";
 import { DOTNET_DI_DEEP } from "./deep/dotnetDiDeep";
@@ -97,6 +98,7 @@ export const ALL_LESSONS: LessonData[] = [
   ...APUE_FILES_ENV_LESSONS,
   ...APUE_DAEMONS_IO_LESSONS,
   ...APUE_IPC_TERMINALS_LESSONS,
+  ...DONOVAN_SYSTEMS_LESSONS,
 ].map(attachDeepChapter);
 
 export function getLessonBySlug(slug: string): LessonData | undefined {

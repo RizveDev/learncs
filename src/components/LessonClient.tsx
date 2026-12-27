@@ -1,12 +1,15 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
   Briefcase,
+  CheckCircle2,
+  ChevronRight,
   Clock,
   ExternalLink,
   Lightbulb,
@@ -16,6 +19,8 @@ import {
   Eye,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
+import { resolveCourseContext } from "@/data/courses";
+import { getLessonBySlug } from "@/data/lessons";
 import { getRolesForLesson } from "@/data/roles";
 import type { LessonData, LessonStatus } from "@/types/content";
 import { VisualizerRegistry } from "./visualizers/VisualizerRegistry";
@@ -45,10 +50,58 @@ export function LessonClient({
   next: LessonData | null;
 }) {
   const { lang, lessonStatus, setLessonStatusValue, mounted } = useApp();
+  const searchParams = useSearchParams();
+  const router = useRouter();
   const [revealPuzzle, setRevealPuzzle] = useState(false);
   const status = mounted ? lessonStatus[lesson.slug] : undefined;
   const usedInRoles = getRolesForLesson(lesson.slug);
   const deep = lesson.deepChapter;
+
+  const courseParam = searchParams.get("course");
+  const ctx = useMemo(
+    () => resolveCourseContext(lesson.slug, courseParam),
+    [lesson.slug, courseParam],
+  );
+
+  const coursePrevSlug = ctx?.prevSlug ?? null;
+  const courseNextSlug = ctx?.nextSlug ?? null;
+  const resolvedPrev = useMemo(() => {
+    if (ctx) {
+      return coursePrevSlug ? getLessonBySlug(coursePrevSlug) ?? null : null;
+    }
+    return prev;
+  }, [ctx, coursePrevSlug, prev]);
+  const resolvedNext = useMemo(() => {
+    if (ctx) {
+      return courseNextSlug ? getLessonBySlug(courseNextSlug) ?? null : null;
+    }
+    return next;
+  }, [ctx, courseNextSlug, next]);
+
+  const prevHref = ctx
+    ? coursePrevSlug
+      ? `/lessons/${coursePrevSlug}?course=${ctx.course.slug}`
+      : null
+    : prev
+      ? `/lessons/${prev.slug}`
+      : null;
+
+  const handleCompleteAndNext = () => {
+    setLessonStatusValue(lesson.slug, "done");
+    if (ctx) {
+      if (courseNextSlug) {
+        router.push(`/lessons/${courseNextSlug}?course=${ctx.course.slug}`);
+      } else {
+        router.push(`/courses/${ctx.course.slug}`);
+      }
+      return;
+    }
+    if (next) {
+      router.push(`/lessons/${next.slug}`);
+    } else {
+      router.push("/courses");
+    }
+  };
 
   const statusBtn = (val: LessonStatus, labelBn: string, labelEn: string, activeCls: string) => (
     <button
@@ -83,6 +136,41 @@ export function LessonClient({
   return (
     <div className="mx-auto flex max-w-6xl gap-8 px-4 py-8 sm:px-8 sm:py-10">
     <article className="min-w-0 flex-1 max-w-4xl space-y-10">
+      {ctx && (
+        <nav
+          aria-label={lang === "bn" ? "কোর্স ব্রেডক্রাম্ব" : "Course Breadcrumb"}
+          className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-muted)]"
+        >
+          <Link
+            href="/courses"
+            className="font-semibold transition hover:text-emerald-600 dark:hover:text-emerald-400"
+          >
+            {lang === "bn" ? "কোর্সসমূহ" : "Courses"}
+          </Link>
+          <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-60" />
+          <Link
+            href={`/courses/${ctx.course.slug}`}
+            className="font-semibold transition hover:text-emerald-600 dark:hover:text-emerald-400"
+          >
+            {ctx.course.title[lang]}
+          </Link>
+          <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-60" />
+          <span className="truncate font-medium text-[var(--text)]">
+            <span className="font-mono-code text-[11px] text-emerald-600 dark:text-emerald-400">
+              {ctx.module.badge}
+            </span>
+            {": "}
+            {ctx.module.title[lang]}
+          </span>
+          <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-60" />
+          <span className="rounded-full bg-[var(--surface-alt)] px-2 py-0.5 font-mono-code text-[11px] font-bold text-[var(--text)]">
+            {lang === "bn"
+              ? `লেসন ${ctx.lessonIndexInCourse + 1} / ${ctx.totalLessonsInCourse}`
+              : `Lesson ${ctx.lessonIndexInCourse + 1} of ${ctx.totalLessonsInCourse}`}
+          </span>
+        </nav>
+      )}
+
       <header className="space-y-4 border-b border-[var(--border)] pb-7">
         <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
           <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono-code text-emerald-700 dark:text-emerald-300">
@@ -336,24 +424,79 @@ export function LessonClient({
         </section>
       )}
 
-      <nav className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-6">
-        {prev ? (
-          <Link href={`/lessons/${prev.slug}`} className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 text-sm font-semibold transition hover:border-emerald-500">
-            <ArrowLeft className="h-4 w-4" />
-            <span><RichText text={prev.shortTitle[lang]} /></span>
-          </Link>
-        ) : <div />}
+      <nav
+        aria-label={lang === "bn" ? "কোর্স অ্যাকশন বার" : "Course Action Bar"}
+        className="sticky bottom-0 z-20 -mx-4 sm:-mx-8 border-t border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur px-4 py-3 sm:px-8"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+          {prevHref && resolvedPrev ? (
+            <Link
+              href={prevHref}
+              title={resolvedPrev.shortTitle[lang]}
+              className="inline-flex max-w-[34%] items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs sm:text-sm font-semibold transition hover:border-emerald-500"
+            >
+              <ArrowLeft className="h-4 w-4 shrink-0" />
+              <span className="truncate">
+                {lang === "bn" ? "পূর্ববর্তী" : "Previous"}
+              </span>
+            </Link>
+          ) : (
+            <div />
+          )}
 
-        {next ? (
-          <Link href={`/lessons/${next.slug}`} className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700">
-            <span><RichText text={next.shortTitle[lang]} /></span>
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        ) : (
-          <Link href="/practice" className="inline-flex items-center gap-2 rounded-xl bg-fuchsia-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-fuchsia-700">
-            <span>{lang === "bn" ? "Mystery Challenge খেলো →" : "Try Practice Hub →"}</span>
-          </Link>
-        )}
+          <button
+            type="button"
+            onClick={() =>
+              setLessonStatusValue(lesson.slug, status === "done" ? null : "done")
+            }
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs sm:text-sm font-bold transition cursor-pointer ${
+              status === "done"
+                ? "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                : "border-[var(--border)] bg-[var(--surface-alt)] text-[var(--text)] hover:border-emerald-500"
+            }`}
+          >
+            <CheckCircle2
+              className={`h-4 w-4 shrink-0 ${
+                status === "done" ? "text-emerald-500" : "text-[var(--text-muted)]"
+              }`}
+            />
+            <span>
+              {status === "done"
+                ? lang === "bn"
+                  ? "সম্পন্ন ✓"
+                  : "Completed ✓"
+                : lang === "bn"
+                  ? "সম্পন্ন হিসেবে চিহ্নিত করো"
+                  : "Mark as Completed"}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleCompleteAndNext}
+            title={resolvedNext ? resolvedNext.shortTitle[lang] : undefined}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 cursor-pointer"
+          >
+            <span>
+              {ctx
+                ? courseNextSlug
+                  ? lang === "bn"
+                    ? "সম্পন্ন ও পরের লেসন"
+                    : "Complete & Next"
+                  : lang === "bn"
+                    ? "কোর্স শেষ করো"
+                    : "Finish Course"
+                : next
+                  ? lang === "bn"
+                    ? "সম্পন্ন ও পরের লেসন"
+                    : "Complete & Next"
+                  : lang === "bn"
+                    ? "সব কোর্স দেখো"
+                    : "Browse Courses"}
+            </span>
+            <ArrowRight className="h-4 w-4 shrink-0" />
+          </button>
+        </div>
       </nav>
     </article>
     <OnThisPageToc hasDeep={Boolean(deep)} codeMode={lesson.codeMode} />

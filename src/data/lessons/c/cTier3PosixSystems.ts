@@ -207,12 +207,12 @@ int main(void) {
           "A process has fds `0,1,2` open. After `close(0); int f = open(\"x.txt\", O_RDONLY);`, what is `f` (assuming success)?",
         ),
         options: [
-          t("`3`", "`3`"),
           t("`0`", "`0`"),
+          t("`3`", "`3`"),
           t("`-1`", "`-1`"),
           t("`4`", "`4`"),
         ],
-        correctIndex: 1,
+        correctIndex: 0,
         explanation: t(
           "`open` সবসময় সবচেয়ে ছোট খালি fd দেয়। `0` খালি হওয়ায় সেটাই ফেরত আসে — এই নিয়ম দিয়েই পুরোনো শেল stdin রিডাইরেক্ট করত।",
           "`open` returns the lowest unused fd. Since `0` is free it is returned — the rule early shells used to redirect stdin.",
@@ -226,11 +226,11 @@ int main(void) {
         ),
         options: [
           t("১০০ বাইট না পাওয়া পর্যন্ত ব্লক করবে", "Blocks until 100 bytes arrive"),
-          t("`3` ফেরত দেবে (short read)", "Returns `3` (short read)"),
           t("`-1` ফেরত দিয়ে `EINVAL` সেট করবে", "Returns `-1` with `EINVAL`"),
+          t("`3` ফেরত দেবে (short read)", "Returns `3` (short read)"),
           t("`0` ফেরত দেবে কারণ বাফার ভরেনি", "Returns `0` because the buffer was not filled"),
         ],
-        correctIndex: 1,
+        correctIndex: 2,
         explanation: t(
           "যা আছে তা-ই ফেরত আসে; `0` মানে শুধু EOF (সব writer বন্ধ)। তাই ঠিক n বাইট দরকার হলে `read_full` লুপ লাগবে।",
           "Whatever is available is returned; `0` means only EOF (all writers closed). Needing exactly n bytes requires a `read_full` loop.",
@@ -243,12 +243,12 @@ int main(void) {
           "Which behavior is correct in a `write` retry loop?",
         ),
         options: [
-          t("`EINTR` হলে লুপ থেকে বেরিয়ে ত্রুটি দেখাও", "Break out and report an error on `EINTR`"),
-          t("`w < n` হলে পুরো বাফার আবার শুরু থেকে লেখো", "If `w < n`, rewrite the whole buffer from the start"),
           t("`EINTR` হলে retry; অন্যথায় `w` বাইট এগিয়ে বাকিটা লেখো", "Retry on `EINTR`; otherwise advance by `w` bytes and write the rest"),
+          t("`w < n` হলে পুরো বাফার আবার শুরু থেকে লেখো", "If `w < n`, rewrite the whole buffer from the start"),
+          t("`EINTR` হলে লুপ থেকে বেরিয়ে ত্রুটি দেখাও", "Break out and report an error on `EINTR`"),
           t("`w == 0` মানে EOF, তাই থামো", "`w == 0` means EOF, so stop"),
         ],
-        correctIndex: 2,
+        correctIndex: 0,
         explanation: t(
           "শুরু থেকে আবার লিখলে ডুপ্লিকেট ডেটা যাবে। পয়েন্টার ও বাকি-সংখ্যা দুটোই `w` দিয়ে আপডেট করতে হয়।",
           "Rewriting from the start duplicates data. Both the pointer and the remaining count must advance by `w`.",
@@ -280,11 +280,11 @@ int main(void) {
         ),
         options: [
           t("`write` সবসময় `printf` এর চেয়ে দ্রুত", "`write` is always faster than `printf`"),
-          t("পাইপে `stdout` ফুল-বাফারড, `hi` বাফারে থাকে; `write` সরাসরি কার্নেলে যায়", "Stdout is fully buffered on a pipe, so `hi` waits in the buffer while `write` goes straight to the kernel"),
-          t("`cat` আউটপুট সাজিয়ে দেয়", "`cat` sorts the output"),
           t("`printf` শুধু stderr-এ লেখে", "`printf` writes only to stderr"),
+          t("`cat` আউটপুট সাজিয়ে দেয়", "`cat` sorts the output"),
+          t("পাইপে `stdout` ফুল-বাফারড, `hi` বাফারে থাকে; `write` সরাসরি কার্নেলে যায়", "Stdout is fully buffered on a pipe, so `hi` waits in the buffer while `write` goes straight to the kernel"),
         ],
-        correctIndex: 1,
+        correctIndex: 3,
         explanation: t(
           "টার্মিনালে লাইন-বাফারড বলে ক্রম ঠিক দেখায়; পাইপ/ফাইলে ফুল-বাফারড। সমাধান: `fflush(stdout)` বা একটি স্তরে থাকা।",
           "A terminal is line-buffered so order looks right; pipes/files are fully buffered. Fix: `fflush(stdout)` or stay on one layer.",
@@ -792,11 +792,11 @@ int main(void) {
         ),
         options: [
           t("সবসময় পুরো RAM সাথে সাথে নতুন করে কপি হয়", "All RAM is eagerly copied immediately"),
-          t("Copy-on-Write: পেজগুলো read-only শেয়ার থাকে এবং লেখার সময় শুধু পরিবর্তিত পেজ কপি হয়", "Copy-on-Write: pages are shared read-only and copied only when written"),
           t("প্যারেন্ট ও চাইল্ড চিরকাল একই গ্লোবাল ভ্যারিয়েবল শেয়ার করে", "Parent and child share mutable globals forever"),
+          t("Copy-on-Write: পেজগুলো read-only শেয়ার থাকে এবং লেখার সময় শুধু পরিবর্তিত পেজ কপি হয়", "Copy-on-Write: pages are shared read-only and copied only when written"),
           t("চাইল্ডের কোনো হিপ থাকে না", "The child has no heap"),
         ],
-        correctIndex: 1,
+        correctIndex: 2,
         explanation: t(
           "CoW-এর কারণে `fork()` দ্রুত হয়, কিন্তু দুটি প্রসেসের ঠিকানা-স্থান সম্পূর্ণ আলাদা থাকে — কোনো একটি লিখলেই আলাদা পেজ তৈরি হয়।",
           "CoW makes `fork()` fast while keeping address spaces logically isolated — writing to a page allocates a private copy.",
@@ -810,11 +810,11 @@ int main(void) {
         ),
         options: [
           t("CPU ১০০% ব্যবহার করা একটি লুপিং প্রসেস; `kill -9` দিয়ে মারে", "A CPU-spinning process removed by `kill -9`"),
-          t("মৃত চাইল্ড যার exit status কার্নেলে জমা আছে; প্যারেন্ট `wait`/`waitpid` ডাকলেই মুছে যায়", "A terminated child whose exit status remains in the kernel until the parent calls `wait`/`waitpid`"),
-          t("অরফান প্রসেস যা কখনো মরে না", "An orphan process that never dies"),
           t("একটি ডেডলকড থ্রেড", "A deadlocked thread"),
+          t("অরফান প্রসেস যা কখনো মরে না", "An orphan process that never dies"),
+          t("মৃত চাইল্ড যার exit status কার্নেলে জমা আছে; প্যারেন্ট `wait`/`waitpid` ডাকলেই মুছে যায়", "A terminated child whose exit status remains in the kernel until the parent calls `wait`/`waitpid`"),
         ],
-        correctIndex: 1,
+        correctIndex: 3,
         explanation: t(
           "Zombie মৃত — তাই `kill -9`-ও কাজ করে না! প্যারেন্ট `waitpid` ডেকে exit status নিলে তবেই কার্নেল তার PID স্লট মুক্ত করে।",
           "A zombie is already dead, so even `kill -9` does nothing! The kernel frees its PID slot only when the parent reaps it with `waitpid`.",
@@ -828,11 +828,11 @@ int main(void) {
         ),
         options: [
           t("সিগন্যাল হ্যান্ডলারে স্ট্যাক থাকে না", "Signal handlers have no stack"),
-          t("এরা async-signal-safe নয়; মেইন কোড আগে থেকেই তাদের অভ্যন্তরীণ লক ধরে থাকলে self-deadlock বা ডেটা করাপশন ঘটে", "They are not async-signal-safe; interrupting code holding their internal locks causes self-deadlock or corruption"),
           t("কম্পাইলার হ্যান্ডলারে ফাংশন কল ব্লক করে দেয়", "Compilers forbid function calls in handlers"),
+          t("এরা async-signal-safe নয়; মেইন কোড আগে থেকেই তাদের অভ্যন্তরীণ লক ধরে থাকলে self-deadlock বা ডেটা করাপশন ঘটে", "They are not async-signal-safe; interrupting code holding their internal locks causes self-deadlock or corruption"),
           t("`printf` শুধু কার্নেল মোডে কাজ করে", "`printf` works only in kernel mode"),
         ],
-        correctIndex: 1,
+        correctIndex: 2,
         explanation: t(
           "একই থ্রেড নিজেকেই ইন্টারাপ্ট করে একই নন-রিকার্সিভ লক চাইলে চিরতরে আটকে যায়। হ্যান্ডলারে `write` বা ফ্ল্যাগ সেট করা নিরাপদ।",
           "The same thread interrupting itself and re-entering a non-recursive lock hangs forever. Use `write` or set a flag instead.",
@@ -845,12 +845,12 @@ int main(void) {
           "In `volatile sig_atomic_t stop = 0;`, why are both `volatile` and `sig_atomic_t` needed?",
         ),
         options: [
-          t("শুধু স্টাইলের জন্য, কোনোটিই বাধ্যতামূলক নয়", "Purely stylistic; neither is required"),
           t("`sig_atomic_t` নিশ্চিত করে একটি সিগন্যালে আংশিক লেখা হবে না; `volatile` কম্পাইলারকে মান রেজিস্টারে ক্যাশ করা থেকে আটকায়", "`sig_atomic_t` prevents torn reads/writes on interruption; `volatile` stops the compiler from caching the flag in a register"),
+          t("শুধু স্টাইলের জন্য, কোনোটিই বাধ্যতামূলক নয়", "Purely stylistic; neither is required"),
           t("এটি মাল্টি-কোর CPU-তে পূর্ণ mutex-এর কাজ করে", "It acts as a full mutex across CPU cores"),
           t("`volatile` ভ্যারিয়েবলকে স্ট্যাকের বদলে রোম-এ রাখে", "`volatile` stores the variable in ROM"),
         ],
-        correctIndex: 1,
+        correctIndex: 0,
         explanation: t(
           "এটি সিঙ্গেল থ্রেডের মেইন লুপ ও তার সিগন্যাল হ্যান্ডলারের মাঝে কাজ করে (মাল্টিথ্রেড ডেটা রেসের জন্য C11 `_Atomic` লাগে)।",
           "This guarantees safety between a thread's main loop and its signal handler (multithread races need C11 `_Atomic`).",
@@ -1391,11 +1391,11 @@ int main(void) {
         ),
         options: [
           t("যখন পাইপে আপাতত কোনো ডেটা নেই", "Whenever the pipe is temporarily empty"),
-          t("যখন প্রতিটি প্রসেসে ওই পাইপের সব write-end (`p[1]`) বন্ধ হয়ে গেছে এবং বাফার খালি", "When every write-end (`p[1]`) across all processes is closed and the buffer is empty"),
-          t("যখন রাইটার `\\n` পাঠায়", "Whenever the writer sends `\\n`"),
           t("যখন `read` একবার `EINTR` দেয়", "After `read` returns `EINTR` once"),
+          t("যখন রাইটার `\\n` পাঠায়", "Whenever the writer sends `\\n`"),
+          t("যখন প্রতিটি প্রসেসে ওই পাইপের সব write-end (`p[1]`) বন্ধ হয়ে গেছে এবং বাফার খালি", "When every write-end (`p[1]`) across all processes is closed and the buffer is empty"),
         ],
-        correctIndex: 1,
+        correctIndex: 3,
         explanation: t(
           "খালি পাইপে রাইটার খোলা থাকলে `read` ব্লক করে (বা নন-ব্লকিং মোডে `EAGAIN` দেয়); EOF কেবল সব রাইটার বন্ধ হলেই আসে।",
           "An empty pipe with an open writer blocks (or returns `EAGAIN` when non-blocking); EOF arrives only when all writers close.",
@@ -1426,12 +1426,12 @@ int main(void) {
           "If you write through `mmap(..., PROT_READ | PROT_WRITE, MAP_PRIVATE, fd, 0)`, what happens to the backing file?",
         ),
         options: [
-          t("আসল ফাইল সাথে সাথে পরিবর্তিত হয়", "The backing file is modified immediately"),
           t("আসল ফাইল অপরিবর্তিত থাকে; পরিবর্তনটি Copy-on-Write হয়ে শুধু এই প্রসেসের জন্য থাকে", "The backing file stays unchanged; writes create private Copy-on-Write pages"),
+          t("আসল ফাইল সাথে সাথে পরিবর্তিত হয়", "The backing file is modified immediately"),
           t("`mmap` সবসময় `EINVAL` দেয়", "`mmap` always fails with `EINVAL`"),
           t("ফাইলটি মুছে যায়", "The file is deleted"),
         ],
-        correctIndex: 1,
+        correctIndex: 0,
         explanation: t(
           "ফাইলে পরিবর্তন পাঠাতে `MAP_SHARED` লাগে (এবং ডিস্কে নিশ্চিত করতে `msync`)।",
           "Propagating changes to the file requires `MAP_SHARED` (plus `msync` for durability).",
@@ -1462,12 +1462,12 @@ int main(void) {
           "How can two unrelated processes perform stream IPC via a filesystem path?",
         ),
         options: [
-          t("`pipe()` দিয়ে (ফাইলসিস্টেম পাথ লাগে)", "Using `pipe()` (which takes a filesystem path)"),
           t("`mkfifo()` দিয়ে তৈরি named FIFO উভয়ে `open()` করে", "Both call `open()` on a named FIFO created with `mkfifo()`"),
+          t("`pipe()` দিয়ে (ফাইলসিস্টেম পাথ লাগে)", "Using `pipe()` (which takes a filesystem path)"),
           t("শুধু `fork()` দিয়ে", "Only through `fork()`"),
           t("`dup2()` দিয়ে দুটি প্রসেসের fd সরাসরি জোড়া লাগিয়ে", "By joining fds across processes with `dup2()`"),
         ],
-        correctIndex: 1,
+        correctIndex: 0,
         explanation: t(
           "Anonymous `pipe` কেবল সাধারণ পূর্বপুরুষ থাকা প্রসেসে কাজ করে; named FIFO পাথ দিয়ে সম্পর্কহীন প্রসেসকেও সংযুক্ত করে।",
           "Anonymous pipes require a common ancestor; a named FIFO connects unrelated processes via its pathname.",
@@ -2059,11 +2059,11 @@ int main(void) {
         ),
         options: [
           t("সবসময় ঠিক `5`", "Always exactly `5`"),
-          t("১ থেকে ৫-এর মধ্যে যেকোনো সংখ্যা (অথবা পরের মেসেজের বাইটসহ আরও বেশি!)", "Any count from 1 to 5 (or more if the next message coalesced!)"),
-          t("সবসময় `1024`", "Always `1024`"),
           t("কেবল `0` বা `5`", "Only `0` or `5`"),
+          t("সবসময় `1024`", "Always `1024`"),
+          t("১ থেকে ৫-এর মধ্যে যেকোনো সংখ্যা (অথবা পরের মেসেজের বাইটসহ আরও বেশি!)", "Any count from 1 to 5 (or more if the next message coalesced!)"),
         ],
-        correctIndex: 1,
+        correctIndex: 3,
         explanation: t(
           "TCP একটি বাইট স্ট্রিম; প্যাকেট বিভক্ত বা একত্রিত হতে পারে। তাই framing ছাড়া প্রোটোকল পার্স করা যায় না।",
           "TCP is a byte stream; chunks split and coalesce arbitrarily. Framing is mandatory to parse messages.",
@@ -2077,11 +2077,11 @@ int main(void) {
         ),
         options: [
           t("সার্ভার দ্বিগুণ দ্রুত হয়", "The server runs twice as fast"),
-          t("ড্রেন লুপে সব ডেটা শেষ হলে পরের `recv()` চিরতরে ব্লক করে পুরো ইভেন্ট লুপ ফ্রিজ করে দেয়", "After draining available bytes, the next `recv()` blocks forever and freezes the whole event loop"),
           t("`epoll_wait` কখনোই আর ফেরে না", "`epoll_wait` immediately fails with `EINVAL`"),
+          t("ড্রেন লুপে সব ডেটা শেষ হলে পরের `recv()` চিরতরে ব্লক করে পুরো ইভেন্ট লুপ ফ্রিজ করে দেয়", "After draining available bytes, the next `recv()` blocks forever and freezes the whole event loop"),
           t("কোনো ঝুঁকি নেই", "There is no risk"),
         ],
-        correctIndex: 1,
+        correctIndex: 2,
         explanation: t(
           "ড্রেন লুপ তখনই থামতে পারে যখন `recv`/`accept` `EAGAIN` ফেরত দেয় — যা কেবল `O_NONBLOCK` সকেটেই সম্ভব।",
           "The drain loop stops only when `recv`/`accept` returns `EAGAIN`, which requires `O_NONBLOCK`.",
@@ -2095,11 +2095,11 @@ int main(void) {
         ),
         options: [
           t("`epoll` UDP ব্যবহার করে", "`epoll` uses UDP internally"),
-          t("`epoll_wait` কার্নেলের রেডি-লিস্ট থেকে কেবল সক্রিয় fd-গুলোই ফেরত দেয় (`O(ready)`), প্রতিবার সব fd স্ক্যান করে না", "`epoll_wait` returns only ready fds from a kernel ready-list (`O(ready)`) instead of rescanning all fds every call"),
-          t("`select` শুধু ১টি সকেট সাপোর্ট করে", "`select` supports only 1 socket"),
           t("`epoll` CPU ক্যাশ বন্ধ করে দেয়", "`epoll` disables CPU caches"),
+          t("`select` শুধু ১টি সকেট সাপোর্ট করে", "`select` supports only 1 socket"),
+          t("`epoll_wait` কার্নেলের রেডি-লিস্ট থেকে কেবল সক্রিয় fd-গুলোই ফেরত দেয় (`O(ready)`), প্রতিবার সব fd স্ক্যান করে না", "`epoll_wait` returns only ready fds from a kernel ready-list (`O(ready)`) instead of rescanning all fds every call"),
         ],
-        correctIndex: 1,
+        correctIndex: 3,
         explanation: t(
           "`select`/`poll`-এ প্রতি কলে পুরো fd অ্যারে user→kernel কপি ও `O(N)` স্ক্যান করতে হয়; `epoll` রেজিস্ট্রেশন কার্নেলে রাখে।",
           "`select`/`poll` copy and scan all `N` fds every iteration; `epoll` keeps interest sets in the kernel.",
@@ -2614,11 +2614,11 @@ int main(void) {
         ),
         options: [
           t("কম্পাইলার `if`-এ সিনট্যাক্স এরর দেয়", "Compilers reject `if` around condvar waits"),
-          t("spurious wakeup (সিগন্যাল ছাড়াই জাগা) এবং অন্য থ্রেড আগে শর্ত পরিবর্তন করে ফেলা (stolen wakeup) ঠেকাতে", "To guard against spurious wakeups and another thread consuming the condition before we re-lock"),
-          t("কারণ `pthread_cond_wait` মিউটেক্স আনলক করে না", "Because `pthread_cond_wait` does not unlock the mutex"),
           t("কারণ লুপ ছাড়া `pthread_cond_signal` কাজ করে না", "Because `pthread_cond_signal` requires a loop"),
+          t("কারণ `pthread_cond_wait` মিউটেক্স আনলক করে না", "Because `pthread_cond_wait` does not unlock the mutex"),
+          t("spurious wakeup (সিগন্যাল ছাড়াই জাগা) এবং অন্য থ্রেড আগে শর্ত পরিবর্তন করে ফেলা (stolen wakeup) ঠেকাতে", "To guard against spurious wakeups and another thread consuming the condition before we re-lock"),
         ],
-        correctIndex: 1,
+        correctIndex: 3,
         explanation: t(
           "জাগার পরও `ready` সত্যি কি না আবার পরীক্ষা করা বাধ্যতামূলক — POSIX কখনোই নিশ্চিত করে না যে জেগে ওঠার সময় শর্ত সত্য থাকবে।",
           "POSIX permits spurious wakeups and competing consumers may clear the predicate before your thread re-acquires the mutex.",
@@ -2631,12 +2631,12 @@ int main(void) {
           "Two threads read and write `volatile int ready = 0;` without locks or atomics. What is this in C17?",
         ),
         options: [
-          t("সম্পূর্ণ নিরাপদ, কারণ `volatile` মানে thread-safe", "Completely safe because `volatile` means thread-safe"),
           t("Data race এবং Undefined Behavior (UB)", "A data race and Undefined Behavior (UB)"),
+          t("সম্পূর্ণ নিরাপদ, কারণ `volatile` মানে thread-safe", "Completely safe because `volatile` means thread-safe"),
           t("কেবল একটু ধীরগতির", "Merely slightly slower"),
           t("শুধু 32-bit CPU-তে নিরাপদ", "Safe only on 32-bit CPUs"),
         ],
-        correctIndex: 1,
+        correctIndex: 0,
         explanation: t(
           "`volatile` কোনো অ্যাটমিসিটি বা memory barrier দেয় না। C17-এ অবশ্যই `pthread_mutex_t` বা `_Atomic` ব্যবহার করতে হবে।",
           "`volatile` provides neither atomicity nor memory barriers. Use `pthread_mutex_t` or C11 `_Atomic`.",
@@ -2650,11 +2650,11 @@ int main(void) {
         ),
         options: [
           t("`memory_order_relaxed` + `memory_order_relaxed`", "`memory_order_relaxed` + `memory_order_relaxed`"),
-          t("`memory_order_release` (store) + `memory_order_acquire` (load)", "`memory_order_release` (store) + `memory_order_acquire` (load)"),
           t("`memory_order_acquire` (store) + `memory_order_release` (load)", "`memory_order_acquire` (store) + `memory_order_release` (load)"),
+          t("`memory_order_release` (store) + `memory_order_acquire` (load)", "`memory_order_release` (store) + `memory_order_acquire` (load)"),
           t("`volatile` + `memory_order_relaxed`", "`volatile` + `memory_order_relaxed`"),
         ],
-        correctIndex: 1,
+        correctIndex: 2,
         explanation: t(
           "প্রডিউসার `release` দিয়ে ফ্ল্যাগ লেখে, কনজিউমার `acquire` দিয়ে পড়ে — তাহলেই `release`-এর আগের সব লেখা `acquire`-এর পর দৃশ্যমান হয়।",
           "Writer stores with `release`, reader loads with `acquire`; all writes before the store become visible after the load.",
@@ -2667,12 +2667,12 @@ int main(void) {
           "To increment a standalone metrics counter (no other shared data depends on ordering), which call is lightest and correct?",
         ),
         options: [
-          t("নন-অ্যাটমিক `counter++`", "Non-atomic `counter++`"),
           t("`atomic_fetch_add_explicit(&counter, 1, memory_order_relaxed)`", "`atomic_fetch_add_explicit(&counter, 1, memory_order_relaxed)`"),
+          t("নন-অ্যাটমিক `counter++`", "Non-atomic `counter++`"),
           t("`pthread_cond_wait` দিয়ে বাড়ানো", "Guarding it with `pthread_cond_wait`"),
           t("`volatile` যোগ করে `counter++`", "Adding `volatile` to `counter++`"),
         ],
-        correctIndex: 1,
+        correctIndex: 0,
         explanation: t(
           "`memory_order_relaxed` বাড়তি ফেন্স ছাড়াই অ্যাটমিক Read-Modify-Write নিশ্চিত করে, তাই কোনো ইনক্রিমেন্ট হারায় না।",
           "`memory_order_relaxed` guarantees atomic read-modify-write with zero extra fence overhead.",
@@ -2686,11 +2686,11 @@ int main(void) {
         ),
         options: [
           t("`-1` ফেরত দিয়ে `errno` সেট করে", "By returning `-1` and setting `errno`"),
-          t("সরাসরি পজিটিভ এরর কোড (যেমন `EAGAIN`, `EINVAL`) রিটার্ন করে; `errno` সেট করে না!", "By returning the positive error code directly without setting `errno`"),
           t("`NULL` ফেরত দেয়", "By returning `NULL`"),
+          t("সরাসরি পজিটিভ এরর কোড (যেমন `EAGAIN`, `EINVAL`) রিটার্ন করে; `errno` সেট করে না!", "By returning the positive error code directly without setting `errno`"),
           t("`SIGABRT` পাঠায়", "By raising `SIGABRT`"),
         ],
-        correctIndex: 1,
+        correctIndex: 2,
         explanation: t(
           "তাই `perror()` নয় বরং `int rc = pthread_create(...); if (rc != 0) fprintf(stderr, \"%s\\n\", strerror(rc));` ব্যবহার করো।",
           "Pass the returned `rc` to `strerror(rc)` rather than calling `perror()`, which reads `errno`.",

@@ -393,3 +393,31 @@ export interface PlannedProblemCard {
   rating: number;
   targetComplexity: string;
 }
+
+export type CourseLevel = "Zero → Top 1%" | "Beginner" | "Intermediate" | "Advanced";
+export type CourseGroup = "languages" | "systems-os" | "architecture-data" | "security-ai";
+
+export interface CourseModule {
+  id: string;
+  order: number;
+  badge: string;
+  title: BiText;
+  subtitle: BiText;
+  books?: string;
+  lessonSlugs: string[];
+}
+
+export interface CourseDef {
+  slug: string;
+  group: CourseGroup;
+  level: CourseLevel;
+  accent: string;
+  title: BiText;
+  shortTitle: string;
+  tagline: BiText;
+  description: BiText;
+  outcomes: BiText[];
+  prerequisites: BiText;
+  modules: CourseModule[];
+  relatedProjectSlugs: string[];
+}

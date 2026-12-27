@@ -10,14 +10,14 @@ import {
   FolderGit2,
   BookOpen,
   Briefcase,
-  Tag,
+  GraduationCap,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { ALL_LESSONS } from "@/data/lessons";
+import { COURSES, formatCourseDuration, getCourseStats } from "@/data/courses";
 import { EXERCISES } from "@/data/exercises";
 import { PORTFOLIO_PROJECTS } from "@/data/projects";
 import { ROLES } from "@/data/roles";
-import { TOPIC_CATEGORIES } from "@/data/topics";
 
 export function SearchModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { lang } = useApp();
@@ -42,10 +42,10 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
         .includes(q)
   ).slice(0, q ? 6 : 3);
 
-  const topicHits = TOPIC_CATEGORIES.filter(
+  const courseHits = COURSES.filter(
     (c) =>
       !q ||
-      `${c.label.bn} ${c.label.en} ${c.shortLabel} ${c.description.en} ${c.id}`
+      `${c.title.bn} ${c.title.en} ${c.shortTitle} ${c.tagline.bn} ${c.tagline.en} ${c.description.bn} ${c.description.en} ${c.level} ${c.slug}`
         .toLowerCase()
         .includes(q)
   ).slice(0, q ? 6 : 4);
@@ -72,7 +72,7 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
 
   const hasAny =
     roleHits.length > 0 ||
-    topicHits.length > 0 ||
+    courseHits.length > 0 ||
     lessonHits.length > 0 ||
     exHits.length > 0 ||
     projHits.length > 0;
@@ -149,30 +149,38 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
             </div>
           )}
 
-          {topicHits.length > 0 && (
+          {courseHits.length > 0 && (
             <div className="space-y-0.5">
               <div className="px-3 py-1 font-mono-code text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                {lang === "bn" ? "টপিক ও ভাষা" : "Topics & Languages"} ({topicHits.length})
+                {lang === "bn" ? "ইন্টারেক্টিভ কোর্স" : "Interactive Courses"} ({courseHits.length})
               </div>
-              {topicHits.map((cat) => (
-                <Link
-                  key={cat.id}
-                  href={cat.href ?? `/topics?cat=${cat.id}`}
-                  onClick={onClose}
-                  className="flex items-center justify-between gap-3 rounded-xl px-3 py-2 hover:bg-[var(--surface-alt)]"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <Tag className="h-4 w-4 shrink-0 text-cyan-500" />
-                    <div className="truncate">
-                      <div className="truncate text-sm font-semibold">{cat.label[lang]}</div>
-                      <div className="text-[11px] text-[var(--text-muted)]">
-                        {cat.lessonSlugs.length} {lang === "bn" ? "টি লেসন" : "lessons"} · {cat.shortLabel}
+              {courseHits.map((course) => {
+                const stats = getCourseStats(course);
+                return (
+                  <Link
+                    key={course.slug}
+                    href={`/courses/${course.slug}`}
+                    onClick={onClose}
+                    className="flex items-center justify-between gap-3 rounded-xl px-3 py-2 hover:bg-[var(--surface-alt)]"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <GraduationCap className="h-4 w-4 shrink-0 text-cyan-500" />
+                      <div className="truncate">
+                        <div className="flex items-center gap-2 truncate text-sm font-semibold">
+                          <span className="truncate">{course.title[lang]}</span>
+                          <span className="shrink-0 rounded bg-cyan-500/15 px-1.5 py-0.5 font-mono-code text-[9px] font-bold text-cyan-700 dark:text-cyan-300">
+                            COURSE
+                          </span>
+                        </div>
+                        <div className="text-[11px] text-[var(--text-muted)]">
+                          {course.level} · {stats.moduleCount}M · {stats.lessonCount}L · {formatCourseDuration(stats.totalMinutes, lang)}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
-                </Link>
-              ))}
+                    <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+                  </Link>
+                );
+              })}
             </div>
           )}
 
