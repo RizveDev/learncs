@@ -2,7 +2,15 @@
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
 import type { User } from "@supabase/supabase-js";
-import type { CodeLang, Lang, LessonStatus, Theme, UserProfile } from "@/types/content";
+import type {
+  CodeLang,
+  Lang,
+  LessonStatus,
+  QuizQuestion,
+  ReviewItem,
+  Theme,
+  UserProfile,
+} from "@/types/content";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
 
 interface AppContextValue {
@@ -25,6 +33,16 @@ interface AppContextValue {
   solvedExercises: string[];
   mysterySolved: string[];
   recordExerciseSolved: (id: string, tier: string, isMystery?: boolean) => void;
+
+  // Spaced Repetition (SM-2) & Principal War-Room / ADR Labs
+  reviewQueue: ReviewItem[];
+  dueReviewItems: ReviewItem[];
+  recordQuizResult: (q: QuizQuestion, lessonSlug: string, isCorrect: boolean) => void;
+  answerReviewItem: (quizId: string, isCorrect: boolean) => void;
+  completedWarRooms: string[];
+  markWarRoomComplete: (slug: string) => void;
+  completedAdrs: string[];
+  markAdrComplete: (slug: string) => void;
 
   // Problem Solving Arena
   solvedProblems: string[];
@@ -75,6 +93,17 @@ const K_PROJ_CHECK = "syslearn_proj_check";
 const K_PROJ_LINKS = "syslearn_proj_links";
 const K_ACTIVITY = "syslearn_activity";
 const K_PROFILE = "syslearn_profile";
+const K_REVIEW = "syslearn_review_queue";
+const K_WAR_ROOMS = "syslearn_war_rooms";
+const K_ADRS = "syslearn_adrs";
+
+const DAY_MS = 86400000;
+
+function nextSm2Interval(current: number): number {
+  if (current < 3) return 3;
+  if (current < 7) return 7;
+  return 14;
+}
 
 const DEFAULT_PROFILE: UserProfile = {
   username: "guest",
@@ -143,6 +172,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [projectChecklist, setProjectChecklist] = useState<Record<string, string[]>>({});
   const [projectLinks, setProjectLinks] = useState<Record<string, string>>({});
   const [activityLog, setActivityLog] = useState<Record<string, number>>({});
+  const [reviewQueue, setReviewQueue] = useState<ReviewItem[]>([]);
+  const [completedWarRooms, setCompletedWarRooms] = useState<string[]>([]);
+  const [completedAdrs, setCompletedAdrs] = useState<string[]>([]);
+  const [nowMs, setNowMs] = useState<number>(0);
   const [profile, setProfile] = useState<UserProfile>(DEFAULT_PROFILE);
   const [user, setUser] = useState<User | null>(null);
   const [mounted, setMounted] = useState(false);
@@ -209,12 +242,30 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (sPL) setProjectLinks(JSON.parse(sPL));
       const sAct = localStorage.getItem(K_ACTIVITY);
       if (sAct) setActivityLog(JSON.parse(sAct));
+      const sReview = localStorage.getItem(K_REVIEW);
+      if (sReview) {
+        const parsed = JSON.parse(sReview);
+        if (Array.isArray(parsed)) setReviewQueue(parsed);
+      }
+      const sWarRooms = localStorage.getItem(K_WAR_ROOMS);
+      if (sWarRooms) {
+        const parsed = JSON.parse(sWarRooms);
+        if (Array.isArray(parsed)) setCompletedWarRooms(parsed);
+      }
+      const sAdrs = localStorage.getItem(K_ADRS);
+      if (sAdrs) {
+        const parsed = JSON.parse(sAdrs);
+        if (Array.isArray(parsed)) setCompletedAdrs(parsed);
+      }
       const sProf = localStorage.getItem(K_PROFILE);
       if (sProf) setProfile({ ...DEFAULT_PROFILE, ...JSON.parse(sProf) });
     } catch {
       document.documentElement.classList.add("dark");
     }
+    setNowMs(Date.now());
     setMounted(true);
+    const timer = window.setInterval(() => setNowMs(Date.now()), 60000);
+    return () => window.clearInterval(timer);
   }, []);
 
   // Optional Supabase auth listener & full initial pull
@@ -504,6 +555,117 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [bumpActivity, user]
   );
 
+  const recordQuizResult = useCallback(
+    (q: QuizQuestion, lessonSlug: string, isCorrect: boolean) => {
+      const now = Date.now();
+      setNowMs(now);
+      setReviewQueue((prev) => {
+        const idx = prev.findIndex((item) => item.quizId === q.id);
+        let next: ReviewItem[];
+        if (!isCorrect) {
+          const item: ReviewItem = {
+            quizId: q.id,
+            lessonSlug,
+            question: q.question,
+            options: q.options,
+            correctIndex: q.correctIndex,
+            explanation: q.explanation,
+            intervalDays: 1,
+            nextReviewAt: now,
+            streak: 0,
+          };
+          if (idx >= 0) {
+            next = [...prev];
+            next[idx] = item;
+          } else {
+            next = [...prev, item];
+          }
+        } else {
+          if (idx < 0) return prev;
+          const existing = prev[idx];
+          if (existing.intervalDays >= 14) {
+            next = prev.filter((item) => item.quizId !== q.id);
+          } else {
+            const nextInterval = nextSm2Interval(existing.intervalDays);
+            next = [...prev];
+            next[idx] = {
+              ...existing,
+              streak: existing.streak + 1,
+              intervalDays: nextInterval,
+              nextReviewAt: now + nextInterval * DAY_MS,
+            };
+          }
+        }
+        safeWrite(K_REVIEW, next);
+        return next;
+      });
+    },
+    []
+  );
+
+  const answerReviewItem = useCallback(
+    (quizId: string, isCorrect: boolean) => {
+      const now = Date.now();
+      setNowMs(now);
+      setReviewQueue((prev) => {
+        const idx = prev.findIndex((item) => item.quizId === quizId);
+        if (idx < 0) return prev;
+        const existing = prev[idx];
+        let next: ReviewItem[];
+        if (!isCorrect) {
+          next = [...prev];
+          next[idx] = {
+            ...existing,
+            intervalDays: 1,
+            nextReviewAt: now,
+            streak: 0,
+          };
+        } else if (existing.intervalDays >= 14) {
+          next = prev.filter((item) => item.quizId !== quizId);
+        } else {
+          const nextInterval = nextSm2Interval(existing.intervalDays);
+          next = [...prev];
+          next[idx] = {
+            ...existing,
+            streak: existing.streak + 1,
+            intervalDays: nextInterval,
+            nextReviewAt: now + nextInterval * DAY_MS,
+          };
+        }
+        safeWrite(K_REVIEW, next);
+        return next;
+      });
+      bumpActivity();
+    },
+    [bumpActivity]
+  );
+
+  const markWarRoomComplete = useCallback(
+    (slug: string) => {
+      setCompletedWarRooms((prev) => {
+        if (prev.includes(slug)) return prev;
+        const next = [...prev, slug];
+        safeWrite(K_WAR_ROOMS, next);
+        return next;
+      });
+      bumpActivity();
+    },
+    [bumpActivity]
+  );
+
+  const markAdrComplete = useCallback(
+    (slug: string) => {
+      setCompletedAdrs((prev) => {
+        if (prev.includes(slug)) return prev;
+        const next = [...prev, slug];
+        safeWrite(K_ADRS, next);
+        return next;
+      });
+      bumpActivity();
+    },
+    [bumpActivity]
+  );
+
   const toggleProblemSolved = useCallback(
     (slug: string, forceSolved?: boolean) => {
       const isSolved = solvedProblems.includes(slug);
@@ -679,7 +841,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const exportProgressJson = useCallback(() => {
     return JSON.stringify(
       {
-        version: 3,
+        version: 4,
         exportedAt: new Date().toISOString(),
         profile,
         lessonStatus,
@@ -691,6 +853,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         projectChecklist,
         projectLinks,
         activityLog,
+        reviewQueue,
+        completedWarRooms,
+        completedAdrs,
       },
       null,
       2
@@ -706,6 +871,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     projectChecklist,
     projectLinks,
     activityLog,
+    reviewQueue,
+    completedWarRooms,
+    completedAdrs,
   ]);
 
   const importProgressJson = useCallback((raw: string): boolean => {
@@ -747,6 +915,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setActivityLog(data.activityLog);
         safeWrite(K_ACTIVITY, data.activityLog);
       }
+      if (Array.isArray(data.reviewQueue)) {
+        setReviewQueue(data.reviewQueue);
+        safeWrite(K_REVIEW, data.reviewQueue);
+        setNowMs(Date.now());
+      }
+      if (Array.isArray(data.completedWarRooms)) {
+        setCompletedWarRooms(data.completedWarRooms);
+        safeWrite(K_WAR_ROOMS, data.completedWarRooms);
+      }
+      if (Array.isArray(data.completedAdrs)) {
+        setCompletedAdrs(data.completedAdrs);
+        safeWrite(K_ADRS, data.completedAdrs);
+      }
       if (data.profile && typeof data.profile === "object") {
         const p = { ...DEFAULT_PROFILE, ...data.profile };
         setProfile(p);
@@ -768,6 +949,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setProjectChecklist({});
     setProjectLinks({});
     setActivityLog({});
+    setReviewQueue([]);
+    setCompletedWarRooms([]);
+    setCompletedAdrs([]);
     [
       K_STATUS,
       K_OLD_DONE,
@@ -779,6 +963,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       K_PROJ_CHECK,
       K_PROJ_LINKS,
       K_ACTIVITY,
+      K_REVIEW,
+      K_WAR_ROOMS,
+      K_ADRS,
     ].forEach((k) => {
       try {
         localStorage.removeItem(k);
@@ -790,6 +977,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     .filter(([, v]) => v === "done")
     .map(([k]) => k);
   const { current: currentStreak, best: bestStreak } = calcStreaks(activityLog);
+  const dueReviewItems = mounted
+    ? reviewQueue.filter((item) => item.nextReviewAt <= nowMs)
+    : [];
 
   return (
     <AppContext.Provider
@@ -809,6 +999,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         solvedExercises,
         mysterySolved,
         recordExerciseSolved,
+        reviewQueue,
+        dueReviewItems,
+        recordQuizResult,
+        answerReviewItem,
+        completedWarRooms,
+        markWarRoomComplete,
+        completedAdrs,
+        markAdrComplete,
         solvedProblems,
         bookmarkedProblems,
         problemNotes,

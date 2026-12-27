@@ -1,8 +1,13 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { javascript } from "@codemirror/lang-javascript";
+import { cpp } from "@codemirror/lang-cpp";
+import { rust } from "@codemirror/lang-rust";
+import { oneDark } from "@codemirror/theme-one-dark";
 import { Highlight, themes } from "prism-react-renderer";
 import {
   AlertTriangle,
@@ -70,6 +75,17 @@ interface RemoteJudgeResult {
   error?: string;
   message?: { bn: string; en: string };
 }
+
+const CodeMirror = dynamic(() => import("@uiw/react-codemirror"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-full w-full items-center justify-center bg-[var(--surface-alt)] font-mono-code text-xs text-[var(--text-muted)]">
+      Loading IDE editor...
+    </div>
+  ),
+});
+
+const REMOTE_JUDGE_TIMEOUT_MS = 30000;
 
 const LANG_META: { id: ProblemLang; label: string; short: string; prism: string }[] = [
   { id: "js", label: "JavaScript", short: "JS", prism: "javascript" },
@@ -178,8 +194,6 @@ export function ProblemSolverClient({
   }));
   const [editorFullscreen, setEditorFullscreen] = useState(false);
   const [customStdin, setCustomStdin] = useState("");
-  const lineNumbersRef = useRef<HTMLDivElement | null>(null);
-  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   // Judge capabilities & execution state
   const [capabilities, setCapabilities] = useState<JudgeCapabilities>({
@@ -206,6 +220,12 @@ export function ProblemSolverClient({
 
   const currentCode = codeByLang[editorLang];
   const lineCount = useMemo(() => Math.max(1, currentCode.split("\n").length), [currentCode]);
+  const editorExtensions = useMemo(() => {
+    if (editorLang === "js") return [javascript({ jsx: false })];
+    if (editorLang === "rust") return [rust()];
+    return [cpp()];
+  }, [editorLang]);
+  const isDarkTheme = theme === "dark";
 
   // Fetch /api/judge capabilities once
   useEffect(() => {
@@ -238,29 +258,6 @@ export function ProblemSolverClient({
     } catch {}
   };
 
-  const handleEditorScroll = () => {
-    if (lineNumbersRef.current && textareaRef.current) {
-      lineNumbersRef.current.scrollTop = textareaRef.current.scrollTop;
-    }
-  };
-
-  const handleEditorKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Tab") {
-      e.preventDefault();
-      const target = e.currentTarget;
-      const start = target.selectionStart;
-      const end = target.selectionEnd;
-      const next = currentCode.slice(0, start) + "  " + currentCode.slice(end);
-      setCodeByLang((prevMap) => ({ ...prevMap, [editorLang]: next }));
-      requestAnimationFrame(() => {
-        if (textareaRef.current) {
-          textareaRef.current.selectionStart = start + 2;
-          textareaRef.current.selectionEnd = start + 2;
-        }
-      });
-    }
-  };
-
   const handleResetStarter = () => {
     setCodeByLang((prevMap) => ({
       ...prevMap,
@@ -283,6 +280,9 @@ export function ProblemSolverClient({
   };
 
   const handleRunTests = async () => {
+    if (editorFullscreen) {
+      setEditorFullscreen(false);
+    }
     setRunning(true);
     setDrawerTab("result");
     setMobilePane("tests");
@@ -291,10 +291,16 @@ export function ProblemSolverClient({
       try {
         const res = await runJsTests(codeByLang.js, problem.entryFn, problem.testCases, 2000);
         setJsResult(res);
+        if (res.fatalError) {
+          setDrawerTab("result");
+          setMobilePane("tests");
+        }
         if (res.ok && res.totalCount > 0 && res.passedCount === res.totalCount) {
           toggleProblemSolved(problem.slug, true);
         }
       } catch (err) {
+        setDrawerTab("result");
+        setMobilePane("tests");
         setJsResult({
           ok: false,
           results: [],
@@ -307,10 +313,13 @@ export function ProblemSolverClient({
       }
     } else {
       setJsResult(null);
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), REMOTE_JUDGE_TIMEOUT_MS);
       try {
         const response = await fetch("/api/judge", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
           body: JSON.stringify({
             lang: editorLang,
             code: codeByLang[editorLang],
@@ -318,9 +327,12 @@ export function ProblemSolverClient({
           }),
         });
         const data = (await response.json()) as RemoteJudgeResult;
+        setDrawerTab("result");
+        setMobilePane("tests");
         if (!response.ok) {
           setRemoteResult({
             ok: false,
+            status: data.status,
             error: data.error ?? `HTTP ${response.status}`,
             message: data.message,
             stderr: data.stderr,
@@ -330,11 +342,20 @@ export function ProblemSolverClient({
           setRemoteResult({ ...data, ok: data.ok !== false });
         }
       } catch (err) {
+        const isAbort = err instanceof Error && err.name === "AbortError";
+        setDrawerTab("result");
+        setMobilePane("tests");
         setRemoteResult({
           ok: false,
-          error: err instanceof Error ? err.message : "Network error calling /api/judge",
+          status: isAbort ? "Request Timeout" : "Network Error",
+          error: isAbort
+            ? `Compiler request timed out after ${REMOTE_JUDGE_TIMEOUT_MS / 1000}s.`
+            : err instanceof Error
+              ? err.message
+              : "Network error calling /api/judge",
         });
       } finally {
+        window.clearTimeout(timeoutId);
         setRunning(false);
       }
     }
@@ -534,7 +555,19 @@ export function ProblemSolverClient({
             className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-60 cursor-pointer"
           >
             {running ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
-            <span>{running ? (lang === "bn" ? "চলছে..." : "Running...") : lang === "bn" ? "টেস্ট চালাও" : "Run Tests"}</span>
+            <span>
+              {running
+                ? editorLang === "js"
+                  ? lang === "bn"
+                    ? "চলছে..."
+                    : "Running..."
+                  : lang === "bn"
+                  ? "কম্পাইল ও রান হচ্ছে..."
+                  : "Compiling & Running..."
+                : lang === "bn"
+                ? "টেস্ট চালাও"
+                : "Run Tests"}
+            </span>
           </button>
         </div>
       </header>
@@ -939,7 +972,7 @@ export function ProblemSolverClient({
                                 >
                                   {({ style, tokens, getLineProps, getTokenProps }) => (
                                     <pre
-                                      style={{ ...style, background: "transparent" }}
+                                      style={{ ...style, backgroundColor: "transparent" }}
                                       className="m-0 p-3.5 leading-relaxed font-mono-code"
                                     >
                                       {tokens.map((line, i) => (
@@ -1083,7 +1116,9 @@ export function ProblemSolverClient({
         >
           {/* TOP-RIGHT: CODE EDITOR */}
           <div
-            className={`flex flex-col min-h-0 bg-[#0f172a] text-slate-100 ${
+            className={`flex flex-col min-h-0 ${
+              isDarkTheme ? "bg-[#282c34] text-slate-100" : "bg-white text-slate-900"
+            } ${
               editorFullscreen
                 ? "fixed inset-0 z-50"
                 : mobilePane === "tests"
@@ -1092,9 +1127,21 @@ export function ProblemSolverClient({
             }`}
           >
             {/* Editor Toolbar */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700/80 bg-[#0b1220] px-3 py-2 shrink-0">
+            <div
+              className={`flex flex-wrap items-center justify-between gap-2 border-b px-3 py-2 shrink-0 ${
+                isDarkTheme
+                  ? "border-slate-700/80 bg-[#0b1220]"
+                  : "border-[var(--border)] bg-[var(--surface-alt)]"
+              }`}
+            >
               <div className="flex flex-wrap items-center gap-2">
-                <div className="inline-flex rounded-lg border border-slate-700 bg-slate-900 p-0.5">
+                <div
+                  className={`inline-flex rounded-lg border p-0.5 ${
+                    isDarkTheme
+                      ? "border-slate-700 bg-slate-900"
+                      : "border-[var(--border)] bg-[var(--surface)]"
+                  }`}
+                >
                   {LANG_META.map((m) => (
                     <button
                       key={m.id}
@@ -1102,7 +1149,9 @@ export function ProblemSolverClient({
                       className={`rounded-md px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
                         editorLang === m.id
                           ? "bg-emerald-600 text-white"
-                          : "text-slate-400 hover:text-white"
+                          : isDarkTheme
+                          ? "text-slate-400 hover:text-white"
+                          : "text-[var(--text-muted)] hover:text-[var(--text)]"
                       }`}
                     >
                       {m.id === "js" ? "JavaScript" : m.label}
@@ -1117,7 +1166,11 @@ export function ProblemSolverClient({
                   onClick={handleResetStarter}
                   title={lang === "bn" ? "স্টার্টার কোড রিসেট" : "Reset starter code"}
                   aria-label={lang === "bn" ? "স্টার্টার কোড রিসেট" : "Reset starter code"}
-                  className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800/80 px-2 py-1 text-[11px] font-semibold text-slate-300 hover:bg-slate-700 hover:text-white cursor-pointer"
+                  className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold cursor-pointer ${
+                    isDarkTheme
+                      ? "border-slate-700 bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-white"
+                      : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)]"
+                  }`}
                 >
                   <RotateCcw className="h-3 w-3" />
                   <span className="hidden sm:inline">{lang === "bn" ? "রিসেট" : "Reset"}</span>
@@ -1126,7 +1179,11 @@ export function ProblemSolverClient({
                   onClick={() => handleCopy("editor", currentCode)}
                   title={lang === "bn" ? "কোড কপি করো" : "Copy code"}
                   aria-label={lang === "bn" ? "কোড কপি করো" : "Copy code"}
-                  className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800/80 px-2 py-1 text-[11px] font-semibold text-slate-300 hover:bg-slate-700 hover:text-white cursor-pointer"
+                  className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold cursor-pointer ${
+                    isDarkTheme
+                      ? "border-slate-700 bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-white"
+                      : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)]"
+                  }`}
                 >
                   {copiedId === "editor" ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
                   <span className="hidden sm:inline">
@@ -1159,7 +1216,11 @@ export function ProblemSolverClient({
                       ? "Exit fullscreen"
                       : "Fullscreen editor"
                   }
-                  className="inline-flex items-center gap-1 rounded-md border border-slate-700 bg-slate-800/80 px-2 py-1 text-[11px] font-semibold text-slate-300 hover:bg-slate-700 hover:text-white cursor-pointer"
+                  className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold cursor-pointer ${
+                    isDarkTheme
+                      ? "border-slate-700 bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-white"
+                      : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)]"
+                  }`}
                 >
                   {editorFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
                 </button>
@@ -1176,40 +1237,41 @@ export function ProblemSolverClient({
               </div>
             </div>
 
-            {/* Editor Surface with Synced Line Numbers */}
+            {/* CodeMirror 6 IDE Surface */}
             <div className="relative flex flex-1 min-h-[260px] lg:min-h-0 overflow-hidden">
-              <div
-                ref={lineNumbersRef}
-                aria-hidden="true"
-                className="select-none overflow-hidden border-r border-slate-800 bg-[#0b1220] py-3 pl-3 pr-2.5 text-right font-mono-code text-xs leading-6 text-slate-500"
-              >
-                {Array.from({ length: lineCount }, (_, i) => (
-                  <div key={i}>{i + 1}</div>
-                ))}
-              </div>
-              <textarea
-                ref={textareaRef}
+              <CodeMirror
                 value={currentCode}
-                onChange={(e) =>
-                  setCodeByLang((prevMap) => ({ ...prevMap, [editorLang]: e.target.value }))
+                height="100%"
+                theme={isDarkTheme ? oneDark : "light"}
+                extensions={editorExtensions}
+                indentWithTab={true}
+                basicSetup={{
+                  lineNumbers: true,
+                  foldGutter: false,
+                  autocompletion: true,
+                  bracketMatching: true,
+                  closeBrackets: true,
+                  indentOnInput: true,
+                }}
+                onChange={(value) =>
+                  setCodeByLang((prevMap) => ({ ...prevMap, [editorLang]: value }))
                 }
-                onScroll={handleEditorScroll}
-                onKeyDown={handleEditorKeyDown}
-                spellCheck={false}
-                autoCapitalize="off"
-                autoComplete="off"
-                autoCorrect="off"
-                aria-label={lang === "bn" ? "কোড এডিটর" : "Code editor"}
-                className="h-full w-full flex-1 resize-none overflow-auto bg-[#0f172a] p-3 font-mono-code text-xs sm:text-[13px] leading-6 text-slate-100 caret-emerald-400 focus:outline-none whitespace-pre"
+                className="h-full w-full text-xs sm:text-[13px] [&_.cm-editor]:h-full [&_.cm-scroller]:overflow-auto [&_.cm-scroller]:font-mono-code"
               />
             </div>
 
             {/* Subtle footer info */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 bg-[#0b1220] px-3 py-1.5 text-[10px] font-mono-code text-slate-400 shrink-0">
+            <div
+              className={`flex flex-wrap items-center justify-between gap-2 border-t px-3 py-1.5 text-[10px] font-mono-code shrink-0 ${
+                isDarkTheme
+                  ? "border-slate-800 bg-[#0b1220] text-slate-400"
+                  : "border-[var(--border)] bg-[var(--surface-alt)] text-[var(--text-muted)]"
+              }`}
+            >
               <span>
                 {editorLang === "js"
-                  ? `Entry: ${problem.entryFn}(...) · Tab = 2 spaces · Timeout 2s`
-                  : `Compiler API: /api/judge (${editorLang}) · Tab = 2 spaces`}
+                  ? `Entry: ${problem.entryFn}(...) · CodeMirror 6 · Timeout 2s`
+                  : `Compiler API: /api/judge (${editorLang}) · CodeMirror 6 · Run timeout 3s`}
               </span>
               <span>{lang === "bn" ? `${lineCount} লাইন` : `${lineCount} lines`}</span>
             </div>
@@ -1267,7 +1329,13 @@ export function ProblemSolverClient({
               {running && (
                 <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
                   <Loader2 className="h-3 w-3 animate-spin" />
-                  {lang === "bn" ? "চলছে..." : "Executing..."}
+                  {editorLang === "js"
+                    ? lang === "bn"
+                      ? "চলছে..."
+                      : "Executing..."
+                    : lang === "bn"
+                    ? "কম্পাইল ও রান হচ্ছে..."
+                    : "Compiling & Running..."}
                 </span>
               )}
             </div>
@@ -1341,6 +1409,21 @@ export function ProblemSolverClient({
 
               {drawerTab === "result" && (
                 <>
+                  {running && (
+                    <div className="flex items-center gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/[0.08] p-4 font-semibold text-emerald-700 dark:text-emerald-300">
+                      <Loader2 className="h-4 w-4 animate-spin shrink-0" />
+                      <span>
+                        {editorLang === "js"
+                          ? lang === "bn"
+                            ? "ব্রাউজার স্যান্ডবক্সে টেস্ট কেস চলছে..."
+                            : "Running test cases in Browser Sandbox..."
+                          : lang === "bn"
+                          ? `${editorLang.toUpperCase()} কোড কম্পাইল ও রান হচ্ছে... (Compiling & Running...)`
+                          : `Compiling & Running ${editorLang.toUpperCase()} code...`}
+                      </span>
+                    </div>
+                  )}
+
                   {!running && !jsResult && !remoteResult && (
                     <div className="rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface-alt)]/50 p-6 text-center text-[var(--text-muted)]">
                       {lang === "bn"
@@ -1350,7 +1433,7 @@ export function ProblemSolverClient({
                   )}
 
                   {/* JS Sandbox Output */}
-                  {jsResult && (
+                  {!running && jsResult && (
                     <div className="space-y-3">
                       <div
                         className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3 font-bold ${
@@ -1370,6 +1453,10 @@ export function ProblemSolverClient({
                               ? lang === "bn"
                                 ? "সব টেস্ট পাস! প্রবলেমটি সমাধানকৃত হিসেবে চিহ্নিত হয়েছে 🎉"
                                 : "Accepted! All test cases passed 🎉"
+                              : jsResult.fatalError
+                              ? lang === "bn"
+                                ? "রানটাইম বা এন্ট্রি ফাংশন ত্রুটি"
+                                : "Execution / Entry Function Error"
                               : lang === "bn"
                               ? `${jsResult.passedCount} / ${jsResult.totalCount} টেস্ট পাস করেছে`
                               : `${jsResult.passedCount} / ${jsResult.totalCount} Test Cases Passed`}
@@ -1381,9 +1468,30 @@ export function ProblemSolverClient({
                       </div>
 
                       {jsResult.fatalError && (
-                        <pre className="overflow-x-auto rounded-xl border border-rose-500/40 bg-[#0f172a] p-3 font-mono-code text-[11px] text-rose-300">
-                          {jsResult.fatalError}
-                        </pre>
+                        <div
+                          role="alert"
+                          className="rounded-xl border-2 border-rose-500/60 bg-rose-500/10 dark:bg-rose-950/40 p-3.5 space-y-2.5 shadow-sm"
+                        >
+                          <div className="flex items-center gap-2 text-xs font-extrabold text-rose-700 dark:text-rose-300">
+                            <AlertTriangle className="h-4 w-4 shrink-0 text-rose-500" />
+                            <span>
+                              {lang === "bn"
+                                ? "ডায়াগনস্টিক এরর — কোড চালানো যায়নি"
+                                : "Diagnostic Error — Could Not Execute Tests"}
+                            </span>
+                          </div>
+                          <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-lg border border-rose-500/35 bg-[#0f172a] p-3 font-mono-code text-xs leading-relaxed text-rose-300">
+                            {jsResult.fatalError}
+                          </pre>
+                          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-[11px] font-semibold text-rose-800 dark:text-rose-200">
+                            <span>
+                              {lang === "bn" ? "সমাধানের ইঙ্গিত:" : "Hint:"}
+                            </span>
+                            <code className="rounded bg-rose-500/20 px-1.5 py-0.5 font-mono-code font-bold text-rose-900 dark:text-rose-100">
+                              {`Expected entry function: ${problem.entryFn}(...)`}
+                            </code>
+                          </div>
+                        </div>
                       )}
 
                       <div className="space-y-2">
@@ -1452,26 +1560,38 @@ export function ProblemSolverClient({
                   )}
 
                   {/* Remote / Local Compiler API Output */}
-                  {remoteResult && (
+                  {!running && remoteResult && (
                     <div className="space-y-3">
                       <div
+                        role={remoteResult.ok ? undefined : "alert"}
                         className={`rounded-xl border p-3 ${
                           remoteResult.ok
                             ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                            : "border-amber-500/40 bg-amber-500/15 text-amber-800 dark:text-amber-200"
+                            : remoteResult.error === "remote-judge-disabled"
+                            ? "border-amber-500/40 bg-amber-500/15 text-amber-800 dark:text-amber-200"
+                            : "border-rose-500/40 bg-rose-500/15 text-rose-700 dark:text-rose-300"
                         }`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2 font-bold">
-                          <span>
-                            {remoteResult.ok
-                              ? remoteResult.status ?? "Execution Finished"
-                              : remoteResult.error === "remote-judge-disabled"
-                              ? lang === "bn"
-                                ? "রিমোট কম্পাইলার API নিষ্ক্রিয় আছে"
-                                : "Remote Compiler API Disabled"
-                              : remoteResult.status ?? remoteResult.error ?? "Execution Failed"}
+                          <span className="inline-flex items-center gap-1.5">
+                            {remoteResult.ok ? (
+                              <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
+                            ) : remoteResult.error === "remote-judge-disabled" ? (
+                              <ShieldAlert className="h-4 w-4 text-amber-500 shrink-0" />
+                            ) : (
+                              <XCircle className="h-4 w-4 text-rose-500 shrink-0" />
+                            )}
+                            <span>
+                              {remoteResult.ok
+                                ? remoteResult.status ?? "Accepted"
+                                : remoteResult.error === "remote-judge-disabled"
+                                ? lang === "bn"
+                                  ? "রিমোট কম্পাইলার API নিষ্ক্রিয় আছে"
+                                  : "Remote Compiler API Disabled"
+                                : remoteResult.status ?? remoteResult.error ?? "Execution Failed"}
+                            </span>
                           </span>
-                          {(remoteResult.timeMs !== undefined || remoteResult.exitCode !== undefined && remoteResult.exitCode !== null) && (
+                          {(remoteResult.timeMs !== undefined || (remoteResult.exitCode !== undefined && remoteResult.exitCode !== null)) && (
                             <span className="font-mono-code text-[10px] opacity-85">
                               {remoteResult.timeMs !== undefined ? `${remoteResult.timeMs} ms` : ""}
                               {remoteResult.timeMs !== undefined && remoteResult.exitCode !== undefined && remoteResult.exitCode !== null ? " · " : ""}

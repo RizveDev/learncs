@@ -5,17 +5,11 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   ArrowRight,
-  BookOpen,
   CheckCircle2,
   Clock,
-  Cpu,
-  FolderGit2,
   GraduationCap,
-  HelpCircle,
-  Layers,
   RotateCcw,
   Search,
-  Sparkles,
   X,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
@@ -39,17 +33,33 @@ const LESSON_MAP = new Map<string, LessonData>(
 
 const LEVEL_OPTIONS: { value: LevelFilter; bn: string; en: string }[] = [
   { value: "all", bn: "সব লেভেল", en: "All Levels" },
-  { value: "Zero → Top 1%", bn: "Zero → Top 1%", en: "Zero → Top 1%" },
+  { value: "Zero → Top 1%", bn: "শূন্য → টপ ১%", en: "Zero → Top 1%" },
   { value: "Intermediate", bn: "ইন্টারমিডিয়েট", en: "Intermediate" },
   { value: "Advanced", bn: "অ্যাডভান্সড", en: "Advanced" },
 ];
 
 const STATUS_OPTIONS: { value: StatusFilter; bn: string; en: string }[] = [
-  { value: "all", bn: "সব স্ট্যাটাস", en: "All" },
+  { value: "all", bn: "সব স্ট্যাটাস", en: "All Status" },
   { value: "in-progress", bn: "চলমান", en: "In Progress" },
   { value: "completed", bn: "সম্পন্ন", en: "Completed" },
   { value: "not-started", bn: "শুরু হয়নি", en: "Not Started" },
 ];
+
+function localizeCourseLevel(level: CourseLevel, lang: "bn" | "en"): string {
+  if (lang === "en") return level;
+  switch (level) {
+    case "Zero → Top 1%":
+      return "শূন্য → টপ ১%";
+    case "Beginner":
+      return "বিগিনার";
+    case "Intermediate":
+      return "ইন্টারমিডিয়েট";
+    case "Advanced":
+      return "অ্যাডভান্সড";
+    default:
+      return level;
+  }
+}
 
 const LEVEL_BADGE_CLS: Record<CourseLevel, string> = {
   "Zero → Top 1%":
@@ -270,15 +280,15 @@ export function CoursesCatalogClient() {
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono-code text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono-code text-[11px] font-bold tracking-wider text-emerald-700 dark:text-emerald-300">
                 <GraduationCap className="h-3.5 w-3.5" />
-                {lang === "bn" ? "ইন্টারঅ্যাক্টিভ কোর্স ক্যাটালগ" : "INTERACTIVE COURSE CATALOG"}
+                {lang === "bn" ? "১০০% ফ্রি ইন্টারঅ্যাক্টিভ কোর্স" : "100% Free Interactive Courses"}
               </span>
               <span className="inline-flex items-center gap-1.5 font-mono-code text-xs font-semibold text-[var(--text-muted)]">
                 <span>
                   {lang === "bn"
-                    ? `${COURSES.length}টি কোর্স · ${ALL_LESSONS.length}টি ইন্টারঅ্যাক্টিভ লেসন · সম্পূর্ণ ফ্রি`
-                    : `${COURSES.length} Courses · ${ALL_LESSONS.length} Interactive Lessons · Free`}
+                    ? `${COURSES.length}টি কোর্স · ${ALL_LESSONS.length}টি ইন্টারঅ্যাক্টিভ লেসন`
+                    : `${COURSES.length} Courses · ${ALL_LESSONS.length} Interactive Lessons`}
                 </span>
               </span>
             </div>
@@ -332,8 +342,8 @@ export function CoursesCatalogClient() {
             onClick={() => setSelectedGroup("all")}
             className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
               selectedGroup === "all"
-                ? "border-emerald-500 bg-emerald-600 text-white shadow-sm"
-                : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-emerald-500/60 hover:text-[var(--text)]"
+                ? "border-emerald-600 bg-emerald-600 text-white shadow-sm"
+                : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:border-emerald-500/60 hover:bg-[var(--surface-alt)]"
             }`}
           >
             <span>{lang === "bn" ? "সব কোর্স" : "All Courses"}</span>
@@ -359,8 +369,8 @@ export function CoursesCatalogClient() {
                 onClick={() => setSelectedGroup(group.id)}
                 className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
                   active
-                    ? "border-teal-500 bg-teal-600 text-white shadow-sm"
-                    : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-teal-500/60 hover:text-[var(--text)]"
+                    ? "border-teal-600 bg-teal-600 text-white shadow-sm"
+                    : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:border-teal-500/60 hover:bg-[var(--surface-alt)]"
                 }`}
               >
                 <span>{group.label[lang]}</span>
@@ -383,8 +393,8 @@ export function CoursesCatalogClient() {
       <div className="flex flex-col gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-3">
           {/* Level Pills */}
-          <div className="flex flex-wrap items-center gap-1">
-            <span className="mr-1 text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-0.5 text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
               {lang === "bn" ? "লেভেল:" : "Level:"}
             </span>
             {LEVEL_OPTIONS.map((opt) => {
@@ -393,11 +403,12 @@ export function CoursesCatalogClient() {
                 <button
                   key={opt.value}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setLevelFilter(opt.value)}
-                  className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+                  className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
                     active
-                      ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 ring-1 ring-emerald-500/40"
-                      : "bg-[var(--surface-alt)] text-[var(--text-muted)] hover:text-[var(--text)]"
+                      ? "border-emerald-600 bg-emerald-600 text-white shadow-xs"
+                      : "border-[var(--border)] bg-[var(--surface-alt)] text-[var(--text)] hover:border-emerald-500/60 hover:bg-[var(--surface)]"
                   }`}
                 >
                   {lang === "bn" ? opt.bn : opt.en}
@@ -409,8 +420,8 @@ export function CoursesCatalogClient() {
           <span className="hidden h-4 w-px bg-[var(--border)] sm:inline-block" />
 
           {/* Status Pills */}
-          <div className="flex flex-wrap items-center gap-1">
-            <span className="mr-1 text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-0.5 text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
               {lang === "bn" ? "স্ট্যাটাস:" : "Status:"}
             </span>
             {STATUS_OPTIONS.map((opt) => {
@@ -419,11 +430,12 @@ export function CoursesCatalogClient() {
                 <button
                   key={opt.value}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setStatusFilter(opt.value)}
-                  className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+                  className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
                     active
-                      ? "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 ring-1 ring-cyan-500/40"
-                      : "bg-[var(--surface-alt)] text-[var(--text-muted)] hover:text-[var(--text)]"
+                      ? "border-teal-600 bg-teal-600 text-white shadow-xs"
+                      : "border-[var(--border)] bg-[var(--surface-alt)] text-[var(--text)] hover:border-teal-500/60 hover:bg-[var(--surface)]"
                   }`}
                 >
                   {lang === "bn" ? opt.bn : opt.en}
@@ -477,10 +489,15 @@ export function CoursesCatalogClient() {
                 : prog.status === "in-progress"
                 ? lang === "bn"
                   ? "চালিয়ে যাও"
-                  : "Continue Course"
+                  : "Continue"
                 : lang === "bn"
                 ? "কোর্স শুরু করো"
                 : "Start Course";
+
+            const metadataLine =
+              lang === "bn"
+                ? `${stats.moduleCount} মডিউল · ${stats.lessonCount} লেসন · ${stats.quizCount} কুইজ`
+                : `${stats.moduleCount} ${stats.moduleCount === 1 ? "Module" : "Modules"} · ${stats.lessonCount} ${stats.lessonCount === 1 ? "Lesson" : "Lessons"} · ${stats.quizCount} Quizzes`;
 
             return (
               <Link
@@ -497,21 +514,13 @@ export function CoursesCatalogClient() {
 
                 <div className="flex flex-1 flex-col justify-between p-5">
                   <div className="space-y-3">
-                    {/* Top Row: COURSE + FREE + Level + Duration */}
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="rounded bg-[var(--surface-alt)] px-1.5 py-0.5 font-mono-code text-[10px] font-bold tracking-wider text-[var(--text-muted)]">
-                          COURSE
-                        </span>
-                        <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono-code text-[10px] font-bold tracking-wider text-emerald-700 dark:text-emerald-300">
-                          FREE
-                        </span>
-                        <span
-                          className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${levelCls}`}
-                        >
-                          {course.level}
-                        </span>
-                      </div>
+                    {/* 1. Top Row: 1 Clean Level Pill + Duration */}
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${levelCls}`}
+                      >
+                        {localizeCourseLevel(course.level, lang)}
+                      </span>
 
                       <span className="inline-flex items-center gap-1 font-mono-code text-[11px] font-semibold text-[var(--text-muted)]">
                         <Clock className="h-3 w-3" />
@@ -519,7 +528,7 @@ export function CoursesCatalogClient() {
                       </span>
                     </div>
 
-                    {/* Title + 2-line Description */}
+                    {/* 2. Title + Clean 2-Line Description */}
                     <div className="space-y-1.5">
                       <h2 className="text-base font-extrabold leading-snug text-[var(--text)] transition-colors group-hover:text-emerald-600 dark:group-hover:text-emerald-400">
                         <RichText text={course.title[lang]} />
@@ -529,70 +538,29 @@ export function CoursesCatalogClient() {
                       </p>
                     </div>
 
-                    {/* Metadata Strip */}
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-1 text-[11px] font-semibold text-[var(--text-muted)]">
-                      <span className="inline-flex items-center gap-1">
-                        <Layers className="h-3 w-3 text-teal-500" />
-                        {stats.moduleCount}{" "}
-                        {lang === "bn" ? "মডিউল" : stats.moduleCount === 1 ? "Module" : "Modules"}
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <BookOpen className="h-3 w-3 text-emerald-500" />
-                        {stats.lessonCount}{" "}
-                        {lang === "bn" ? "লেসন" : stats.lessonCount === 1 ? "Lesson" : "Lessons"}
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <Cpu className="h-3 w-3 text-cyan-500" />
-                        {stats.visualizerCount}{" "}
-                        {lang === "bn" ? "ভিজ্যুয়ালাইজার" : "Visualizers"}
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <HelpCircle className="h-3 w-3 text-amber-500" />
-                        {stats.quizCount} {lang === "bn" ? "কুইজ" : "Quizzes"}
-                      </span>
-                      {stats.projectCount > 0 && (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-violet-500/10 px-2 py-0.5 text-[10px] font-bold text-violet-700 dark:text-violet-300">
-                          <FolderGit2 className="h-2.5 w-2.5" />
-                          {stats.projectCount}{" "}
-                          {lang === "bn"
-                            ? "প্রজেক্ট"
-                            : stats.projectCount === 1
-                            ? "Project"
-                            : "Projects"}
-                        </span>
-                      )}
-                    </div>
+                    {/* 3. Single Compact Metadata Line */}
+                    <p className="font-mono-code text-[11px] font-semibold text-[var(--text-muted)]">
+                      {metadataLine}
+                    </p>
                   </div>
 
-                  {/* Bottom: Progress Bar + Primary CTA */}
+                  {/* 4. Progress Bar + Crisp CTA */}
                   <div className="mt-5 space-y-3 border-t border-[var(--border)] pt-3.5">
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between text-[11px] font-bold">
-                        <span className="inline-flex items-center gap-1 text-[var(--text-muted)]">
-                          {prog.status === "completed" ? (
-                            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-                          ) : (
-                            <Sparkles className="h-3 w-3 text-[var(--text-muted)]" />
-                          )}
-                          {lang === "bn" ? "অগ্রগতি" : "Progress"}
-                        </span>
-                        <span className="font-mono-code text-[var(--text)]">
-                          {prog.done}/{prog.total} · {prog.pct}%
-                        </span>
-                      </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-alt)]">
-                        <div
-                          className={`h-full rounded-full transition-all duration-300 ${
-                            prog.status === "completed" ? "bg-emerald-500" : accent.progressBar
-                          }`}
-                          style={{ width: `${prog.pct}%` }}
-                        />
-                      </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-alt)]">
+                      <div
+                        className={`h-full rounded-full transition-all duration-300 ${
+                          prog.status === "completed" ? "bg-emerald-500" : accent.progressBar
+                        }`}
+                        style={{ width: `${prog.pct}%` }}
+                      />
                     </div>
 
-                    <div className="flex items-center justify-between pt-0.5">
-                      <span className="font-mono-code text-[10px] font-semibold uppercase tracking-wide text-[var(--text-muted)]">
-                        {course.shortTitle}
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 font-mono-code text-[11px] font-semibold text-[var(--text-muted)]">
+                        {prog.status === "completed" && (
+                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                        )}
+                        {prog.done}/{prog.total} · {prog.pct}%
                       </span>
                       <span
                         className={`inline-flex items-center gap-1 text-xs font-extrabold transition-transform group-hover:translate-x-0.5 ${accent.ctaText}`}

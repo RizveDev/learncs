@@ -37,6 +37,18 @@ export interface QuizQuestion {
   explanation: BiText;
 }
 
+export interface ReviewItem {
+  quizId: string;
+  lessonSlug: string;
+  question: BiText;
+  options: BiText[];
+  correctIndex: number;
+  explanation: BiText;
+  intervalDays: number; // 1 -> 3 -> 7 -> 14 -> mastered
+  nextReviewAt: number; // epoch ms
+  streak: number;
+}
+
 export interface ReadingRef {
   title: string;
   author: string;
@@ -88,7 +100,11 @@ export type VisualizerId =
   | "page-replacement"
   | "cv-semaphore-lab"
   | "fs-inode-layout"
-  | "two-pass-assembler";
+  | "two-pass-assembler"
+  | "mvcc-isolation"
+  | "replication-quorum"
+  | "raft-consensus"
+  | "stream-pipeline";
 
 export type CodeMode = "tri-lang" | "csharp-only" | "c-only" | "rust-only";
 

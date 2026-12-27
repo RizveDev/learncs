@@ -100,17 +100,17 @@ export function HomeClient() {
             animate={{ opacity: 1, y: 0 }}
             className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-4 py-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300"
           >
-            <Sparkles className="h-3.5 w-3.5" />
+            <Sparkles className="h-3.5 w-3.5 shrink-0" />
             {lang === "bn"
-              ? `v3 · ${liveRoles}টি ক্যারিয়ার রোল · ${COURSES.length}টি ইন্টারেক্টিভ কোর্স · ${ALL_LESSONS.length}টি ভিজ্যুয়াল লেসন`
-              : `v3 · ${liveRoles} Career Roles · ${COURSES.length} Interactive Courses · ${ALL_LESSONS.length} Visual Lessons`}
+              ? `ইন্টারেক্টিভ CS ও সিস্টেমস প্ল্যাটফর্ম · ${COURSES.length}টি কোর্স · ${ALL_LESSONS.length}টি লেসন`
+              : `Interactive CS & Systems Platform · ${COURSES.length} Courses · ${ALL_LESSONS.length} Lessons`}
           </motion.div>
 
           <motion.h1
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.05 }}
-            className="mx-auto max-w-4xl text-3xl font-extrabold tracking-tight sm:text-5xl leading-[1.18]"
+            className="mx-auto max-w-4xl text-balance text-3xl font-extrabold tracking-tight sm:text-5xl leading-[1.18]"
           >
             {lang === "bn" ? (
               <>
@@ -129,24 +129,33 @@ export function HomeClient() {
             )}
           </motion.h1>
 
-          <p className="mx-auto max-w-2xl text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
+          <p className="mx-auto max-w-[58ch] text-balance text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
             {lang === "bn"
               ? "বাইট ও পয়েন্টার থেকে .NET API, SQL টিউনিং, Big-O/গ্রাফ, সিস্টেম আর্কিটেকচার এবং AI সিকিউরিটি — ইন্টার‍্যাক্টিভ ভিজ্যুয়ালাইজার ও C/Rust/C# কোডসহ বাংলা ও English-এ!"
               : "From bare bytes and pointers to .NET APIs, SQL tuning, Big-O/Graphs, System Architecture, and AI Security — with interactive visualizers and C/Rust/C# code side by side."}
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-            <Link href="/roles" className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-emerald-600/25 hover:bg-emerald-700">
+            <Link
+              href="/roles"
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-emerald-600/25 transition hover:bg-emerald-700"
+            >
               <Briefcase className="h-4 w-4" />
               {lang === "bn" ? "জব রোল রোডম্যাপ" : "Explore Roles"} <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link href="/courses" className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-sm font-bold hover:border-emerald-500">
-              <BookOpen className="h-4 w-4 text-emerald-500" />
+            <Link
+              href="/courses"
+              className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-sm font-bold text-[var(--text)] shadow-sm transition hover:border-emerald-500/70 hover:bg-[var(--surface-alt)]"
+            >
+              <BookOpen className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
               {lang === "bn" ? "কোর্স ক্যাটালগ দেখো" : "Explore Courses"}
             </Link>
-            <Link href="/practice" className="inline-flex items-center gap-2 rounded-xl bg-fuchsia-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-fuchsia-700">
-              <FlaskConical className="h-4 w-4" />
-              {lang === "bn" ? "Mystery Challenge" : "Practice Lab"}
+            <Link
+              href="/practice"
+              className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-sm font-bold text-[var(--text)] shadow-sm transition hover:border-teal-500/70 hover:bg-[var(--surface-alt)]"
+            >
+              <FlaskConical className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+              {lang === "bn" ? "প্র্যাকটিস ল্যাব" : "Practice Lab"}
             </Link>
           </div>
         </div>
@@ -211,10 +220,10 @@ export function HomeClient() {
                     )}
                   </div>
                   <h3 className="mt-3 text-sm font-extrabold leading-snug group-hover:text-emerald-600 dark:group-hover:text-emerald-400">
-                    {role.title[lang]}
+                    <RichText text={role.title[lang]} />
                   </h3>
                   <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-muted)] line-clamp-2">
-                    {role.tagline[lang]}
+                    <RichText text={role.tagline[lang]} />
                   </p>
                 </div>
 
@@ -298,10 +307,10 @@ export function HomeClient() {
                     </span>
                   </div>
                   <h3 className="mt-2.5 text-sm font-extrabold leading-snug group-hover:text-emerald-600 dark:group-hover:text-emerald-400">
-                    {course.title[lang]}
+                    <RichText text={course.title[lang]} />
                   </h3>
                   <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-muted)] line-clamp-2">
-                    {course.tagline[lang]}
+                    <RichText text={course.tagline[lang]} />
                   </p>
                 </div>
 
@@ -491,8 +500,11 @@ export function HomeClient() {
             {
               href: "/roadmap",
               icon: Globe2,
-              title: { bn: "বাংলা + EN & Cloud Sync", en: "Bilingual & DAG View" },
-              desc: { bn: "Guest মোড বা Supabase সিঙ্ক + ৮-ট্র্যাক DAG ভিউ।", en: "Start as Guest or sync via Supabase + classic DAG view." },
+              title: { bn: "ইন্টারেক্টিভ প্রিরিকুইজিট ম্যাপ", en: "Interactive Prerequisite Map" },
+              desc: {
+                bn: "বাংলা ও English-এ Cloud Progress Sync এবং ধাপে ধাপে শেখার ভিজ্যুয়াল ম্যাপ।",
+                en: "Cloud Progress Sync across devices + interactive topic prerequisite map.",
+              },
             },
           ].map((f, i) => {
             const Icon = f.icon;
@@ -509,7 +521,9 @@ export function HomeClient() {
                   <span>{f.title[lang]}</span>
                   <ArrowRight className="h-3.5 w-3.5 opacity-60 transition-transform group-hover:translate-x-0.5" />
                 </h3>
-                <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">{f.desc[lang]}</p>
+                <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
+                  <RichText text={f.desc[lang]} />
+                </p>
               </Link>
             );
           })}

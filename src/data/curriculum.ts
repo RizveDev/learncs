@@ -9,8 +9,8 @@ export const STAGES: StageInfo[] = [
       en: "Memory, Pointers & Safety",
     },
     subtitle: {
-      bn: "বাইট ও অ্যাড্রেস থেকে শুরু করে C (Manual), Rust (Ownership) ও C# (GC)-এর গভীর তুলনা।",
-      en: "Bytes, addresses, stack vs heap, and C vs Rust Ownership vs C# GC safety.",
+      bn: "বাইট ও অ্যাড্রেস, স্ট্যাক/হিপ, C (Manual) বনাম Rust (Ownership) ও C# (GC), এবং Donovan অ্যাসেম্বলার ফাউন্ডেশন।",
+      en: "Bytes, addresses, stack vs heap, C/Rust/C# safety models, C pointers/structs, and Donovan machine/assembler foundations.",
     },
     status: "live",
     accent: "emerald",
@@ -21,6 +21,10 @@ export const STAGES: StageInfo[] = [
       "pointers-and-references",
       "stack-vs-heap",
       "memory-safety-models",
+      "c-pointers-arithmetic-strings",
+      "c-structs-unions-enums-padding",
+      "donovan-machine-structure-assembly",
+      "donovan-two-pass-assembler",
     ],
   },
   {
@@ -71,14 +75,19 @@ export const STAGES: StageInfo[] = [
       en: "Networking & Transport (TCP/TLS)",
     },
     subtitle: {
-      bn: "IPv4/DNS, TCP 3-way handshake, MTU ও TLS 1.3 এনক্রিপ্টেড চ্যানেল কীভাবে কাজ করে।",
-      en: "IPv4/DNS, TCP 3-way handshake, MTU, and how TLS 1.3 secures traffic on the wire.",
+      bn: "IPv4/DNS, TCP/TLS 1.3 হ্যান্ডশেক, POSIX সকেট ও epoll সার্ভার, টার্মিনাল/PTY এবং Web/API সিকিউরিটি।",
+      en: "IPv4/DNS, TCP/TLS 1.3 handshakes, POSIX sockets & epoll servers, PTY/termios I/O, and Web/API defense.",
     },
     status: "live",
     accent: "cyan",
     prerequisites: [2],
     dagPos: { col: 0, row: 2 },
-    lessonSlugs: ["ipv4-tcp-tls-handshake"],
+    lessonSlugs: [
+      "ipv4-tcp-tls-handshake",
+      "c-sockets-epoll-server",
+      "apue-terminals-ptys-termios",
+      "web-api-security-owasp",
+    ],
   },
   {
     id: 4,
@@ -88,14 +97,24 @@ export const STAGES: StageInfo[] = [
       en: "Storage & Database Internals",
     },
     subtitle: {
-      bn: "B-Tree বনাম LSM-Tree, SSTables, Compaction ও Write-Ahead Log (WAL)।",
-      en: "B-Trees vs LSM-Trees, SSTables, compaction, and Write-Ahead Logging (WAL).",
+      bn: "DDIA ফাউন্ডেশন, এনকোডিং, B-Tree বনাম LSM-Tree, Slotted Pages, ARIES WAL, SQL টিউনিং, MVCC, রেপ্লিকেশন ও শার্ডিং।",
+      en: "DDIA foundations, encoding, B-Trees vs LSM-Trees, slotted pages, ARIES WAL, SQL tuning, MVCC, replication & sharding.",
     },
     status: "live",
     accent: "violet",
     prerequisites: [2],
     dagPos: { col: 1, row: 2 },
-    lessonSlugs: ["btree-vs-lsm-wal"],
+    lessonSlugs: [
+      "ddia-foundations-reliability-scalability",
+      "ddia-data-models-encoding-evolution",
+      "btree-vs-lsm-wal",
+      "db-slotted-pages-btree-splits",
+      "db-wal-recovery-aries-compaction",
+      "efcore-sql-query-tuning",
+      "ddia-transactions-mvcc-isolation",
+      "ddia-replication-partitioning-sharding",
+      "consistent-hashing-ring",
+    ],
   },
   {
     id: 5,
@@ -105,40 +124,42 @@ export const STAGES: StageInfo[] = [
       en: "Distributed Systems & System Design",
     },
     subtitle: {
-      bn: "Consistent Hashing, Virtual Nodes, Token-Bucket Rate Limiter ও স্কেলিং আর্কিটেকচার।",
-      en: "Consistent hashing, virtual nodes, token-bucket rate limiters & horizontal scaling.",
+      bn: "Consistent Hashing, Token-Bucket Rate Limiter, ডিস্ট্রিবিউটেড RPC, রেপ্লিকেশন/শার্ডিং ও ASP.NET Core DI।",
+      en: "Consistent hashing, token-bucket rate limiters, distributed RPC, replication/sharding & ASP.NET Core DI scale.",
     },
     status: "live",
     accent: "amber",
     prerequisites: [3, 4],
     dagPos: { col: 2, row: 2 },
-    lessonSlugs: ["consistent-hashing-ring", "api-rate-limiter"],
+    lessonSlugs: [
+      "consistent-hashing-ring",
+      "api-rate-limiter",
+      "ostep-distributed-systems-rpc",
+      "ddia-replication-partitioning-sharding",
+      "dotnet-aspnetcore-di",
+    ],
   },
   {
     id: 6,
     code: "TRACK 06",
     title: {
-      bn: "সফটওয়্যার আর্কিটেকচার ও প্রবলেম সলভিং",
+      bn: "সফটওয়্যার আর্কিটেকচার, টেস্টিং ও DSA",
       en: "Architecture, Testing & DSA",
     },
     subtitle: {
-      bn: "Simplicity laws, DDD Bounded Context, Big-O, Graphs ও P বনাম NP।",
-      en: "Laws of simplicity, DDD bounded contexts, Big-O growth, graphs & P vs NP.",
+      bn: "Big-O কমপ্লেক্সিটি, BFS/DFS গ্রাফ, SOLID ও DDD Bounded Context, সিস্টেম থিংকিং ট্রেড-অফ এবং DI আর্কিটেকচার।",
+      en: "Big-O analysis, BFS/DFS graphs, SOLID & DDD bounded contexts, system thinking trade-offs, and DI architecture.",
     },
-    status: "coming-soon",
-    accent: "slate",
+    status: "live",
+    accent: "indigo",
     prerequisites: [4, 5],
     dagPos: { col: 2, row: 3 },
-    lessonSlugs: [],
-    plannedLessons: [
-      {
-        title: { bn: "Equation of Software Design & DDD", en: "Equation of Software Design & DDD" },
-        summary: { bn: "রক্ষণাবেক্ষণ খরচ কমানো ও Bounded Context", en: "Reducing maintenance effort & isolating domains" },
-      },
-      {
-        title: { bn: "Big-O, Graphs ও Complexity (P/NP)", en: "Big-O, Graphs & Complexity (P/NP)" },
-        summary: { bn: "সিস্টেম স্কেলের পেছনের অ্যালগরিদমিক চিন্তা", en: "Algorithmic thinking behind scalable software" },
-      },
+    lessonSlugs: [
+      "problem-solving-big-o",
+      "graphs-bfs-dfs",
+      "system-architecture-solid-ddd",
+      "system-thinking-tradeoffs",
+      "dotnet-aspnetcore-di",
     ],
   },
   {
@@ -175,7 +196,4 @@ export const STAGES: StageInfo[] = [
     dagPos: { col: 1, row: 3 },
     lessonSlugs: ["owasp-llm-top10", "secure-rag-defense"],
   },
-  // TRACK 09 readiness: RoadmapClient.tsx currently hardcodes STAGES[0..7] in a 4-row grid
-  // (dagPos rows 0..3, cols 0..2). Add TRACK 09 (Systems Internals, e.g. dagPos { col: 1, row: 4 })
-  // once RoadmapClient.tsx adds a 5th row node slot so it renders cleanly with no layout overlap.
 ];

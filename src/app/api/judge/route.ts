@@ -14,8 +14,10 @@ const ALLOWED_COMPILED_LANGS = new Set<string>(["csharp", "c", "rust"]);
 const MAX_CODE_BYTES = 64 * 1024;
 const MAX_STDIN_BYTES = 64 * 1024;
 const MAX_OUTPUT_BYTES = 64 * 1024;
-const HARD_TIMEOUT_MS = 5000;
-const JUDGE0_FETCH_TIMEOUT_MS = 10000;
+const CSHARP_COMPILE_TIMEOUT_MS = 25000;
+const NATIVE_COMPILE_TIMEOUT_MS = 10000;
+const RUN_TIMEOUT_MS = 3000;
+const JUDGE0_FETCH_TIMEOUT_MS = 25000;
 
 const JUDGE0_LANG_IDS: Record<CompiledLang, number> = {
   c: 50,
@@ -243,6 +245,10 @@ async function runWithJudge0(lang: CompiledLang, code: string, stdin: string) {
   }
 }
 
+function formatCombinedOutput(stderr: string, stdout: string): string {
+  return [stderr.trim(), stdout.trim()].filter(Boolean).join("\n");
+}
+
 async function runWithLocalCompiler(lang: CompiledLang, code: string, stdin: string) {
   const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "learncs-judge-"));
   const exeExt = process.platform === "win32" ? ".exe" : "";
@@ -256,7 +262,7 @@ async function runWithLocalCompiler(lang: CompiledLang, code: string, stdin: str
       const compileRes = await runCommandSafe(
         "gcc",
         [srcPath, "-O2", "-std=c11", "-o", outPath],
-        { cwd: tmpDir, timeoutMs: HARD_TIMEOUT_MS, maxBytes: MAX_OUTPUT_BYTES }
+        { cwd: tmpDir, timeoutMs: NATIVE_COMPILE_TIMEOUT_MS, maxBytes: MAX_OUTPUT_BYTES }
       );
       if (compileRes.spawnError) {
         return NextResponse.json(
@@ -272,6 +278,7 @@ async function runWithLocalCompiler(lang: CompiledLang, code: string, stdin: str
         );
       }
       if (compileRes.timedOut || compileRes.exitCode !== 0) {
+        const compileDiag = formatCombinedOutput(compileRes.stderr, compileRes.stdout);
         return NextResponse.json({
           ok: false,
           mode: "local",
@@ -279,8 +286,10 @@ async function runWithLocalCompiler(lang: CompiledLang, code: string, stdin: str
           stdout: "",
           stderr: "",
           compileOutput:
-            (compileRes.stderr || compileRes.stdout) +
-            (compileRes.timedOut ? "\n[Timed out after 5s]" : ""),
+            compileDiag +
+            (compileRes.timedOut
+              ? `${compileDiag ? "\n" : ""}[Compile timed out after ${NATIVE_COMPILE_TIMEOUT_MS / 1000}s]`
+              : ""),
           timeMs: compileRes.durationMs,
           exitCode: compileRes.exitCode,
         });
@@ -289,7 +298,7 @@ async function runWithLocalCompiler(lang: CompiledLang, code: string, stdin: str
       const runRes = await runCommandSafe(outPath, [], {
         cwd: tmpDir,
         stdin,
-        timeoutMs: HARD_TIMEOUT_MS,
+        timeoutMs: RUN_TIMEOUT_MS,
         maxBytes: MAX_OUTPUT_BYTES,
       });
       return NextResponse.json({
@@ -303,7 +312,7 @@ async function runWithLocalCompiler(lang: CompiledLang, code: string, stdin: str
         stdout: runRes.stdout + (runRes.truncated ? "\n[output truncated at 64KB]" : ""),
         stderr:
           (runRes.spawnError || runRes.stderr) +
-          (runRes.timedOut ? "\n[Timed out after 5s]" : ""),
+          (runRes.timedOut ? `\n[Timed out after ${RUN_TIMEOUT_MS / 1000}s]` : ""),
         compileOutput: "",
         timeMs: runRes.durationMs,
         exitCode: runRes.exitCode,
@@ -318,7 +327,7 @@ async function runWithLocalCompiler(lang: CompiledLang, code: string, stdin: str
       const compileRes = await runCommandSafe(
         "rustc",
         [srcPath, "-O", "--edition=2021", "-o", outPath],
-        { cwd: tmpDir, timeoutMs: HARD_TIMEOUT_MS, maxBytes: MAX_OUTPUT_BYTES }
+        { cwd: tmpDir, timeoutMs: NATIVE_COMPILE_TIMEOUT_MS, maxBytes: MAX_OUTPUT_BYTES }
       );
       if (compileRes.spawnError) {
         return NextResponse.json(
@@ -334,6 +343,7 @@ async function runWithLocalCompiler(lang: CompiledLang, code: string, stdin: str
         );
       }
       if (compileRes.timedOut || compileRes.exitCode !== 0) {
+        const compileDiag = formatCombinedOutput(compileRes.stderr, compileRes.stdout);
         return NextResponse.json({
           ok: false,
           mode: "local",
@@ -341,8 +351,10 @@ async function runWithLocalCompiler(lang: CompiledLang, code: string, stdin: str
           stdout: "",
           stderr: "",
           compileOutput:
-            (compileRes.stderr || compileRes.stdout) +
-            (compileRes.timedOut ? "\n[Timed out after 5s]" : ""),
+            compileDiag +
+            (compileRes.timedOut
+              ? `${compileDiag ? "\n" : ""}[Compile timed out after ${NATIVE_COMPILE_TIMEOUT_MS / 1000}s]`
+              : ""),
           timeMs: compileRes.durationMs,
           exitCode: compileRes.exitCode,
         });
@@ -351,7 +363,7 @@ async function runWithLocalCompiler(lang: CompiledLang, code: string, stdin: str
       const runRes = await runCommandSafe(outPath, [], {
         cwd: tmpDir,
         stdin,
-        timeoutMs: HARD_TIMEOUT_MS,
+        timeoutMs: RUN_TIMEOUT_MS,
         maxBytes: MAX_OUTPUT_BYTES,
       });
       return NextResponse.json({
@@ -365,16 +377,18 @@ async function runWithLocalCompiler(lang: CompiledLang, code: string, stdin: str
         stdout: runRes.stdout + (runRes.truncated ? "\n[output truncated at 64KB]" : ""),
         stderr:
           (runRes.spawnError || runRes.stderr) +
-          (runRes.timedOut ? "\n[Timed out after 5s]" : ""),
+          (runRes.timedOut ? `\n[Timed out after ${RUN_TIMEOUT_MS / 1000}s]` : ""),
         compileOutput: "",
         timeMs: runRes.durationMs,
         exitCode: runRes.exitCode,
       });
     }
 
-    // csharp
+    // csharp: compile first with generous compile timeout, then run built .dll with strict runtime timeout
     const csprojPath = path.join(tmpDir, "JudgeApp.csproj");
     const programPath = path.join(tmpDir, "Program.cs");
+    const outDir = path.join(tmpDir, "out");
+    const dllPath = path.join(outDir, "JudgeApp.dll");
     const csprojXml = `<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -389,18 +403,17 @@ async function runWithLocalCompiler(lang: CompiledLang, code: string, stdin: str
       fs.writeFile(programPath, code, "utf8"),
     ]);
 
-    const runRes = await runCommandSafe(
+    const compileRes = await runCommandSafe(
       "dotnet",
-      ["run", "--project", csprojPath, "--nologo", "-v", "quiet"],
+      ["build", csprojPath, "--nologo", "-v", "quiet", "-c", "Release", "-o", outDir],
       {
         cwd: tmpDir,
-        stdin,
-        timeoutMs: HARD_TIMEOUT_MS,
+        timeoutMs: CSHARP_COMPILE_TIMEOUT_MS,
         maxBytes: MAX_OUTPUT_BYTES,
       }
     );
 
-    if (runRes.spawnError) {
+    if (compileRes.spawnError) {
       return NextResponse.json(
         {
           ok: false,
@@ -408,7 +421,48 @@ async function runWithLocalCompiler(lang: CompiledLang, code: string, stdin: str
           status: "Compiler Not Found",
           stdout: "",
           stderr: "",
-          compileOutput: `dotnet could not be started: ${runRes.spawnError}`,
+          compileOutput: `dotnet could not be started: ${compileRes.spawnError}`,
+        },
+        { status: 500 }
+      );
+    }
+
+    if (compileRes.timedOut || compileRes.exitCode !== 0) {
+      const compileDiag = formatCombinedOutput(compileRes.stderr, compileRes.stdout);
+      return NextResponse.json({
+        ok: false,
+        mode: "local",
+        status: compileRes.timedOut ? "Compile Timeout" : "Compilation Error",
+        stdout: "",
+        stderr: "",
+        compileOutput:
+          compileDiag +
+          (compileRes.timedOut
+            ? `${compileDiag ? "\n" : ""}[Compile timed out after ${CSHARP_COMPILE_TIMEOUT_MS / 1000}s]`
+            : ""),
+        timeMs: compileRes.durationMs,
+        exitCode: compileRes.exitCode,
+      });
+    }
+
+    const runRes = await runCommandSafe("dotnet", [dllPath], {
+      cwd: tmpDir,
+      stdin,
+      timeoutMs: RUN_TIMEOUT_MS,
+      maxBytes: MAX_OUTPUT_BYTES,
+    });
+
+    if (runRes.spawnError) {
+      return NextResponse.json(
+        {
+          ok: false,
+          mode: "local",
+          status: "Runtime Error",
+          stdout: "",
+          stderr: `dotnet runtime could not be started: ${runRes.spawnError}`,
+          compileOutput: "",
+          timeMs: runRes.durationMs,
+          exitCode: runRes.exitCode,
         },
         { status: 500 }
       );
@@ -421,10 +475,11 @@ async function runWithLocalCompiler(lang: CompiledLang, code: string, stdin: str
         ? "Time Limit Exceeded"
         : runRes.exitCode === 0
           ? "Accepted"
-          : "Compilation / Runtime Error",
+          : "Runtime Error",
       stdout: runRes.stdout + (runRes.truncated ? "\n[output truncated at 64KB]" : ""),
       stderr:
-        runRes.stderr + (runRes.timedOut ? "\n[Timed out after 5s]" : ""),
+        runRes.stderr +
+        (runRes.timedOut ? `\n[Timed out after ${RUN_TIMEOUT_MS / 1000}s]` : ""),
       compileOutput: "",
       timeMs: runRes.durationMs,
       exitCode: runRes.exitCode,

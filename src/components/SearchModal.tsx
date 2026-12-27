@@ -11,13 +11,18 @@ import {
   BookOpen,
   Briefcase,
   GraduationCap,
+  ShieldAlert,
+  FileCode2,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
+import { ADR_LABS } from "@/data/adrLabs";
 import { ALL_LESSONS } from "@/data/lessons";
 import { COURSES, formatCourseDuration, getCourseStats } from "@/data/courses";
 import { EXERCISES } from "@/data/exercises";
 import { PORTFOLIO_PROJECTS } from "@/data/projects";
 import { ROLES } from "@/data/roles";
+import { WAR_ROOM_SCENARIOS } from "@/data/warRoom";
+import { RichText } from "./RichText";
 
 export function SearchModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { lang } = useApp();
@@ -58,6 +63,22 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
         .includes(q)
   ).slice(0, q ? 10 : 6);
 
+  const warRoomHits = WAR_ROOM_SCENARIOS.filter(
+    (s) =>
+      !q ||
+      `war-room war room incident outage ${s.code} ${s.severity} ${s.domain} ${s.slug} ${s.title.bn} ${s.title.en} ${s.alertSummary.bn} ${s.alertSummary.en}`
+        .toLowerCase()
+        .includes(q)
+  ).slice(0, q ? 6 : 2);
+
+  const adrHits = ADR_LABS.filter(
+    (a) =>
+      !q ||
+      `adr architecture decision review staff principal ${a.code} ${a.domain} ${a.slug} ${a.title.bn} ${a.title.en} ${a.context.bn} ${a.context.en}`
+        .toLowerCase()
+        .includes(q)
+  ).slice(0, q ? 4 : 2);
+
   const exHits = q
     ? EXERCISES.filter((e) =>
         `${e.title.bn} ${e.title.en} ${e.category} ${e.tier}`.toLowerCase().includes(q)
@@ -74,6 +95,8 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
     roleHits.length > 0 ||
     courseHits.length > 0 ||
     lessonHits.length > 0 ||
+    warRoomHits.length > 0 ||
+    adrHits.length > 0 ||
     exHits.length > 0 ||
     projHits.length > 0;
 
@@ -94,8 +117,8 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
             onChange={(e) => setQuery(e.target.value)}
             placeholder={
               lang === "bn"
-                ? "খুঁজো: .NET, Architect, C#, Rust, Big-O, BFS, SQL, RAG, OWASP..."
-                : "Search: .NET, Architect, C#, Rust, Big-O, BFS, SQL, RAG, OWASP..."
+                ? "খুঁজো: War-Room, ADR, .NET, Rust, MVCC, Big-O, SQL, RAG, OWASP..."
+                : "Search: War-Room, ADR, .NET, Rust, MVCC, Big-O, SQL, RAG, OWASP..."
             }
             className="w-full bg-transparent text-sm outline-none placeholder:text-[var(--text-muted)]"
           />
@@ -202,6 +225,74 @@ export function SearchModal({ open, onClose }: { open: boolean; onClose: () => v
                       <div className="truncate text-sm font-semibold">{lesson.title[lang]}</div>
                       <div className="text-[11px] text-[var(--text-muted)]">
                         Track {lesson.stageId} · {lesson.difficulty} · {lesson.readMinutes}m
+                      </div>
+                    </div>
+                  </div>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+                </Link>
+              ))}
+            </div>
+          )}
+
+          {warRoomHits.length > 0 && (
+            <div className="space-y-0.5">
+              <div className="px-3 py-1 font-mono-code text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                {lang === "bn" ? "প্রোডাকশন War-Room" : "Incident War-Rooms"} ({warRoomHits.length})
+              </div>
+              {warRoomHits.map((s) => (
+                <Link
+                  key={s.slug}
+                  href={`/war-room/${s.slug}`}
+                  onClick={onClose}
+                  className="flex items-center justify-between gap-3 rounded-xl px-3 py-2 hover:bg-[var(--surface-alt)]"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <ShieldAlert className="h-4 w-4 shrink-0 text-rose-500" />
+                    <div className="truncate">
+                      <div className="flex items-center gap-2 truncate text-sm font-semibold">
+                        <span className="truncate">
+                          <RichText text={s.title[lang]} />
+                        </span>
+                        <span className="shrink-0 rounded bg-rose-500/15 px-1.5 py-0.5 font-mono-code text-[9px] font-bold text-rose-700 dark:text-rose-300">
+                          WAR-ROOM
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-[var(--text-muted)]">
+                        {s.code} · {s.severity} · {s.domain} · {s.estimatedMinutes}m
+                      </div>
+                    </div>
+                  </div>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+                </Link>
+              ))}
+            </div>
+          )}
+
+          {adrHits.length > 0 && (
+            <div className="space-y-0.5">
+              <div className="px-3 py-1 font-mono-code text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                {lang === "bn" ? "স্টাফ ADR রিভিউ" : "Staff ADR Reviews"} ({adrHits.length})
+              </div>
+              {adrHits.map((a) => (
+                <Link
+                  key={a.slug}
+                  href={`/adr/${a.slug}`}
+                  onClick={onClose}
+                  className="flex items-center justify-between gap-3 rounded-xl px-3 py-2 hover:bg-[var(--surface-alt)]"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <FileCode2 className="h-4 w-4 shrink-0 text-violet-500" />
+                    <div className="truncate">
+                      <div className="flex items-center gap-2 truncate text-sm font-semibold">
+                        <span className="truncate">
+                          <RichText text={a.title[lang]} />
+                        </span>
+                        <span className="shrink-0 rounded bg-violet-500/15 px-1.5 py-0.5 font-mono-code text-[9px] font-bold text-violet-700 dark:text-violet-300">
+                          ADR
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-[var(--text-muted)]">
+                        {a.code} · {a.domain} · {a.estimatedMinutes}m
                       </div>
                     </div>
                   </div>

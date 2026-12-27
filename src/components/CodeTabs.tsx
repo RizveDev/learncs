@@ -118,7 +118,7 @@ export function CodeTabs({
           language={meta.prismLang}
         >
           {({ style, tokens, getLineProps, getTokenProps }) => (
-            <pre style={{ ...style, background: "transparent" }} className="m-0 p-4 leading-relaxed font-mono-code">
+            <pre style={{ ...style, backgroundColor: "transparent" }} className="m-0 p-4 leading-relaxed font-mono-code">
               {tokens.map((line, i) => (
                 <div key={i} {...getLineProps({ line })} className="table-row">
                   <span className="table-cell select-none pr-4 text-right text-slate-500 opacity-60">

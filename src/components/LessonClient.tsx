@@ -62,6 +62,10 @@ export function LessonClient({
     () => resolveCourseContext(lesson.slug, courseParam),
     [lesson.slug, courseParam],
   );
+  const sameCourseSlugs = useMemo(
+    () => new Set(ctx ? ctx.course.modules.flatMap((m) => m.lessonSlugs) : []),
+    [ctx],
+  );
 
   const coursePrevSlug = ctx?.prevSlug ?? null;
   const courseNextSlug = ctx?.nextSlug ?? null;
@@ -105,9 +109,12 @@ export function LessonClient({
 
   const statusBtn = (val: LessonStatus, labelBn: string, labelEn: string, activeCls: string) => (
     <button
+      type="button"
       onClick={() => setLessonStatusValue(lesson.slug, status === val ? null : val)}
       className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
-        status === val ? activeCls : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)]"
+        status === val
+          ? activeCls
+          : "border-[var(--border)] bg-[var(--surface-alt)] text-[var(--text)] hover:border-emerald-500/60"
       }`}
     >
       {lang === "bn" ? labelBn : labelEn}
@@ -196,7 +203,7 @@ export function LessonClient({
         <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
           <RichText text={lesson.title[lang]} />
         </h1>
-        <p className="text-base leading-relaxed text-[var(--text-muted)] sm:text-lg">
+        <p className="max-w-[68ch] text-base leading-[1.75] text-[var(--text-muted)] sm:text-[17px]">
           <RichText text={lesson.summary[lang]} />
         </p>
 
@@ -208,14 +215,21 @@ export function LessonClient({
             {lesson.prerequisites.length === 0 ? (
               <span>{lang === "bn" ? "নেই (শুরু থেকে)" : "None (start here)"}</span>
             ) : (
-              lesson.prerequisites.map((p, idx) => (
-                <React.Fragment key={p}>
-                  <Link href={`/lessons/${p}`} className="font-semibold text-emerald-600 hover:underline dark:text-emerald-400">
-                    {p}
-                  </Link>
-                  {idx < lesson.prerequisites.length - 1 ? ", " : ""}
-                </React.Fragment>
-              ))
+              lesson.prerequisites.map((p, idx) => {
+                const prereqLabel = getLessonBySlug(p)?.shortTitle[lang] ?? p;
+                const prereqHref =
+                  ctx && sameCourseSlugs.has(p)
+                    ? `/lessons/${p}?course=${ctx.course.slug}`
+                    : `/lessons/${p}`;
+                return (
+                  <React.Fragment key={p}>
+                    <Link href={prereqHref} className="font-semibold text-emerald-600 hover:underline dark:text-emerald-400">
+                      {prereqLabel}
+                    </Link>
+                    {idx < lesson.prerequisites.length - 1 ? ", " : ""}
+                  </React.Fragment>
+                );
+              })
             )}
           </div>
 
@@ -229,24 +243,26 @@ export function LessonClient({
 
       {deep && <PrimerBox primer={deep.primer} />}
 
-      <section className="rounded-2xl border border-blue-500/30 bg-blue-500/5 p-5">
-        <div className="mb-1.5 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
+      <section className="rounded-2xl border border-blue-500/30 bg-blue-500/[0.05] p-5 sm:p-6">
+        <div className="mb-2 flex items-center gap-2 font-mono-code text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">
           <Lightbulb className="h-4 w-4" />
           {lang === "bn" ? "কেন এটি জরুরি?" : "Why This Matters"}
         </div>
-        <p className="text-sm leading-relaxed sm:text-[15px]"><RichText text={lesson.whyItMatters[lang]} /></p>
+        <p className="max-w-[68ch] text-sm leading-[1.75] sm:text-[15px]">
+          <RichText text={lesson.whyItMatters[lang]} />
+        </p>
       </section>
 
-      <section className="space-y-3">
+      <section className="max-w-[68ch] space-y-3.5">
         <h2 className="text-xl font-bold sm:text-2xl">
           <RichText text={lesson.mentalModel.heading[lang]} />
         </h2>
         {lesson.mentalModel.paragraphs.map((p, idx) => (
-          <p key={idx} className="text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
+          <p key={idx} className="text-[15px] leading-[1.75] text-[var(--text-muted)] sm:text-base">
             <RichText text={p[lang]} />
           </p>
         ))}
-        <div className="rounded-xl border-l-4 border-emerald-500 bg-[var(--surface-alt)] px-4 py-3 text-sm font-medium">
+        <div className="rounded-xl border-l-4 border-emerald-500 bg-[var(--surface-alt)] px-4 py-3 text-sm font-medium leading-[1.75]">
           <RichText text={lesson.mentalModel.analogy[lang]} />
         </div>
       </section>
@@ -256,22 +272,23 @@ export function LessonClient({
 
       {/* samwho.dev-style Predict Before Stepping Puzzle */}
       {lesson.predictPuzzle && (
-        <section className="rounded-2xl border border-amber-500/40 bg-amber-500/5 p-5 space-y-3">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+        <section className="rounded-2xl border border-amber-500/35 bg-amber-500/[0.05] p-5 sm:p-6 space-y-3.5">
+          <div className="flex items-center gap-2 font-mono-code text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
             <HelpCircle className="h-4 w-4" />
             {lang === "bn" ? "ভিজ্যুয়ালাইজার দেখার আগে অনুমান করো!" : "Predict Before Stepping"}
           </div>
-          <p className="text-sm font-medium leading-relaxed">
+          <p className="max-w-[68ch] text-sm font-medium leading-[1.75] sm:text-[15px]">
             <RichText text={lesson.predictPuzzle.prompt[lang]} />
           </p>
           {revealPuzzle ? (
-            <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-sm font-medium text-emerald-800 dark:text-emerald-200">
+            <div className="max-w-[68ch] rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3.5 text-sm font-medium leading-[1.75] text-emerald-800 dark:text-emerald-200">
               <RichText text={lesson.predictPuzzle.answer[lang]} />
             </div>
           ) : (
             <button
+              type="button"
               onClick={() => setRevealPuzzle(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-bold text-white cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-amber-700 cursor-pointer"
             >
               <Eye className="h-3.5 w-3.5" />
               {lang === "bn" ? "উত্তর দেখো" : "Reveal Answer"}
@@ -280,25 +297,27 @@ export function LessonClient({
         </section>
       )}
 
-      <section id="sec-viz" className="scroll-mt-28 space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          {deep && <LevelPill level="core" text="🔵 Level 2: Visualize" />}
+      <section id="sec-viz" className="scroll-mt-28 space-y-3.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          {deep && <LevelPill level="core" text="02 · VISUALIZE" />}
           <Sparkles className="h-5 w-5 text-emerald-500" />
           <h2 className="text-xl font-bold">
             {lang === "bn" ? "ইন্টারেক্টিভ ভিজ্যুয়ালাইজার" : "Interactive Visualizer"}
           </h2>
         </div>
-        <p className="text-sm text-[var(--text-muted)]"><RichText text={lesson.visualizerIntro[lang]} /></p>
+        <p className="max-w-[68ch] text-sm leading-[1.75] text-[var(--text-muted)]">
+          <RichText text={lesson.visualizerIntro[lang]} />
+        </p>
         <div className="viz-grid rounded-2xl border border-[var(--border)] bg-[var(--surface-alt)]/60 p-4 sm:p-6 shadow-inner">
           <VisualizerRegistry id={lesson.visualizerId} />
         </div>
         {deep?.expressionInspector && <ExpressionInspector items={deep.expressionInspector} />}
       </section>
 
-      <section id="sec-code" className="scroll-mt-28 space-y-3">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            {deep && <LevelPill level="core" text="🔵 Level 2: Complete Walkthrough" />}
+      <section id="sec-code" className="scroll-mt-28 space-y-3.5">
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            {deep && <LevelPill level="core" text="03 · WALKTHROUGH" />}
             <h2 className="text-xl font-bold">
               {deep?.walkthroughTitle ? (
                 <RichText text={deep.walkthroughTitle[lang]} />
@@ -315,7 +334,9 @@ export function LessonClient({
               )}
             </h2>
           </div>
-          <p className="mt-1 text-sm text-[var(--text-muted)]"><RichText text={lesson.codeExample.description[lang]} /></p>
+          <p className="max-w-[68ch] text-sm leading-[1.75] text-[var(--text-muted)]">
+            <RichText text={lesson.codeExample.description[lang]} />
+          </p>
         </div>
         <CodeTabs example={lesson.codeExample} mode={lesson.codeMode} />
       </section>
@@ -426,30 +447,47 @@ export function LessonClient({
 
       <nav
         aria-label={lang === "bn" ? "কোর্স অ্যাকশন বার" : "Course Action Bar"}
-        className="sticky bottom-0 z-20 -mx-4 sm:-mx-8 border-t border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur px-4 py-3 sm:px-8"
+        className="sticky bottom-0 z-20 -mx-4 sm:-mx-8 border-t border-[var(--border)] bg-[var(--surface)]/95 backdrop-blur px-3 py-2.5 sm:px-8 sm:py-3"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+        <div className="flex flex-nowrap items-center justify-between gap-2 sm:gap-3">
           {prevHref && resolvedPrev ? (
             <Link
               href={prevHref}
               title={resolvedPrev.shortTitle[lang]}
-              className="inline-flex max-w-[34%] items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs sm:text-sm font-semibold transition hover:border-emerald-500"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-2.5 py-2 sm:px-3.5 text-xs sm:text-sm font-semibold text-[var(--text)] transition hover:border-emerald-500 whitespace-nowrap"
             >
               <ArrowLeft className="h-4 w-4 shrink-0" />
-              <span className="truncate">
-                {lang === "bn" ? "পূর্ববর্তী" : "Previous"}
-              </span>
+              <span className="sm:hidden">{lang === "bn" ? "পূর্ব" : "Prev"}</span>
+              <span className="hidden sm:inline">{lang === "bn" ? "পূর্ববর্তী" : "Previous"}</span>
             </Link>
           ) : (
-            <div />
+            <div className="w-1 shrink-0" />
           )}
 
           <button
             type="button"
+            aria-label={
+              status === "done"
+                ? lang === "bn"
+                  ? "সম্পন্ন"
+                  : "Completed"
+                : lang === "bn"
+                  ? "সম্পন্ন হিসেবে চিহ্নিত করো"
+                  : "Mark as Completed"
+            }
+            title={
+              status === "done"
+                ? lang === "bn"
+                  ? "সম্পন্ন"
+                  : "Completed"
+                : lang === "bn"
+                  ? "সম্পন্ন হিসেবে চিহ্নিত করো"
+                  : "Mark as Completed"
+            }
             onClick={() =>
               setLessonStatusValue(lesson.slug, status === "done" ? null : "done")
             }
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs sm:text-sm font-bold transition cursor-pointer ${
+            className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 sm:px-3.5 text-xs sm:text-sm font-bold transition cursor-pointer whitespace-nowrap ${
               status === "done"
                 ? "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
                 : "border-[var(--border)] bg-[var(--surface-alt)] text-[var(--text)] hover:border-emerald-500"
@@ -460,7 +498,7 @@ export function LessonClient({
                 status === "done" ? "text-emerald-500" : "text-[var(--text-muted)]"
               }`}
             />
-            <span>
+            <span className="hidden sm:inline">
               {status === "done"
                 ? lang === "bn"
                   ? "সম্পন্ন ✓"
@@ -475,9 +513,26 @@ export function LessonClient({
             type="button"
             onClick={handleCompleteAndNext}
             title={resolvedNext ? resolvedNext.shortTitle[lang] : undefined}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 cursor-pointer"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 sm:px-4 text-xs sm:text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 cursor-pointer whitespace-nowrap"
           >
-            <span>
+            <span className="sm:hidden">
+              {ctx
+                ? courseNextSlug
+                  ? lang === "bn"
+                    ? "পরবর্তী"
+                    : "Next"
+                  : lang === "bn"
+                    ? "শেষ"
+                    : "Finish"
+                : next
+                  ? lang === "bn"
+                    ? "পরবর্তী"
+                    : "Next"
+                  : lang === "bn"
+                    ? "কোর্স"
+                    : "Courses"}
+            </span>
+            <span className="hidden sm:inline">
               {ctx
                 ? courseNextSlug
                   ? lang === "bn"

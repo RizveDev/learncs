@@ -1,22 +1,27 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
+  AlertTriangle,
   ArrowRight,
   ArrowUpDown,
   Bookmark,
+  Brain,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
   Circle,
+  Clock,
   Code2,
   EyeOff,
+  FileCode2,
   Filter,
   FlaskConical,
   LayoutList,
   Search,
+  ShieldAlert,
   Shuffle,
   Sparkles,
   Table2,
@@ -25,9 +30,11 @@ import {
   XCircle,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
+import { ADR_LABS } from "@/data/adrLabs";
 import { EXERCISES } from "@/data/exercises";
 import { ALL_PROBLEMS } from "@/data/problems";
 import { DSA_PATTERNS, PLANNED_PROBLEMS } from "@/data/problems/patterns";
+import { WAR_ROOM_SCENARIOS, type WarRoomSeverity } from "@/data/warRoom";
 import type {
   DsaProblem,
   ExerciseItem,
@@ -37,7 +44,7 @@ import type {
 } from "@/types/content";
 import { RichText } from "./RichText";
 
-type TopMode = "arena" | "triage";
+type TopMode = "arena" | "triage" | "principal";
 type ArenaView = "accordion" | "table";
 type StatusFilter = "ALL" | "SOLVED" | "TODO" | "SAVED";
 type RatingRange = "ALL" | "800-1000" | "1001-1400" | "1401-2200";
@@ -110,6 +117,31 @@ function matchesRatingRange(rating: number, range: RatingRange): boolean {
   return rating >= 1401 && rating <= 2200;
 }
 
+function getSeverityBadgeClass(severity: WarRoomSeverity): string {
+  if (severity === "SEV-0") {
+    return "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30";
+  }
+  if (severity === "SEV-1") {
+    return "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30";
+  }
+  return "bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30";
+}
+
+function PracticeModeSync({
+  onApplyMode,
+}: {
+  onApplyMode: (rawMode: string | null) => void;
+}) {
+  const searchParams = useSearchParams();
+  const rawMode = searchParams.get("mode");
+
+  useEffect(() => {
+    onApplyMode(rawMode);
+  }, [rawMode, onApplyMode]);
+
+  return null;
+}
+
 export function PracticeClient() {
   const router = useRouter();
   const {
@@ -121,6 +153,9 @@ export function PracticeClient() {
     bookmarkedProblems,
     toggleProblemSolved,
     toggleProblemBookmark,
+    dueReviewItems,
+    completedWarRooms,
+    completedAdrs,
   } = useApp();
 
   // Top mode switcher
@@ -147,6 +182,36 @@ export function PracticeClient() {
   const [mysteryMode, setMysteryMode] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [selectedOpt, setSelectedOpt] = useState<number | null>(null);
+
+  const handleUrlMode = useCallback((rawMode: string | null) => {
+    if (!rawMode) return;
+    const normalized = rawMode.toLowerCase();
+    if (normalized === "arena") {
+      setMode("arena");
+    } else if (normalized === "triage") {
+      setMode("triage");
+      setMysteryMode(false);
+    } else if (normalized === "mystery") {
+      setMode("triage");
+      setMysteryMode(true);
+      setActiveId(null);
+      setSelectedOpt(null);
+    } else if (normalized === "principal") {
+      setMode("principal");
+    }
+  }, []);
+
+  // Principal War-Room & ADR stats
+  const totalPrincipal = WAR_ROOM_SCENARIOS.length + ADR_LABS.length;
+  const resolvedWarRoomCount = mounted
+    ? WAR_ROOM_SCENARIOS.filter((s) => completedWarRooms.includes(s.slug)).length
+    : 0;
+  const approvedAdrCount = mounted
+    ? ADR_LABS.filter((a) => completedAdrs.includes(a.slug)).length
+    : 0;
+  const completedPrincipalCount = resolvedWarRoomCount + approvedAdrCount;
+  const principalPct =
+    totalPrincipal > 0 ? Math.round((completedPrincipalCount / totalPrincipal) * 100) : 0;
 
   // Derived Arena stats
   const totalLive = ALL_PROBLEMS.length;
@@ -305,6 +370,10 @@ export function PracticeClient() {
         mounted ? "opacity-100" : "opacity-0"
       }`}
     >
+      <Suspense fallback={null}>
+        <PracticeModeSync onApplyMode={handleUrlMode} />
+      </Suspense>
+
       {/* Top Header + Mode Switcher */}
       <header className="flex flex-col gap-5 border-b border-[var(--border)] pb-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
@@ -314,6 +383,10 @@ export function PracticeClient() {
                 ? lang === "bn"
                   ? "প্রবলেম সলভিং অ্যারেনা · ১৮টি DSA প্যাটার্ন"
                   : "PROBLEM SOLVING ARENA · 18 DSA PATTERNS"
+                : mode === "principal"
+                ? lang === "bn"
+                  ? "প্রিন্সিপাল ট্র্যাক · প্রোডাকশন War-Room ও স্টাফ ADR"
+                  : "PRINCIPAL TRACK · PRODUCTION WAR-ROOMS & STAFF ADRs"
                 : lang === "bn"
                 ? "প্র্যাকটিস ও ট্রায়াজ ল্যাব"
                 : "PRACTICE & TRIAGE LABS"}
@@ -323,6 +396,10 @@ export function PracticeClient() {
                 ? lang === "bn"
                   ? "প্রবলেম সলভিং অ্যারেনা ও স্টাডি ল্যাব"
                   : "Problem Solving Arena & Study Lab"
+                : mode === "principal"
+                ? lang === "bn"
+                  ? "প্রিন্সিপাল War-Room ও ADR স্টুডিও"
+                  : "Principal War-Room & ADR Studio"
                 : lang === "bn"
                 ? "এক্সারসাইজ হাব ও মিস্ট্রি চ্যালেঞ্জ"
                 : "Practice Hub & Mystery Triage"}
@@ -332,6 +409,10 @@ export function PracticeClient() {
                 ? lang === "bn"
                   ? "১৮টি মূল DSA প্যাটার্ন, Codeforces-স্টাইল রেটিং (800–2200), ব্রুট ফোর্স → অপ্টিমাল গভীর এডিটোরিয়াল এবং ব্রাউজার JS স্যান্ডবক্স রানার।"
                   : "Master 18 core DSA patterns with Codeforces-style ratings (800–2200), Brute Force → Optimal study guides, and an instant browser JS sandbox."
+                : mode === "principal"
+                ? lang === "bn"
+                  ? "বাস্তব প্রোডাকশন টেলিমেট্রি থেকে ৬টি SEV-0/SEV-1/SEV-2 আউটেজ সমাধান করো এবং স্টাফ পিয়ার পুশব্যাকের বিপরীতে ৪টি Architecture Decision Record ডিফেন্ড করো।"
+                  : "Command 6 SEV-0/SEV-1/SEV-2 production outages from live telemetry and defend 4 Staff Architecture Decision Records against peer pushback."
                 : lang === "bn"
                 ? "অ্যাপ্রেন্টিস / প্র্যাকটিশনার / এক্সপার্ট লেভেলে বাস্তব বাগ, কনকারেন্সি ও AI সিকিউরিটি সমস্যা সমাধান করো।"
                 : "Train across Apprentice, Practitioner, and Expert debugging, systems, and AI-security triage cases."}
@@ -342,7 +423,7 @@ export function PracticeClient() {
           <div
             role="tablist"
             aria-label={lang === "bn" ? "প্র্যাকটিস মোড" : "Practice mode"}
-            className="inline-flex rounded-2xl border border-[var(--border)] bg-[var(--surface-alt)] p-1 shadow-sm"
+            className="inline-flex flex-wrap rounded-2xl border border-[var(--border)] bg-[var(--surface-alt)] p-1 shadow-sm gap-1"
           >
             <button
               role="tab"
@@ -357,8 +438,8 @@ export function PracticeClient() {
               <Code2 className="h-4 w-4" />
               <span>
                 {lang === "bn"
-                  ? `প্রবলেম সলভিং অ্যারেনা (${totalLive} লাইভ)`
-                  : `Problem Solving Arena (${totalLive} Live)`}
+                  ? `প্রবলেম সলভিং অ্যারেনা (${toBengaliDigits(totalLive)})`
+                  : `Problem Solving Arena (${totalLive})`}
               </span>
             </button>
             <button
@@ -374,8 +455,25 @@ export function PracticeClient() {
               <FlaskConical className="h-4 w-4" />
               <span>
                 {lang === "bn"
-                  ? `সিস্টেমস ট্রায়াজ (${EXERCISES.length})`
+                  ? `সিস্টেমস ট্রায়াজ (${toBengaliDigits(EXERCISES.length)})`
                   : `Systems Triage (${EXERCISES.length})`}
+              </span>
+            </button>
+            <button
+              role="tab"
+              aria-selected={mode === "principal"}
+              onClick={() => setMode("principal")}
+              className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
+                mode === "principal"
+                  ? "bg-emerald-600 text-white shadow-sm"
+                  : "text-[var(--text-muted)] hover:text-[var(--text)]"
+              }`}
+            >
+              <ShieldAlert className="h-4 w-4" />
+              <span>
+                {lang === "bn"
+                  ? `প্রিন্সিপাল War-Room ও ADR (${toBengaliDigits(totalPrincipal)})`
+                  : `Principal War-Room & ADR (${totalPrincipal})`}
               </span>
             </button>
           </div>
@@ -622,7 +720,7 @@ export function PracticeClient() {
                         : "border-[var(--border)] bg-[var(--surface-alt)] text-[var(--text-muted)] hover:text-[var(--text)]"
                     }`}
                   >
-                    {df === "ALL" ? (lang === "bn" ? "সব লেভেল" : "All Diff") : getDiffLabel(df, lang)}
+                    {df === "ALL" ? (lang === "bn" ? "সব লেভেল" : "All Difficulty") : getDiffLabel(df, lang)}
                   </button>
                 ))}
 
@@ -1234,6 +1332,296 @@ export function PracticeClient() {
               </div>
             )}
           </div>
+        </div>
+      )}
+
+      {/* =======================================================
+          MODE 3: PRINCIPAL WAR-ROOM & ADR REVIEWS
+         ======================================================= */}
+      {mode === "principal" && (
+        <div className="space-y-8">
+          {/* SM-2 Due Review Callout Banner */}
+          {mounted && dueReviewItems.length > 0 && (
+            <Link
+              href="/dashboard"
+              className="group flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-4 py-3.5 transition hover:border-amber-500/60 hover:bg-amber-500/15"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-700 dark:text-amber-300">
+                  <Brain className="h-4.5 w-4.5" />
+                </span>
+                <div className="min-w-0">
+                  <div className="text-sm font-extrabold text-amber-900 dark:text-amber-200">
+                    {lang === "bn"
+                      ? `${toBengaliDigits(dueReviewItems.length)}টি Weak-Spot কুইজ SM-2 রিভিউয়ের জন্য বাকি →`
+                      : `${dueReviewItems.length} Weak-Spot ${dueReviewItems.length === 1 ? "Quiz" : "Quizzes"} Due for SM-2 Review →`}
+                  </div>
+                  <p className="text-xs text-amber-800/80 dark:text-amber-300/80">
+                    {lang === "bn"
+                      ? "ড্যাশবোর্ডে তোমার Spaced Repetition ডেক সম্পন্ন করে কনসেপ্টগুলো পাকা করো।"
+                      : "Clear your Spaced Repetition review deck on the dashboard to lock in weak spots."}
+                  </p>
+                </div>
+              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition group-hover:bg-amber-700">
+                <span>{lang === "bn" ? "রিভিউ শুরু করো" : "Review Now"}</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </span>
+            </Link>
+          )}
+
+          {/* Principal Track Progress Strip */}
+          <section className="grid gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm sm:grid-cols-12 sm:items-center">
+            <div className="sm:col-span-6 space-y-2">
+              <div className="flex items-center justify-between text-xs font-bold">
+                <span className="text-[var(--text-muted)]">
+                  {lang === "bn" ? "প্রিন্সিপাল ল্যাব অগ্রগতি" : "Principal Track Readiness"}
+                </span>
+                <span className="font-mono-code text-emerald-600 dark:text-emerald-400">
+                  {completedPrincipalCount} / {totalPrincipal} ({principalPct}%)
+                </span>
+              </div>
+              <div className="h-2.5 overflow-hidden rounded-full border border-[var(--border)] bg-[var(--surface-alt)]">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300"
+                  style={{ width: `${principalPct}%` }}
+                />
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 sm:col-span-6 sm:justify-end">
+              <span className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/25 bg-rose-500/10 px-3 py-1.5 text-xs font-bold text-rose-700 dark:text-rose-300">
+                <ShieldAlert className="h-3.5 w-3.5" />
+                <span>{lang === "bn" ? "War-Room" : "War-Rooms"}</span>
+                <span className="font-mono-code">
+                  {resolvedWarRoomCount}/{WAR_ROOM_SCENARIOS.length}
+                </span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-xl border border-violet-500/25 bg-violet-500/10 px-3 py-1.5 text-xs font-bold text-violet-700 dark:text-violet-300">
+                <FileCode2 className="h-3.5 w-3.5" />
+                <span>{lang === "bn" ? "স্টাফ ADR" : "Staff ADRs"}</span>
+                <span className="font-mono-code">
+                  {approvedAdrCount}/{ADR_LABS.length}
+                </span>
+              </span>
+            </div>
+          </section>
+
+          {/* Section A: Production Incident War-Rooms (6) */}
+          <section className="space-y-4">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <div className="flex items-center gap-2">
+                  <ShieldAlert className="h-5 w-5 text-rose-500" />
+                  <h2 className="text-lg sm:text-xl font-extrabold tracking-tight text-[var(--text)]">
+                    {lang === "bn"
+                      ? `প্রোডাকশন ইনসিডেন্ট War-Room (${toBengaliDigits(WAR_ROOM_SCENARIOS.length)})`
+                      : `Production Incident War-Rooms (${WAR_ROOM_SCENARIOS.length})`}
+                  </h2>
+                </div>
+                <p className="mt-1 text-xs sm:text-sm text-[var(--text-muted)]">
+                  {lang === "bn"
+                    ? "রিয়েল মেট্রিক্স, লগ ও SQL/সিস্টেম ট্রেস বিশ্লেষণ করে ৩ ধাপে প্রোডাকশন আউটেজ সমাধান করো।"
+                    : "Diagnose live metrics, logs, and traces across 3 incident command stages: Isolate, Mitigate, and Permanently Fix."}
+                </p>
+              </div>
+              <span className="font-mono-code text-xs font-bold text-[var(--text-muted)]">
+                {resolvedWarRoomCount} / {WAR_ROOM_SCENARIOS.length}{" "}
+                {lang === "bn" ? "সমাধানকৃত" : "Resolved"}
+              </span>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2">
+              {WAR_ROOM_SCENARIOS.map((scenario) => {
+                const isResolved = mounted && completedWarRooms.includes(scenario.slug);
+                return (
+                  <article
+                    key={scenario.slug}
+                    className={`flex flex-col justify-between gap-4 rounded-2xl border bg-[var(--surface)] p-5 shadow-sm transition hover:border-emerald-500/50 ${
+                      isResolved ? "border-emerald-500/40" : "border-[var(--border)]"
+                    }`}
+                  >
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="rounded-md border border-[var(--border)] bg-[var(--surface-alt)] px-2 py-0.5 font-mono-code text-[11px] font-extrabold text-[var(--text)]">
+                            {scenario.code}
+                          </span>
+                          <span
+                            className={`rounded-md border px-2 py-0.5 font-mono-code text-[10px] font-extrabold ${getSeverityBadgeClass(
+                              scenario.severity
+                            )}`}
+                          >
+                            {scenario.severity}
+                          </span>
+                          <span className="rounded-md border border-[var(--border)] bg-[var(--surface-alt)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text-muted)]">
+                            {scenario.domain}
+                          </span>
+                        </div>
+                        {isResolved ? (
+                          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            <span>{lang === "bn" ? "সমাধানকৃত ✓" : "Resolved ✓"}</span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 font-mono-code text-[11px] text-[var(--text-muted)]">
+                            <Clock className="h-3 w-3" />
+                            <span>{scenario.estimatedMinutes}m</span>
+                          </span>
+                        )}
+                      </div>
+
+                      <h3 className="text-base font-extrabold leading-snug text-[var(--text)]">
+                        <RichText text={scenario.title[lang]} />
+                      </h3>
+
+                      <p className="text-xs sm:text-sm leading-relaxed text-[var(--text-muted)] line-clamp-3">
+                        <RichText text={scenario.alertSummary[lang]} />
+                      </p>
+
+                      <div className="flex items-start gap-2 rounded-xl border border-rose-500/20 bg-rose-500/5 px-3 py-2.5 text-xs leading-relaxed text-[var(--text)]">
+                        <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-500" />
+                        <span className="line-clamp-2">
+                          <RichText text={scenario.blastRadius[lang]} />
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-3 border-t border-[var(--border)] pt-3">
+                      <span className="font-mono-code text-[11px] text-[var(--text-muted)]">
+                        {lang === "bn" ? "৩টি ডিসিশন স্টেজ · পোস্টমর্টেম" : "3 Decision Stages · Postmortem"}
+                      </span>
+                      <Link
+                        href={`/war-room/${scenario.slug}`}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700"
+                      >
+                        <span>
+                          {isResolved
+                            ? lang === "bn"
+                              ? "পোস্টমর্টেম দেখো"
+                              : "Review Incident"
+                            : lang === "bn"
+                            ? "War-Room-এ ঢোকো"
+                            : "Enter War-Room"}
+                        </span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Section B: Staff ADR Design Reviews (4) */}
+          <section className="space-y-4">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <div className="flex items-center gap-2">
+                  <FileCode2 className="h-5 w-5 text-violet-500" />
+                  <h2 className="text-lg sm:text-xl font-extrabold tracking-tight text-[var(--text)]">
+                    {lang === "bn"
+                      ? `স্টাফ ADR ডিজাইন রিভিউ (${toBengaliDigits(ADR_LABS.length)})`
+                      : `Staff ADR Design Reviews (${ADR_LABS.length})`}
+                  </h2>
+                </div>
+                <p className="mt-1 text-xs sm:text-sm text-[var(--text-muted)]">
+                  {lang === "bn"
+                    ? "কঠিন SLA ও স্কেল কনস্ট্রেইন্টের অধীনে আর্কিটেকচার নির্বাচন করো, স্টাফ পিয়ার পুশব্যাক ডিফেন্ড করো এবং প্রোডাকশন ADR মার্কডাউন আনলক করো।"
+                    : "Evaluate real architecture trade-offs under hard SLA constraints, defend against Staff peer pushback, and unlock a production ADR."}
+                </p>
+              </div>
+              <span className="font-mono-code text-xs font-bold text-[var(--text-muted)]">
+                {approvedAdrCount} / {ADR_LABS.length}{" "}
+                {lang === "bn" ? "অনুমোদিত" : "Approved"}
+              </span>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2">
+              {ADR_LABS.map((adr) => {
+                const isApproved = mounted && completedAdrs.includes(adr.slug);
+                return (
+                  <article
+                    key={adr.slug}
+                    className={`flex flex-col justify-between gap-4 rounded-2xl border bg-[var(--surface)] p-5 shadow-sm transition hover:border-violet-500/50 ${
+                      isApproved ? "border-emerald-500/40" : "border-[var(--border)]"
+                    }`}
+                  >
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="rounded-md border border-violet-500/30 bg-violet-500/15 px-2 py-0.5 font-mono-code text-[11px] font-extrabold text-violet-700 dark:text-violet-300">
+                            {adr.code}
+                          </span>
+                          <span className="rounded-md border border-[var(--border)] bg-[var(--surface-alt)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text-muted)]">
+                            {adr.domain}
+                          </span>
+                        </div>
+                        {isApproved ? (
+                          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            <span>{lang === "bn" ? "অনুমোদিত ✓" : "Approved ✓"}</span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 font-mono-code text-[11px] text-[var(--text-muted)]">
+                            <Clock className="h-3 w-3" />
+                            <span>{adr.estimatedMinutes}m</span>
+                          </span>
+                        )}
+                      </div>
+
+                      <h3 className="text-base font-extrabold leading-snug text-[var(--text)]">
+                        <RichText text={adr.title[lang]} />
+                      </h3>
+
+                      <p className="text-xs sm:text-sm leading-relaxed text-[var(--text-muted)] line-clamp-3">
+                        <RichText text={adr.context[lang]} />
+                      </p>
+
+                      <div className="flex flex-wrap gap-1.5">
+                        {adr.constraints.slice(0, 3).map((c, idx) => (
+                          <span
+                            key={idx}
+                            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-2 py-1 text-[11px] text-[var(--text-muted)]"
+                          >
+                            <span className="font-semibold text-[var(--text)]">{c.label[lang]}:</span>
+                            <span className="font-mono-code">{c.value}</span>
+                          </span>
+                        ))}
+                        {adr.constraints.length > 3 && (
+                          <span className="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-2 py-1 font-mono-code text-[10px] font-bold text-[var(--text-muted)]">
+                            +{adr.constraints.length - 3}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-3 border-t border-[var(--border)] pt-3">
+                      <span className="font-mono-code text-[11px] text-[var(--text-muted)]">
+                        {lang === "bn"
+                          ? `${toBengaliDigits(adr.options.length)} অপশন · ${toBengaliDigits(adr.pushbacks.length)} পুশব্যাক`
+                          : `${adr.options.length} Options · ${adr.pushbacks.length} Pushbacks`}
+                      </span>
+                      <Link
+                        href={`/adr/${adr.slug}`}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700"
+                      >
+                        <span>
+                          {isApproved
+                            ? lang === "bn"
+                              ? "ADR দেখো"
+                              : "Revisit ADR"
+                            : lang === "bn"
+                            ? "ADR রিভিউ শুরু"
+                            : "Start ADR Review"}
+                        </span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
         </div>
       )}
     </div>

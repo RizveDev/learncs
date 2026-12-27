@@ -527,29 +527,29 @@ export const COURSES: CourseDef[] = [
     title: { bn: "ডেটাবেস ইন্টারনালস ও SQL টিউনিং", en: "Databases Internals & SQL Tuning" },
     shortTitle: "Databases & SQL",
     tagline: {
-      bn: "SQL ইনডেক্স ও EF Core N+1 সমাধান থেকে B-Tree, LSM-Tree, WAL ও ডিস্ট্রিবিউটেড শার্ডিং।",
-      en: "From SQL indexing and killing EF Core N+1 queries to B-Trees, LSM-Trees, crash-safe WAL, and sharding.",
+      bn: "DDIA ফাউন্ডেশন ও স্লটেড পেজ থেকে B-Tree/LSM, ARIES WAL, MVCC আইসোলেশন, রেপ্লিকেশন ও শার্ডিং।",
+      en: "From DDIA foundations and slotted pages to B-Tree/LSM, ARIES WAL, MVCC isolation, replication, and sharding.",
     },
     description: {
-      bn: "শুধু `SELECT`/`JOIN` লেখা নয় — ডেটাবেস ডিস্কে ডেটা কীভাবে সাজায়, ইনডেক্স কীভাবে কোয়েরি ১০০× দ্রুত করে, ক্র্যাশের পর WAL কীভাবে ডেটা বাঁচায় এবং মাল্টি-নোড শার্ডিং কীভাবে কাজ করে তা শিখবে।",
-      en: "Move beyond basic SQL queries to understand how databases store, index, recover, and partition data. Tune real ORM/SQL plans, contrast B-Tree and LSM-Tree storage engines with WAL recovery, and partition workloads with consistent hashing.",
+      bn: "শুধু `SELECT`/`JOIN` লেখা নয় — Martin Kleppmann-এর DDIA এবং Alex Petrov-এর Database Internals অনুসারে ডেটা সিস্টেম রিলায়েবিলিটি, এনকোডিং, স্লটেড পেজ ও B-Tree স্প্লিট, ARIES ক্র্যাশ রিকভারি, SQL/ORM টিউনিং, MVCC ট্রানজ্যাকশন আইসোলেশন এবং মাল্টি-নোড রেপ্লিকেশন ও শার্ডিং গভীরভাবে শিখবে।",
+      en: "Move far beyond basic SQL queries with a curriculum grounded in Martin Kleppmann's DDIA and Alex Petrov's Database Internals. Master reliability and schema evolution, slotted pages and B-Tree splits, ARIES WAL crash recovery, SQL/EF Core index tuning, MVCC isolation levels, quorum replication, and horizontal sharding.",
     },
     outcomes: [
       {
-        bn: "স্লো SQL ও EF Core N+1 কোয়েরি চিহ্নিত করে কম্পোজিট ইনডেক্স ও কভারিং কোয়েরি দিয়ে অপ্টিমাইজ করা।",
-        en: "Eliminate N+1 queries and optimize slow SQL workloads using composite and covering indexes.",
+        bn: "রিলায়েবিলিটি, স্কেলেবিলিটি (p95/p99 টেইল ল্যাটেন্সি), ডেটা মডেল ও ফরোয়ার্ড/ব্যাকওয়ার্ড-কম্প্যাটিবল স্কিমা এনকোডিং ডিজাইন করা।",
+        en: "Reason about reliability, p95/p99 tail latency, data models, and forward/backward-compatible schema evolution.",
       },
       {
-        bn: "B-Tree (PostgreSQL/SQL Server) বনাম LSM-Tree (RocksDB/Cassandra)-এর রিড/রাইট অ্যাম্প্লিফিকেশন তুলনা করা।",
-        en: "Compare read, write, and space amplification between B-Tree and LSM-Tree storage engines.",
+        bn: "স্লটেড পেজ লেআউট, B-Tree স্প্লিট/মার্জ, LSM-Tree কম্প্যাকশন, ARIES WAL রিকভারি এবং SQL/EF Core ইনডেক্স টিউনিং ব্যাখ্যা করা।",
+        en: "Explain slotted-page layouts, B-Tree splits, LSM-Tree compaction, ARIES WAL crash recovery, and SQL/EF Core index tuning.",
       },
       {
-        bn: "Write-Ahead Logging (WAL), fsync ও কম্প্যাকশন কীভাবে ক্র্যাশ-সেফ ডিউরেবিলিটি নিশ্চিত করে তা ব্যাখ্যা করা।",
-        en: "Explain how Write-Ahead Logs (WAL), checksums, and compaction guarantee crash-safe durability.",
+        bn: "MVCC স্ন্যাপশট আইসোলেশন, ডার্টি রিড, ফ্যান্টম, রাইট-স্কিউ এবং সিরিয়ালাইজেবিলিটি (2PL/SSI) ট্রেড-অফ শনাক্ত ও প্রতিরোধ করা।",
+        en: "Diagnose and prevent concurrency anomalies across Read Committed, MVCC Snapshot Isolation, 2PL, and Serializable (SSI) transactions.",
       },
       {
-        bn: "Consistent Hashing রিং দিয়ে হট-কি এড়িয়ে হরাইজন্টাল ডেটাবেস শার্ডিং ডিজাইন করা।",
-        en: "Design horizontal database sharding schemes using consistent hashing with minimal rebalancing.",
+        bn: "লিডার-ফলোয়ার রেপ্লিকেশন ল্যাগ, লিডারলেস কোরাম (`W + R > N`), পার্টিশনিং ও Consistent Hashing দিয়ে হট-স্পটমুক্ত স্কেলিং ডিজাইন করা।",
+        en: "Design leader-follower and quorum (`W + R > N`) replication, partitioning, and consistent hashing rings without hot spots.",
       },
     ],
     prerequisites: {
@@ -560,30 +560,59 @@ export const COURSES: CourseDef[] = [
       {
         id: "databases-sql-mod-1",
         order: 1,
-        badge: "MODULE 1 · QUERY & STORAGE ENGINES",
+        badge: "MODULE 1 · DATA FOUNDATIONS & MODELS",
         title: {
-          bn: "কোয়েরি এক্সিকিউশন ও স্টোরেজ ইঞ্জিন ইন্টারনালস",
-          en: "Query Execution & Storage Engine Internals",
+          bn: "ডেটা সিস্টেম ফাউন্ডেশন, মডেল ও এনকোডিং",
+          en: "Data Systems Foundations, Models & Encoding",
         },
         subtitle: {
-          bn: "EF Core ও SQL ইনডেক্স টিউনিং, N+1 সমাধান, B-Tree বনাম LSM-Tree এবং ক্র্যাশ-সেফ WAL।",
-          en: "EF Core & SQL index tuning, killing N+1 queries, B-Tree vs LSM-Tree, and crash-safe WAL.",
+          bn: "রিলায়েবিলিটি, স্কেলেবিলিটি, মেইনটেইনেবিলিটি, রিলেশনাল বনাম ডকুমেন্ট/গ্রাফ মডেল এবং স্কিমা ইভোলিউশন (JSON/Protobuf/Avro)।",
+          en: "Reliability, scalability, maintainability, relational vs document/graph models, and schema evolution (JSON/Protobuf/Avro).",
         },
-        lessonSlugs: ["efcore-sql-query-tuning", "btree-vs-lsm-wal"],
+        books: "Designing Data-Intensive Applications (Ch. 1, 2, 4)",
+        lessonSlugs: [
+          "ddia-foundations-reliability-scalability",
+          "ddia-data-models-encoding-evolution",
+        ],
       },
       {
         id: "databases-sql-mod-2",
         order: 2,
-        badge: "MODULE 2 · DISTRIBUTED PARTITIONING",
+        badge: "MODULE 2 · STORAGE ENGINES & RECOVERY",
         title: {
-          bn: "ডিস্ট্রিবিউটেড পার্টিশনিং ও শার্ডিং",
-          en: "Distributed Partitioning & Sharding",
+          bn: "স্টোরেজ ইঞ্জিন, পেজ লেআউট, WAL ও কোয়েরি টিউনিং",
+          en: "Storage Engines, Page Layout, WAL & Query Tuning",
         },
         subtitle: {
-          bn: "Consistent Hashing ও ভার্চুয়াল নোড দিয়ে মাল্টি-নোড স্টোরেজ স্কেলিং।",
-          en: "Scaling multi-node storage with consistent hashing rings and virtual nodes.",
+          bn: "B-Tree বনাম LSM-Tree, স্লটেড পেজ ও B-Tree স্প্লিট, ARIES WAL ক্র্যাশ রিকভারি/কম্প্যাকশন এবং EF Core/SQL ইনডেক্স টিউনিং।",
+          en: "B-Tree vs LSM-Tree, slotted pages & B-Tree splits, ARIES WAL recovery/compaction, and EF Core/SQL index tuning.",
         },
-        lessonSlugs: ["consistent-hashing-ring"],
+        books: "Database Internals (Ch. 1–7) · Designing Data-Intensive Applications (Ch. 3)",
+        lessonSlugs: [
+          "btree-vs-lsm-wal",
+          "db-slotted-pages-btree-splits",
+          "db-wal-recovery-aries-compaction",
+          "efcore-sql-query-tuning",
+        ],
+      },
+      {
+        id: "databases-sql-mod-3",
+        order: 3,
+        badge: "MODULE 3 · TRANSACTIONS & DISTRIBUTED DATA",
+        title: {
+          bn: "ট্রানজ্যাকশন, MVCC, রেপ্লিকেশন ও শার্ডিং",
+          en: "Transactions, MVCC, Replication & Sharding",
+        },
+        subtitle: {
+          bn: "ACID, MVCC স্ন্যাপশট আইসোলেশন ও রাইট-স্কিউ, লিডার/কোরাম রেপ্লিকেশন, পার্টিশনিং এবং Consistent Hashing রিং।",
+          en: "ACID, MVCC snapshot isolation & write skew, leader/quorum replication, partitioning, and consistent hashing rings.",
+        },
+        books: "Designing Data-Intensive Applications (Ch. 5, 6, 7) · Database Internals (Ch. 5, 8–10)",
+        lessonSlugs: [
+          "ddia-transactions-mvcc-isolation",
+          "ddia-replication-partitioning-sharding",
+          "consistent-hashing-ring",
+        ],
       },
     ],
     relatedProjectSlugs: ["mini-kv-wal-engine"],

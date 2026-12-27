@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { CheckCircle2, XCircle, Trophy } from "lucide-react";
+import { CheckCircle2, XCircle, Trophy, RotateCcw } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import type { QuizQuestion } from "@/types/content";
 import { RichText } from "./RichText";
@@ -13,12 +13,13 @@ export function QuizCard({
   lessonSlug: string;
   questions: QuizQuestion[];
 }) {
-  const { lang, markLessonComplete } = useApp();
+  const { lang, markLessonComplete, recordQuizResult } = useApp();
   const [answers, setAnswers] = useState<Record<string, number>>({});
 
   const handleSelect = (q: QuizQuestion, idx: number) => {
     const next = { ...answers, [q.id]: idx };
     setAnswers(next);
+    recordQuizResult(q, lessonSlug, idx === q.correctIndex);
     const allCorrect = questions.every((item) => next[item.id] === item.correctIndex);
     if (allCorrect) markLessonComplete(lessonSlug);
   };
@@ -69,15 +70,27 @@ export function QuizCard({
             </div>
 
             {answered && (
-              <div
-                className={`mt-3 flex items-start gap-2 rounded-xl p-3 text-xs font-medium leading-relaxed ${
-                  isCorrect
-                    ? "bg-emerald-500/10 text-emerald-800 dark:text-emerald-200"
-                    : "bg-amber-500/10 text-amber-800 dark:text-amber-200"
-                }`}
-              >
-                {isCorrect ? <Trophy className="mt-0.5 h-4 w-4 shrink-0" /> : null}
-                <span><RichText text={q.explanation[lang]} /></span>
+              <div className="mt-3 space-y-2">
+                <div
+                  className={`flex items-start gap-2 rounded-xl p-3 text-xs font-medium leading-relaxed ${
+                    isCorrect
+                      ? "bg-emerald-500/10 text-emerald-800 dark:text-emerald-200"
+                      : "bg-amber-500/10 text-amber-800 dark:text-amber-200"
+                  }`}
+                >
+                  {isCorrect ? <Trophy className="mt-0.5 h-4 w-4 shrink-0" /> : null}
+                  <span><RichText text={q.explanation[lang]} /></span>
+                </div>
+                {!isCorrect && (
+                  <div className="inline-flex items-center gap-1.5 rounded-full border border-violet-500/30 bg-violet-500/10 px-3 py-1 text-[11px] font-semibold text-violet-700 dark:text-violet-300">
+                    <RotateCcw className="h-3 w-3 shrink-0" />
+                    <span>
+                      {lang === "bn"
+                        ? "Spaced Repetition রিভিউ কিউতে যুক্ত হয়েছে"
+                        : "Added to Spaced Repetition review queue"}
+                    </span>
+                  </div>
+                )}
               </div>
             )}
           </div>

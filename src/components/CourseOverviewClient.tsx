@@ -32,7 +32,7 @@ import {
 } from "@/data/courses";
 import { ALL_LESSONS } from "@/data/lessons";
 import { PORTFOLIO_PROJECTS } from "@/data/projects";
-import type { CourseDef, CourseLevel, LessonData } from "@/types/content";
+import type { CourseDef, CourseLevel, CourseModule, Lang, LessonData } from "@/types/content";
 import { RichText } from "./RichText";
 
 const LESSON_MAP = new Map<string, LessonData>(
@@ -55,6 +55,54 @@ const TIER_PILL_CLS: Record<string, string> = {
   Practitioner: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
   Expert: "bg-violet-500/15 text-violet-700 dark:text-violet-300",
 };
+
+function localizeCourseLevel(level: CourseLevel, lang: Lang): string {
+  if (lang === "en") return level;
+  switch (level) {
+    case "Zero → Top 1%":
+      return "শূন্য → টপ ১%";
+    case "Beginner":
+      return "বিগিনার";
+    case "Intermediate":
+      return "ইন্টারমিডিয়েট";
+    case "Advanced":
+      return "অ্যাডভান্সড";
+    default:
+      return level;
+  }
+}
+
+function localizeProjectTier(tier: string, lang: Lang): string {
+  if (lang === "en") return tier;
+  switch (tier) {
+    case "Apprentice":
+      return "শিক্ষানবিশ";
+    case "Practitioner":
+      return "প্র্যাকটিশনার";
+    case "Expert":
+      return "এক্সপার্ট";
+    default:
+      return tier;
+  }
+}
+
+function localizeModuleBadge(mod: CourseModule, lang: Lang): string {
+  if (lang === "en") return mod.badge;
+  const tierMatch = mod.badge.match(/TIER\s+(\d+)/i);
+  if (tierMatch) {
+    const tierNum = Number(tierMatch[1]);
+    const tierDesc: Record<number, string> = {
+      0: "শুরু",
+      1: "মূল ভিত্তি",
+      2: "মধ্যম স্তর",
+      3: "সিস্টেমস ও প্র্যাকটিক্যাল",
+      4: "টপ ১% মাস্টারি",
+    };
+    const suffix = tierDesc[tierNum] ? ` · ${tierDesc[tierNum]}` : "";
+    return `টিয়ার ${tierNum}${suffix}`;
+  }
+  return `মডিউল ${mod.order}`;
+}
 
 interface CourseOverviewClientProps {
   course: CourseDef;
@@ -209,13 +257,13 @@ export function CourseOverviewClient({ course }: CourseOverviewClientProps) {
     "bg-[var(--surface-alt)] text-[var(--text-muted)] border-[var(--border)]";
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-8 space-y-8">
+    <div className="mx-auto max-w-6xl px-4 py-5 sm:px-8 sm:py-8 space-y-7 sm:space-y-8">
       {/* Educative-style Hero Section */}
-      <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm sm:p-8">
+      <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm sm:p-8">
         {/* Breadcrumb */}
         <nav
-          aria-label="Breadcrumb"
-          className="mb-4 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[var(--text-muted)]"
+          aria-label={lang === "bn" ? "ব্রেডক্রাম্ব" : "Breadcrumb"}
+          className="mb-3 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[var(--text-muted)] sm:mb-4"
         >
           <Link
             href="/courses"
@@ -224,89 +272,105 @@ export function CourseOverviewClient({ course }: CourseOverviewClientProps) {
             {lang === "bn" ? "কোর্স ক্যাটালগ" : "Courses"}
           </Link>
           <ChevronRight className="h-3.5 w-3.5 opacity-60" />
-          <span className="text-[var(--text)]">{course.shortTitle}</span>
+          <span className="text-[var(--text)]">
+            {lang === "bn" ? course.title.bn : course.shortTitle}
+          </span>
         </nav>
 
-        <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
-          {/* Left: Course Info & 5-Stat Strip */}
-          <div className="space-y-4 lg:col-span-8">
+        <div className="grid gap-4 sm:gap-6 lg:grid-cols-12 lg:items-start">
+          {/* Left: Course Info & Responsive KPI Strip */}
+          <div className="space-y-3 sm:space-y-4 lg:col-span-8">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1 rounded bg-teal-500/15 px-2 py-0.5 font-mono-code text-[10px] font-bold tracking-wider text-teal-700 dark:text-teal-300">
                 <GraduationCap className="h-3 w-3" />
-                INTERACTIVE COURSE
+                {lang === "bn" ? "ইন্টারঅ্যাক্টিভ কোর্স" : "INTERACTIVE COURSE"}
               </span>
               <span className="rounded bg-emerald-500/15 px-2 py-0.5 font-mono-code text-[10px] font-bold tracking-wider text-emerald-700 dark:text-emerald-300">
-                FREE
+                {lang === "bn" ? "ফ্রি" : "FREE"}
               </span>
               <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${levelCls}`}>
-                {course.level}
+                {localizeCourseLevel(course.level, lang)}
               </span>
             </div>
 
-            <h1 className="text-2xl font-extrabold tracking-tight sm:text-4xl">
+            <h1 className="text-xl font-extrabold tracking-tight sm:text-4xl">
               <RichText text={course.title[lang]} />
             </h1>
 
-            <p className="text-sm leading-relaxed text-[var(--text-muted)] sm:text-base">
+            <p className="text-xs leading-relaxed text-[var(--text-muted)] sm:text-base">
               <RichText text={course.description[lang]} />
             </p>
 
-            {/* 5-Stat Strip */}
-            <div className="grid grid-cols-2 gap-2.5 pt-2 sm:grid-cols-5">
-              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2.5">
-                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+            {/* Responsive KPI Strip: Compact inline pill strip on mobile (zero 2+2+1 orphan), 5-col grid on sm+ */}
+            <div className="flex flex-wrap gap-1.5 pt-1 sm:grid sm:grid-cols-5 sm:gap-2.5 sm:pt-2">
+              <div className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-2.5 py-1.5 sm:flex sm:flex-col sm:items-start sm:gap-1 sm:rounded-xl sm:px-3 sm:py-2.5">
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--text-muted)] sm:text-[10px] sm:font-bold sm:uppercase sm:tracking-wider">
                   <Layers className="h-3.5 w-3.5 text-teal-500" />
-                  {lang === "bn" ? "মডিউল" : "Modules"}
-                </div>
-                <div className="mt-1 font-mono-code text-base font-extrabold text-[var(--text)]">
+                  <span className="hidden sm:inline">{lang === "bn" ? "মডিউল" : "Modules"}</span>
+                </span>
+                <span className="font-mono-code text-xs font-extrabold text-[var(--text)] sm:text-base">
                   {stats.moduleCount}
-                </div>
+                  <span className="ml-1 font-sans text-[11px] font-semibold text-[var(--text-muted)] sm:hidden">
+                    {lang === "bn" ? "মডিউল" : "Modules"}
+                  </span>
+                </span>
               </div>
 
-              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2.5">
-                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+              <div className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-2.5 py-1.5 sm:flex sm:flex-col sm:items-start sm:gap-1 sm:rounded-xl sm:px-3 sm:py-2.5">
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--text-muted)] sm:text-[10px] sm:font-bold sm:uppercase sm:tracking-wider">
                   <BookOpen className="h-3.5 w-3.5 text-emerald-500" />
-                  {lang === "bn" ? "লেসন" : "Lessons"}
-                </div>
-                <div className="mt-1 font-mono-code text-base font-extrabold text-[var(--text)]">
+                  <span className="hidden sm:inline">{lang === "bn" ? "লেসন" : "Lessons"}</span>
+                </span>
+                <span className="font-mono-code text-xs font-extrabold text-[var(--text)] sm:text-base">
                   {stats.lessonCount}
-                </div>
+                  <span className="ml-1 font-sans text-[11px] font-semibold text-[var(--text-muted)] sm:hidden">
+                    {lang === "bn" ? "লেসন" : "Lessons"}
+                  </span>
+                </span>
               </div>
 
-              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2.5">
-                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+              <div className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-2.5 py-1.5 sm:flex sm:flex-col sm:items-start sm:gap-1 sm:rounded-xl sm:px-3 sm:py-2.5">
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--text-muted)] sm:text-[10px] sm:font-bold sm:uppercase sm:tracking-wider">
                   <Clock className="h-3.5 w-3.5 text-cyan-500" />
-                  {lang === "bn" ? "সময়" : "Est. Time"}
-                </div>
-                <div className="mt-1 font-mono-code text-base font-extrabold text-[var(--text)]">
+                  <span className="hidden sm:inline">{lang === "bn" ? "সময়" : "Est. Time"}</span>
+                </span>
+                <span className="font-mono-code text-xs font-extrabold text-[var(--text)] sm:text-base">
                   {formatCourseDuration(stats.totalMinutes, lang)}
-                </div>
+                </span>
               </div>
 
-              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2.5">
-                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+              <div className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-2.5 py-1.5 sm:flex sm:flex-col sm:items-start sm:gap-1 sm:rounded-xl sm:px-3 sm:py-2.5">
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--text-muted)] sm:text-[10px] sm:font-bold sm:uppercase sm:tracking-wider">
                   <Cpu className="h-3.5 w-3.5 text-violet-500" />
-                  {lang === "bn" ? "ভিজ্যুয়ালাইজার" : "Visualizers"}
-                </div>
-                <div className="mt-1 font-mono-code text-base font-extrabold text-[var(--text)]">
+                  <span className="hidden sm:inline">
+                    {lang === "bn" ? "ভিজ্যুয়ালাইজার" : "Visualizers"}
+                  </span>
+                </span>
+                <span className="font-mono-code text-xs font-extrabold text-[var(--text)] sm:text-base">
                   {stats.visualizerCount}
-                </div>
+                  <span className="ml-1 font-sans text-[11px] font-semibold text-[var(--text-muted)] sm:hidden">
+                    {lang === "bn" ? "ভিজ্যুয়ালাইজার" : "Viz"}
+                  </span>
+                </span>
               </div>
 
-              <div className="col-span-2 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2.5 sm:col-span-1">
-                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+              <div className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-2.5 py-1.5 sm:flex sm:flex-col sm:items-start sm:gap-1 sm:rounded-xl sm:px-3 sm:py-2.5">
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--text-muted)] sm:text-[10px] sm:font-bold sm:uppercase sm:tracking-wider">
                   <HelpCircle className="h-3.5 w-3.5 text-amber-500" />
-                  {lang === "bn" ? "কুইজ" : "Quizzes"}
-                </div>
-                <div className="mt-1 font-mono-code text-base font-extrabold text-[var(--text)]">
+                  <span className="hidden sm:inline">{lang === "bn" ? "কুইজ" : "Quizzes"}</span>
+                </span>
+                <span className="font-mono-code text-xs font-extrabold text-[var(--text)] sm:text-base">
                   {stats.quizCount}
-                </div>
+                  <span className="ml-1 font-sans text-[11px] font-semibold text-[var(--text-muted)] sm:hidden">
+                    {lang === "bn" ? "কুইজ" : "Quizzes"}
+                  </span>
+                </span>
               </div>
             </div>
           </div>
 
           {/* Right: Progress & Start/Continue Card */}
-          <div className="rounded-2xl border border-emerald-500/30 bg-[var(--surface-alt)] p-5 lg:col-span-4 space-y-4">
+          <div className="rounded-2xl border border-emerald-500/30 bg-[var(--surface-alt)] p-4 sm:p-5 lg:col-span-4 space-y-3 sm:space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
                 {lang === "bn" ? "তোমার অগ্রগতি" : "Your Progress"}
@@ -393,7 +457,7 @@ export function CourseOverviewClient({ course }: CourseOverviewClientProps) {
           <div className="space-y-2.5">
             <h2 className="flex items-center gap-2 text-lg font-extrabold">
               <BookMarked className="h-4 w-4 text-cyan-500" />
-              {lang === "bn" ? "পূর্বশর্ত (Prerequisites)" : "Prerequisites"}
+              {lang === "bn" ? "পূর্বশর্ত" : "Prerequisites"}
             </h2>
             <p className="text-sm leading-relaxed text-[var(--text-muted)]">
               <RichText text={course.prerequisites[lang]} />
@@ -426,7 +490,7 @@ export function CourseOverviewClient({ course }: CourseOverviewClientProps) {
         <div className="flex flex-col gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-xl font-extrabold">
-              {lang === "bn" ? "কোর্স সিলেবাস (Course Contents)" : "Course Contents"}
+              {lang === "bn" ? "কোর্স সিলেবাস" : "Course Contents"}
             </h2>
             <p className="mt-0.5 font-mono-code text-xs font-semibold text-[var(--text-muted)]">
               {stats.moduleCount}{" "}
@@ -510,7 +574,7 @@ export function CourseOverviewClient({ course }: CourseOverviewClientProps) {
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="font-mono-code text-[10px] font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">
-                            {mod.badge}
+                            {localizeModuleBadge(mod, lang)}
                           </span>
                           {mod.books && (
                             <span className="rounded bg-[var(--surface-alt)] px-1.5 py-0.5 font-mono-code text-[10px] font-semibold text-[var(--text-muted)]">
@@ -605,20 +669,22 @@ export function CourseOverviewClient({ course }: CourseOverviewClientProps) {
                                 <div className="flex flex-wrap items-center gap-1.5">
                                   {lesson.deepChapter && (
                                     <span className="rounded bg-violet-500/15 px-1.5 py-0.5 font-mono-code text-[10px] font-bold text-violet-700 dark:text-violet-300">
-                                      Deep
+                                      {lang === "bn" ? "ডিপ" : "Deep"}
                                     </span>
                                   )}
                                   <span className="rounded bg-cyan-500/15 px-1.5 py-0.5 font-mono-code text-[10px] font-bold text-cyan-700 dark:text-cyan-300">
-                                    Visualizer
+                                    {lang === "bn" ? "ভিজ্যুয়ালাইজার" : "Visualizer"}
                                   </span>
                                   {lesson.quiz.length > 0 && (
                                     <span className="rounded bg-amber-500/15 px-1.5 py-0.5 font-mono-code text-[10px] font-bold text-amber-700 dark:text-amber-300">
-                                      {lesson.quiz.length} Qs
+                                      {lang === "bn"
+                                        ? `${lesson.quiz.length} কুইজ`
+                                        : `${lesson.quiz.length} Qs`}
                                     </span>
                                   )}
                                   {lesson.deepChapter?.practicePrompt && (
                                     <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono-code text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
-                                      Practice
+                                      {lang === "bn" ? "প্র্যাকটিস" : "Practice"}
                                     </span>
                                   )}
                                 </div>
@@ -628,7 +694,9 @@ export function CourseOverviewClient({ course }: CourseOverviewClientProps) {
                             <div className="flex shrink-0 items-center justify-end gap-3 pl-8 sm:pl-0">
                               <span className="inline-flex items-center gap-1 font-mono-code text-xs font-semibold text-[var(--text-muted)]">
                                 <Clock className="h-3 w-3" />
-                                {lesson.readMinutes}m
+                                {lang === "bn"
+                                  ? `${lesson.readMinutes} মি.`
+                                  : `${lesson.readMinutes}m`}
                               </span>
                               <ArrowRight className="h-4 w-4 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5 group-hover:text-emerald-500" />
                             </div>
@@ -692,7 +760,7 @@ export function CourseOverviewClient({ course }: CourseOverviewClientProps) {
                         "bg-[var(--surface-alt)] text-[var(--text-muted)]"
                       }`}
                     >
-                      {project.tier}
+                      {localizeProjectTier(project.tier, lang)}
                     </span>
                     <span className="inline-flex items-center gap-1 font-mono-code text-[11px] font-semibold text-[var(--text-muted)]">
                       <Clock className="h-3 w-3" />
@@ -723,7 +791,7 @@ export function CourseOverviewClient({ course }: CourseOverviewClientProps) {
                   <div className="flex items-center justify-between text-xs font-bold text-violet-600 dark:text-violet-400">
                     <span className="inline-flex items-center gap-1 font-mono-code text-[10px] text-[var(--text-muted)]">
                       <Code2 className="h-3 w-3" />
-                      PORTFOLIO LAB
+                      {lang === "bn" ? "পোর্টফোলিও ল্যাব" : "PORTFOLIO LAB"}
                     </span>
                     <span className="inline-flex items-center gap-1 transition-transform group-hover:translate-x-0.5">
                       {lang === "bn" ? "প্রজেক্ট দেখো" : "View Project"}{" "}
