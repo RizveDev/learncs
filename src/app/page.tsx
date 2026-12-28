@@ -1,5 +1,7 @@
 import { HomeClient } from "@/components/HomeClient";
+import { buildHomeViewData } from "@/lib/home-view";
 
 export default function HomePage() {
-  return <HomeClient />;
+  const data = buildHomeViewData();
+  return <HomeClient data={data} />;
 }

@@ -3,7 +3,6 @@ import type {
   CourseDef,
   CourseGroup,
   CourseModule,
-  Lang,
   LessonData,
   LessonStatus,
 } from "@/types/content";
@@ -1140,24 +1139,4 @@ export function getResumeLessonSlug(
   return slugs[0];
 }
 
-const BN_DIGITS = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
-
-function toBnDigits(num: number): string {
-  return String(num).replace(/\d/g, (d) => BN_DIGITS[Number(d)] ?? d);
-}
-
-export function formatCourseDuration(minutes: number, lang: Lang): string {
-  const safeMinutes = Math.max(0, Math.round(minutes));
-  const hrs = Math.floor(safeMinutes / 60);
-  const mins = safeMinutes % 60;
-
-  if (hrs === 0) {
-    return lang === "bn" ? `${toBnDigits(mins)} মি.` : `${mins}m`;
-  }
-  if (mins === 0) {
-    return lang === "bn" ? `${toBnDigits(hrs)} ঘ.` : `${hrs}h`;
-  }
-  return lang === "bn"
-    ? `${toBnDigits(hrs)} ঘ. ${toBnDigits(mins)} মি.`
-    : `${hrs}h ${mins}m`;
-}
+export { formatCourseDuration } from "@/lib/format";

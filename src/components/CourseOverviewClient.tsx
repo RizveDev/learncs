@@ -12,12 +12,7 @@ import {
   Circle,
   Clock,
   Code2,
-  Cpu,
   FolderGit2,
-  GraduationCap,
-  HelpCircle,
-  Layers,
-  Play,
   Search,
   Sparkles,
   Terminal,
@@ -32,7 +27,13 @@ import {
 } from "@/data/courses";
 import { ALL_LESSONS } from "@/data/lessons";
 import { PORTFOLIO_PROJECTS } from "@/data/projects";
-import type { CourseDef, CourseLevel, CourseModule, Lang, LessonData } from "@/types/content";
+import type {
+  CourseDef,
+  CourseLevel,
+  CourseModule,
+  Lang,
+  LessonData,
+} from "@/types/content";
 import { RichText } from "./RichText";
 
 const LESSON_MAP = new Map<string, LessonData>(
@@ -41,19 +42,16 @@ const LESSON_MAP = new Map<string, LessonData>(
 
 const LEVEL_BADGE_CLS: Record<CourseLevel, string> = {
   "Zero → Top 1%":
-    "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
-  Beginner:
-    "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
-  Intermediate:
-    "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
-  Advanced:
-    "bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/30",
+    "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300",
+  Beginner: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300",
+  Intermediate: "bg-amber-500/12 text-amber-700 dark:text-amber-300",
+  Advanced: "bg-violet-500/12 text-violet-700 dark:text-violet-300",
 };
 
 const TIER_PILL_CLS: Record<string, string> = {
-  Apprentice: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
-  Practitioner: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
-  Expert: "bg-violet-500/15 text-violet-700 dark:text-violet-300",
+  Apprentice: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300",
+  Practitioner: "bg-amber-500/12 text-amber-700 dark:text-amber-300",
+  Expert: "bg-violet-500/12 text-violet-700 dark:text-violet-300",
 };
 
 function localizeCourseLevel(level: CourseLevel, lang: Lang): string {
@@ -134,28 +132,25 @@ export function CourseOverviewClient({ course }: CourseOverviewClientProps) {
       ? Math.round((doneCount / allCourseSlugs.length) * 100)
       : 0;
 
-  const isCompleted = allCourseSlugs.length > 0 && doneCount === allCourseSlugs.length;
+  const isCompleted =
+    allCourseSlugs.length > 0 && doneCount === allCourseSlugs.length;
   const isStarted = doneCount > 0 || hasLearning;
 
   const resumeSlug = useMemo(
-    () => getResumeLessonSlug(course, effectiveStatus) ?? allCourseSlugs[0] ?? "",
+    () =>
+      getResumeLessonSlug(course, effectiveStatus) ?? allCourseSlugs[0] ?? "",
     [course, effectiveStatus, allCourseSlugs],
   );
   const resumeLesson = LESSON_MAP.get(resumeSlug);
 
-  const defaultExpandedModuleId = useMemo(() => {
-    const found = course.modules.find((m) => m.lessonSlugs.includes(resumeSlug));
-    return found?.id ?? course.modules[0]?.id ?? "";
-  }, [course.modules, resumeSlug]);
-
-  // Track user-toggled module expansion; null means "follow defaultExpandedModuleId"
+  // Track user-toggled module expansion; null means all modules expanded cleanly by default
   const [expandedIds, setExpandedIds] = useState<Set<string> | null>(null);
   const [syllabusQuery, setSyllabusQuery] = useState("");
 
   const activeExpandedIds = useMemo(() => {
     if (expandedIds !== null) return expandedIds;
-    return defaultExpandedModuleId ? new Set([defaultExpandedModuleId]) : new Set<string>();
-  }, [expandedIds, defaultExpandedModuleId]);
+    return new Set(course.modules.map((m) => m.id));
+  }, [expandedIds, course.modules]);
 
   const allExpanded =
     course.modules.length > 0 &&
@@ -163,7 +158,7 @@ export function CourseOverviewClient({ course }: CourseOverviewClientProps) {
 
   const toggleModule = (modId: string) => {
     setExpandedIds((prev) => {
-      const next = new Set(prev ?? (defaultExpandedModuleId ? [defaultExpandedModuleId] : []));
+      const next = new Set(prev ?? course.modules.map((m) => m.id));
       if (next.has(modId)) next.delete(modId);
       else next.add(modId);
       return next;
@@ -210,25 +205,43 @@ export function CourseOverviewClient({ course }: CourseOverviewClientProps) {
             return data ? { lesson: data, number: `${mod.order}.${idx + 1}` } : null;
           })
           .filter(
-            (item): item is { lesson: LessonData; number: string } => item !== null,
+            (item): item is { lesson: LessonData; number: string } =>
+              item !== null,
           );
 
-        const modMinutes = lessons.reduce((acc, item) => acc + item.lesson.readMinutes, 0);
+        const modMinutes = lessons.reduce(
+          (acc, item) => acc + item.lesson.readMinutes,
+          0,
+        );
         const modDone = lessons.filter(
           (item) => effectiveStatus[item.lesson.slug] === "done",
         ).length;
 
         if (!q) {
-          return { mod, lessons, totalLessons: lessons.length, modMinutes, modDone };
+          return {
+            mod,
+            lessons,
+            totalLessons: lessons.length,
+            modMinutes,
+            modDone,
+          };
         }
 
-        const modHay = `${mod.badge} ${mod.title.bn} ${mod.title.en} ${mod.subtitle.bn} ${mod.subtitle.en} ${mod.books ?? ""}`.toLowerCase();
+        const modHay =
+          `${mod.badge} ${mod.title.bn} ${mod.title.en} ${mod.subtitle.bn} ${mod.subtitle.en} ${mod.books ?? ""}`.toLowerCase();
         if (modHay.includes(q)) {
-          return { mod, lessons, totalLessons: lessons.length, modMinutes, modDone };
+          return {
+            mod,
+            lessons,
+            totalLessons: lessons.length,
+            modMinutes,
+            modDone,
+          };
         }
 
         const matchingLessons = lessons.filter(({ lesson }) => {
-          const lHay = `${lesson.slug} ${lesson.title.bn} ${lesson.title.en} ${lesson.shortTitle.bn} ${lesson.shortTitle.en} ${lesson.summary.bn} ${lesson.summary.en}`.toLowerCase();
+          const lHay =
+            `${lesson.slug} ${lesson.title.bn} ${lesson.title.en} ${lesson.shortTitle.bn} ${lesson.shortTitle.en} ${lesson.summary.bn} ${lesson.summary.en}`.toLowerCase();
           return lHay.includes(q);
         });
 
@@ -254,197 +267,136 @@ export function CourseOverviewClient({ course }: CourseOverviewClientProps) {
 
   const levelCls =
     LEVEL_BADGE_CLS[course.level] ??
-    "bg-[var(--surface-alt)] text-[var(--text-muted)] border-[var(--border)]";
+    "bg-[var(--surface-alt)] text-[var(--text-muted)]";
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-5 sm:px-8 sm:py-8 space-y-7 sm:space-y-8">
-      {/* Educative-style Hero Section */}
-      <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm sm:p-8">
-        {/* Breadcrumb */}
+    <div className="w-full max-w-[1160px] px-5 py-8 sm:px-8 lg:px-12 space-y-10">
+      {/* Calm Editorial Hero (Zero nested stat-card clutter) */}
+      <header className="space-y-5">
         <nav
           aria-label={lang === "bn" ? "ব্রেডক্রাম্ব" : "Breadcrumb"}
-          className="mb-3 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[var(--text-muted)] sm:mb-4"
+          className="flex flex-wrap items-center gap-1.5 text-[13px] text-[var(--text-muted)]"
         >
           <Link
             href="/courses"
-            className="transition hover:text-emerald-600 dark:hover:text-emerald-400"
+            className="font-medium transition hover:text-emerald-600 dark:hover:text-emerald-400"
           >
-            {lang === "bn" ? "কোর্স ক্যাটালগ" : "Courses"}
+            {lang === "bn" ? "কোর্সসমূহ" : "Courses"}
           </Link>
           <ChevronRight className="h-3.5 w-3.5 opacity-60" />
-          <span className="text-[var(--text)]">
+          <span className="font-medium text-[var(--text)]">
             {lang === "bn" ? course.title.bn : course.shortTitle}
           </span>
         </nav>
 
-        <div className="grid gap-4 sm:gap-6 lg:grid-cols-12 lg:items-start">
-          {/* Left: Course Info & Responsive KPI Strip */}
-          <div className="space-y-3 sm:space-y-4 lg:col-span-8">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded bg-teal-500/15 px-2 py-0.5 font-mono-code text-[10px] font-bold tracking-wider text-teal-700 dark:text-teal-300">
-                <GraduationCap className="h-3 w-3" />
-                {lang === "bn" ? "ইন্টারঅ্যাক্টিভ কোর্স" : "INTERACTIVE COURSE"}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-md bg-emerald-500/12 px-2.5 py-0.5 text-[12px] font-semibold text-emerald-700 dark:text-emerald-300">
+            {lang === "bn" ? "ফ্রি ইন্টারঅ্যাক্টিভ কোর্স" : "Free Interactive Course"}
+          </span>
+          <span className={`rounded-md px-2.5 py-0.5 text-[12px] font-semibold ${levelCls}`}>
+            {localizeCourseLevel(course.level, lang)}
+          </span>
+        </div>
+
+        <h1 className="text-2xl sm:text-4xl font-bold leading-snug text-[var(--text)]">
+          <RichText text={course.title[lang]} />
+        </h1>
+
+        <p className="max-w-[68ch] text-[16px] leading-[1.8] text-[var(--text-muted)]">
+          <RichText text={course.description[lang]} />
+        </p>
+
+        {/* Single Clean Inline Metadata Strip (regular font for Bengali) */}
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[14px] text-[var(--text-muted)]">
+          <span className="font-semibold text-[var(--text)]">
+            {stats.moduleCount}{" "}
+            {lang === "bn" ? "মডিউল" : stats.moduleCount === 1 ? "Module" : "Modules"}
+          </span>
+          <span aria-hidden="true" className="opacity-40">·</span>
+          <span className="font-semibold text-[var(--text)]">
+            {stats.lessonCount}{" "}
+            {lang === "bn" ? "লেসন" : stats.lessonCount === 1 ? "Lesson" : "Lessons"}
+          </span>
+          <span aria-hidden="true" className="opacity-40">·</span>
+          <span>{formatCourseDuration(stats.totalMinutes, lang)}</span>
+          <span aria-hidden="true" className="opacity-40">·</span>
+          <span>
+            {stats.visualizerCount}{" "}
+            {lang === "bn"
+              ? "ভিজ্যুয়ালাইজার"
+              : stats.visualizerCount === 1
+                ? "Visualizer"
+                : "Visualizers"}
+          </span>
+          <span aria-hidden="true" className="opacity-40">·</span>
+          <span>
+            {stats.quizCount}{" "}
+            {lang === "bn" ? "কুইজ" : stats.quizCount === 1 ? "Quiz" : "Quizzes"}
+          </span>
+          {stats.deepCount > 0 && (
+            <>
+              <span aria-hidden="true" className="opacity-40">·</span>
+              <span>
+                {stats.deepCount}/{stats.lessonCount}{" "}
+                {lang === "bn" ? "ডিপ চ্যাপ্টার" : "Deep Chapters"}
               </span>
-              <span className="rounded bg-emerald-500/15 px-2 py-0.5 font-mono-code text-[10px] font-bold tracking-wider text-emerald-700 dark:text-emerald-300">
-                {lang === "bn" ? "ফ্রি" : "FREE"}
+            </>
+          )}
+        </div>
+
+        {/* Slim Progress Bar + Primary CTA */}
+        <div className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-center sm:gap-6">
+          {resumeSlug && (
+            <Link
+              href={`/lessons/${resumeSlug}?course=${course.slug}`}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-emerald-600 px-5 py-2.5 text-[15px] font-semibold text-white transition hover:bg-emerald-500"
+            >
+              <span className="truncate max-w-[260px] sm:max-w-none">
+                {isCompleted
+                  ? lang === "bn"
+                    ? "কোর্স রিভিউ করো »"
+                    : "Review Course »"
+                  : isStarted && resumeLesson
+                    ? lang === "bn"
+                      ? `চালিয়ে যাও: ${resumeLesson.shortTitle.bn} »`
+                      : `Continue: ${resumeLesson.shortTitle.en} »`
+                    : lang === "bn"
+                      ? "শেখা শুরু করো »"
+                      : "Start Learning »"}
               </span>
-              <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${levelCls}`}>
-                {localizeCourseLevel(course.level, lang)}
-              </span>
-            </div>
+            </Link>
+          )}
 
-            <h1 className="text-xl font-extrabold tracking-tight sm:text-4xl">
-              <RichText text={course.title[lang]} />
-            </h1>
-
-            <p className="text-xs leading-relaxed text-[var(--text-muted)] sm:text-base">
-              <RichText text={course.description[lang]} />
-            </p>
-
-            {/* Responsive KPI Strip: Compact inline pill strip on mobile (zero 2+2+1 orphan), 5-col grid on sm+ */}
-            <div className="flex flex-wrap gap-1.5 pt-1 sm:grid sm:grid-cols-5 sm:gap-2.5 sm:pt-2">
-              <div className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-2.5 py-1.5 sm:flex sm:flex-col sm:items-start sm:gap-1 sm:rounded-xl sm:px-3 sm:py-2.5">
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--text-muted)] sm:text-[10px] sm:font-bold sm:uppercase sm:tracking-wider">
-                  <Layers className="h-3.5 w-3.5 text-teal-500" />
-                  <span className="hidden sm:inline">{lang === "bn" ? "মডিউল" : "Modules"}</span>
-                </span>
-                <span className="font-mono-code text-xs font-extrabold text-[var(--text)] sm:text-base">
-                  {stats.moduleCount}
-                  <span className="ml-1 font-sans text-[11px] font-semibold text-[var(--text-muted)] sm:hidden">
-                    {lang === "bn" ? "মডিউল" : "Modules"}
-                  </span>
-                </span>
-              </div>
-
-              <div className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-2.5 py-1.5 sm:flex sm:flex-col sm:items-start sm:gap-1 sm:rounded-xl sm:px-3 sm:py-2.5">
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--text-muted)] sm:text-[10px] sm:font-bold sm:uppercase sm:tracking-wider">
-                  <BookOpen className="h-3.5 w-3.5 text-emerald-500" />
-                  <span className="hidden sm:inline">{lang === "bn" ? "লেসন" : "Lessons"}</span>
-                </span>
-                <span className="font-mono-code text-xs font-extrabold text-[var(--text)] sm:text-base">
-                  {stats.lessonCount}
-                  <span className="ml-1 font-sans text-[11px] font-semibold text-[var(--text-muted)] sm:hidden">
-                    {lang === "bn" ? "লেসন" : "Lessons"}
-                  </span>
-                </span>
-              </div>
-
-              <div className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-2.5 py-1.5 sm:flex sm:flex-col sm:items-start sm:gap-1 sm:rounded-xl sm:px-3 sm:py-2.5">
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--text-muted)] sm:text-[10px] sm:font-bold sm:uppercase sm:tracking-wider">
-                  <Clock className="h-3.5 w-3.5 text-cyan-500" />
-                  <span className="hidden sm:inline">{lang === "bn" ? "সময়" : "Est. Time"}</span>
-                </span>
-                <span className="font-mono-code text-xs font-extrabold text-[var(--text)] sm:text-base">
-                  {formatCourseDuration(stats.totalMinutes, lang)}
-                </span>
-              </div>
-
-              <div className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-2.5 py-1.5 sm:flex sm:flex-col sm:items-start sm:gap-1 sm:rounded-xl sm:px-3 sm:py-2.5">
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--text-muted)] sm:text-[10px] sm:font-bold sm:uppercase sm:tracking-wider">
-                  <Cpu className="h-3.5 w-3.5 text-violet-500" />
-                  <span className="hidden sm:inline">
-                    {lang === "bn" ? "ভিজ্যুয়ালাইজার" : "Visualizers"}
-                  </span>
-                </span>
-                <span className="font-mono-code text-xs font-extrabold text-[var(--text)] sm:text-base">
-                  {stats.visualizerCount}
-                  <span className="ml-1 font-sans text-[11px] font-semibold text-[var(--text-muted)] sm:hidden">
-                    {lang === "bn" ? "ভিজ্যুয়ালাইজার" : "Viz"}
-                  </span>
-                </span>
-              </div>
-
-              <div className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-2.5 py-1.5 sm:flex sm:flex-col sm:items-start sm:gap-1 sm:rounded-xl sm:px-3 sm:py-2.5">
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--text-muted)] sm:text-[10px] sm:font-bold sm:uppercase sm:tracking-wider">
-                  <HelpCircle className="h-3.5 w-3.5 text-amber-500" />
-                  <span className="hidden sm:inline">{lang === "bn" ? "কুইজ" : "Quizzes"}</span>
-                </span>
-                <span className="font-mono-code text-xs font-extrabold text-[var(--text)] sm:text-base">
-                  {stats.quizCount}
-                  <span className="ml-1 font-sans text-[11px] font-semibold text-[var(--text-muted)] sm:hidden">
-                    {lang === "bn" ? "কুইজ" : "Quizzes"}
-                  </span>
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Right: Progress & Start/Continue Card */}
-          <div className="rounded-2xl border border-emerald-500/30 bg-[var(--surface-alt)] p-4 sm:p-5 lg:col-span-4 space-y-3 sm:space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
-                {lang === "bn" ? "তোমার অগ্রগতি" : "Your Progress"}
-              </span>
-              <span className="font-mono-code text-xs font-extrabold text-emerald-600 dark:text-emerald-400">
-                {doneCount}/{allCourseSlugs.length} · {pct}%
-              </span>
-            </div>
-
-            <div className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--surface)]">
+          <div className="flex flex-1 max-w-sm items-center gap-3">
+            <div className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--surface-alt)]">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-300"
+                className="h-full rounded-full bg-emerald-500 transition-all duration-300"
                 style={{ width: `${pct}%` }}
               />
             </div>
-
-            <p className="text-xs leading-relaxed text-[var(--text-muted)]">
-              {isCompleted
-                ? lang === "bn"
-                  ? "অভিনন্দন! এই কোর্সের সব লেসন সম্পন্ন হয়েছে। যেকোনো লেসন আবার রিভিউ করতে পারো।"
-                  : "Congratulations! You've completed every lesson in this course. Revisit any lesson anytime."
-                : isStarted
-                ? lang === "bn"
-                  ? `আরও ${allCourseSlugs.length - doneCount}টি লেসন বাকি আছে। যেখান থেকে থেমেছিলে সেখান থেকেই শুরু করো।`
-                  : `${allCourseSlugs.length - doneCount} lessons remaining. Pick up right where you left off.`
-                : lang === "bn"
-                ? "ভিডিও স্ক্রাবিং ছাড়াই সরাসরি প্রথম ইন্টারঅ্যাক্টিভ লেসন দিয়ে শুরু করো।"
-                : "Jump straight into the first interactive lesson with live visualizers and quizzes."}
-            </p>
-
-            {resumeSlug && (
-              <Link
-                href={`/lessons/${resumeSlug}?course=${course.slug}`}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-center text-sm font-extrabold text-white shadow-sm transition hover:bg-emerald-500"
-              >
-                <Play className="h-4 w-4 shrink-0 fill-current" />
-                <span className="truncate">
-                  {isCompleted
-                    ? lang === "bn"
-                      ? "কোর্স রিভিউ করো"
-                      : "Review Course"
-                    : isStarted && resumeLesson
-                    ? lang === "bn"
-                      ? `চালিয়ে যাও: ${resumeLesson.shortTitle.bn}`
-                      : `Continue: ${resumeLesson.shortTitle.en}`
-                    : lang === "bn"
-                    ? "কোর্স শুরু করো"
-                    : "Start Course"}
-                </span>
-                <ArrowRight className="h-4 w-4 shrink-0" />
-              </Link>
-            )}
-
-            <div className="flex items-center justify-between border-t border-[var(--border)] pt-3 text-[11px] font-semibold text-[var(--text-muted)]">
-              <span>{lang === "bn" ? "ডিপ চ্যাপ্টার" : "Deep Chapters"}</span>
-              <span className="font-mono-code font-bold text-[var(--text)]">
-                {stats.deepCount}/{stats.lessonCount}
-              </span>
-            </div>
+            <span className="shrink-0 text-[13px] font-semibold tabular-nums text-[var(--text-muted)]">
+              {doneCount}/{allCourseSlugs.length} ({pct}%)
+            </span>
           </div>
         </div>
-      </section>
+      </header>
 
-      {/* What You'll Learn & Prerequisites (2-col grid) */}
-      <section className="grid gap-5 lg:grid-cols-12">
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 lg:col-span-7 space-y-4">
-          <h2 className="flex items-center gap-2 text-lg font-extrabold">
-            <Sparkles className="h-4 w-4 text-emerald-500" />
+      <hr className="border-[var(--border)]" />
+
+      {/* What You'll Learn (Clean subtle surface wash, zero double borders) */}
+      <section className="space-y-5">
+        <div className="rounded-xl bg-[var(--surface-alt)]/55 p-6 sm:p-7 space-y-4">
+          <h2 className="flex items-center gap-2 text-[22px] sm:text-[24px] font-bold leading-snug text-[var(--text)]">
+            <Sparkles className="h-5 w-5 text-emerald-500 shrink-0" />
             {lang === "bn" ? "এই কোর্সে যা শিখবে" : "What You'll Learn"}
           </h2>
-          <ul className="space-y-3">
+          <ul className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
             {course.outcomes.map((outcome, idx) => (
-              <li key={idx} className="flex items-start gap-2.5 text-sm leading-relaxed text-[var(--text)]">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
+              <li
+                key={idx}
+                className="flex items-start gap-2.5 text-[15px] leading-[1.7] text-[var(--text)]"
+              >
+                <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-emerald-500" />
                 <span>
                   <RichText text={outcome[lang]} />
                 </span>
@@ -453,29 +405,30 @@ export function CourseOverviewClient({ course }: CourseOverviewClientProps) {
           </ul>
         </div>
 
-        <div className="flex flex-col justify-between gap-5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 lg:col-span-5">
-          <div className="space-y-2.5">
-            <h2 className="flex items-center gap-2 text-lg font-extrabold">
-              <BookMarked className="h-4 w-4 text-cyan-500" />
+        {/* Compact Prerequisites & Source Books note */}
+        <div className="flex flex-col gap-4 px-1 md:flex-row md:items-start md:justify-between md:gap-10">
+          <div className="space-y-1 max-w-[60ch]">
+            <h3 className="flex items-center gap-1.5 text-[14px] font-semibold text-[var(--text)]">
+              <BookMarked className="h-4 w-4 text-cyan-500 shrink-0" />
               {lang === "bn" ? "পূর্বশর্ত" : "Prerequisites"}
-            </h2>
-            <p className="text-sm leading-relaxed text-[var(--text-muted)]">
+            </h3>
+            <p className="text-[14.5px] leading-[1.75] text-[var(--text-muted)]">
               <RichText text={course.prerequisites[lang]} />
             </p>
           </div>
 
           {sourceBooks.length > 0 && (
-            <div className="space-y-2.5 border-t border-[var(--border)] pt-4">
-              <h3 className="font-mono-code text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                {lang === "bn" ? "রেফারেন্স ও মূল বইসমূহ" : "Source Books & References"}
+            <div className="space-y-2 md:max-w-[42ch]">
+              <h3 className="text-[14px] font-semibold text-[var(--text)]">
+                {lang === "bn" ? "রেফারেন্স বইসমূহ" : "Source Books"}
               </h3>
               <div className="flex flex-wrap gap-1.5">
                 {sourceBooks.map((book) => (
                   <span
                     key={book}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-2.5 py-1 font-mono-code text-[11px] font-semibold text-[var(--text)]"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-[var(--surface-alt)] px-2.5 py-1 text-[12.5px] font-medium text-[var(--text-muted)]"
                   >
-                    <BookOpen className="h-3 w-3 text-teal-500" />
+                    <BookOpen className="h-3.5 w-3.5 text-teal-500 shrink-0" />
                     {book}
                   </span>
                 ))}
@@ -485,26 +438,27 @@ export function CourseOverviewClient({ course }: CourseOverviewClientProps) {
         </div>
       </section>
 
-      {/* Course Contents / Syllabus Accordion (Educative signature UX) */}
-      <section className="space-y-4">
-        <div className="flex flex-col gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:flex-row sm:items-center sm:justify-between">
+      <hr className="border-[var(--border)]" />
+
+      {/* Flat W3Schools-Style Organized Curriculum List */}
+      <section className="space-y-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 className="text-xl font-extrabold">
-              {lang === "bn" ? "কোর্স সিলেবাস" : "Course Contents"}
+            <h2 className="text-[22px] sm:text-[24px] font-bold leading-snug text-[var(--text)]">
+              {lang === "bn" ? "কোর্স সিলেবাস" : "Course Syllabus"}
             </h2>
-            <p className="mt-0.5 font-mono-code text-xs font-semibold text-[var(--text-muted)]">
+            <p className="mt-1 text-[14px] text-[var(--text-muted)]">
               {stats.moduleCount}{" "}
-              {lang === "bn" ? "মডিউল" : stats.moduleCount === 1 ? "Module" : "Modules"} ·{" "}
+              {lang === "bn" ? "মডিউল" : stats.moduleCount === 1 ? "module" : "modules"} ·{" "}
               {stats.lessonCount}{" "}
-              {lang === "bn" ? "লেসন" : stats.lessonCount === 1 ? "Lesson" : "Lessons"} ·{" "}
+              {lang === "bn" ? "লেসন" : stats.lessonCount === 1 ? "lesson" : "lessons"} ·{" "}
               {formatCourseDuration(stats.totalMinutes, lang)}
             </p>
           </div>
 
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            {/* Inline Syllabus Search */}
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
               <input
                 type="text"
                 value={syllabusQuery}
@@ -513,40 +467,39 @@ export function CourseOverviewClient({ course }: CourseOverviewClientProps) {
                   lang === "bn" ? "সিলেবাসে লেসন খুঁজো..." : "Filter syllabus..."
                 }
                 aria-label={lang === "bn" ? "সিলেবাস ফিল্টার" : "Filter syllabus"}
-                className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] py-2 pl-8 pr-8 text-xs text-[var(--text)] outline-none transition placeholder:text-[var(--text-muted)] focus:border-emerald-500 sm:w-56"
+                className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] py-2 pl-9 pr-8 text-[13.5px] text-[var(--text)] outline-none transition placeholder:text-[var(--text-muted)] focus:border-emerald-500 sm:w-60"
               />
               {syllabusQuery && (
                 <button
                   type="button"
                   onClick={() => setSyllabusQuery("")}
                   aria-label={lang === "bn" ? "ফিল্টার মুছো" : "Clear filter"}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
               )}
             </div>
 
-            {/* Expand All / Collapse All */}
             <button
               type="button"
               onClick={toggleExpandAll}
-              className="rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-3.5 py-2 text-xs font-bold text-[var(--text)] transition hover:border-emerald-500/60 hover:text-emerald-600 dark:hover:text-emerald-400 cursor-pointer"
+              className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-[13px] font-semibold text-[var(--text)] transition hover:border-emerald-500/60 hover:text-emerald-600 dark:hover:text-emerald-400 cursor-pointer whitespace-nowrap"
             >
               {allExpanded
                 ? lang === "bn"
                   ? "সব গুটিয়ে রাখো"
                   : "Collapse All"
                 : lang === "bn"
-                ? "সব খুলে দেখো"
-                : "Expand All"}
+                  ? "সব খুলে দেখো"
+                  : "Expand All"}
             </button>
           </div>
         </div>
 
-        {/* Collapsible Module Cards */}
+        {/* Flat Module Sections (NO card-inside-card boxes) */}
         {filteredModules.length > 0 ? (
-          <div className="space-y-3">
+          <div className="space-y-8">
             {filteredModules.map(({ mod, lessons, totalLessons, modMinutes, modDone }) => {
               const isSearching = syllabusQuery.trim().length > 0;
               const isOpen = isSearching || activeExpandedIds.has(mod.id);
@@ -555,77 +508,66 @@ export function CourseOverviewClient({ course }: CourseOverviewClientProps) {
               const modNum = String(mod.order).padStart(2, "0");
 
               return (
-                <div
-                  key={mod.id}
-                  className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm transition"
-                >
-                  {/* Module Header Button */}
+                <div key={mod.id} className="space-y-0">
+                  {/* Flat border-bottom module header */}
                   <button
                     type="button"
                     onClick={() => toggleModule(mod.id)}
                     aria-expanded={isOpen}
-                    className="flex w-full flex-col gap-3 p-5 text-left transition hover:bg-[var(--surface-alt)]/50 sm:flex-row sm:items-center sm:justify-between cursor-pointer"
+                    className="group flex w-full flex-col gap-2 border-b border-[var(--border)] pb-3 text-left transition hover:border-emerald-500/50 sm:flex-row sm:items-end sm:justify-between cursor-pointer"
                   >
-                    <div className="flex items-start gap-3.5">
-                      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 font-mono-code text-xs font-extrabold text-emerald-700 dark:text-emerald-300">
-                        {modNum}
-                      </span>
-
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono-code text-[10px] font-bold uppercase tracking-wider text-teal-600 dark:text-teal-400">
-                            {localizeModuleBadge(mod, lang)}
-                          </span>
-                          {mod.books && (
-                            <span className="rounded bg-[var(--surface-alt)] px-1.5 py-0.5 font-mono-code text-[10px] font-semibold text-[var(--text-muted)]">
-                              {mod.books}
-                            </span>
-                          )}
-                        </div>
-                        <h3 className="text-base font-extrabold text-[var(--text)]">
-                          <RichText text={mod.title[lang]} />
-                        </h3>
-                        <p className="text-xs leading-relaxed text-[var(--text-muted)]">
-                          <RichText text={mod.subtitle[lang]} />
-                        </p>
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2 text-[12.5px] font-medium text-[var(--text-muted)]">
+                        <span className="font-mono-code font-semibold text-emerald-600 dark:text-emerald-400">
+                          {modNum}
+                        </span>
+                        <span aria-hidden="true" className="opacity-40">·</span>
+                        <span>{localizeModuleBadge(mod, lang)}</span>
+                        {mod.books && (
+                          <>
+                            <span aria-hidden="true" className="opacity-40">·</span>
+                            <span className="truncate">{mod.books}</span>
+                          </>
+                        )}
                       </div>
+                      <h3 className="text-[18px] sm:text-[19px] font-semibold leading-snug text-[var(--text)] group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                        <RichText text={mod.title[lang]} />
+                      </h3>
+                      <p className="text-[14px] leading-relaxed text-[var(--text-muted)]">
+                        <RichText text={mod.subtitle[lang]} />
+                      </p>
                     </div>
 
-                    <div className="flex shrink-0 items-center justify-between gap-4 pl-11 sm:justify-end sm:pl-0">
-                      <div className="space-y-1 sm:w-32 sm:text-right">
-                        <div className="flex items-center gap-2 sm:justify-end">
-                          <span
-                            className={`rounded-full px-2 py-0.5 font-mono-code text-[10px] font-bold ${
-                              modDone === totalLessons && totalLessons > 0
-                                ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                                : "bg-[var(--surface-alt)] text-[var(--text-muted)]"
-                            }`}
-                          >
-                            {modDone}/{totalLessons} {lang === "bn" ? "সম্পন্ন" : "done"}
-                          </span>
-                          <span className="font-mono-code text-[11px] font-semibold text-[var(--text-muted)]">
-                            {formatCourseDuration(modMinutes, lang)}
-                          </span>
-                        </div>
-                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-alt)]">
+                    <div className="flex shrink-0 items-center gap-3.5 pt-1 sm:pt-0">
+                      <div className="flex items-center gap-2.5 text-[12.5px] text-[var(--text-muted)] tabular-nums">
+                        <span
+                          className={
+                            modDone === totalLessons && totalLessons > 0
+                              ? "font-semibold text-emerald-600 dark:text-emerald-400"
+                              : ""
+                          }
+                        >
+                          {modDone}/{totalLessons}
+                        </span>
+                        <div className="hidden sm:block h-1.5 w-16 overflow-hidden rounded-full bg-[var(--surface-alt)]">
                           <div
                             className="h-full rounded-full bg-emerald-500 transition-all duration-300"
                             style={{ width: `${modPct}%` }}
                           />
                         </div>
+                        <span>{formatCourseDuration(modMinutes, lang)}</span>
                       </div>
-
                       <ChevronDown
-                        className={`h-5 w-5 shrink-0 text-[var(--text-muted)] transition-transform duration-200 ${
+                        className={`h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform duration-200 ${
                           isOpen ? "rotate-180" : ""
                         }`}
                       />
                     </div>
                   </button>
 
-                  {/* Expanded Lesson Rows */}
+                  {/* Flat Single-Row Lesson List */}
                   {isOpen && (
-                    <div className="divide-y divide-[var(--border)] border-t border-[var(--border)] bg-[var(--surface-alt)]/30">
+                    <div className="divide-y divide-[var(--border)]/60">
                       {lessons.map(({ lesson, number }) => {
                         const st = effectiveStatus[lesson.slug];
                         const isResume = lesson.slug === resumeSlug && !isCompleted;
@@ -634,71 +576,63 @@ export function CourseOverviewClient({ course }: CourseOverviewClientProps) {
                           <Link
                             key={lesson.slug}
                             href={`/lessons/${lesson.slug}?course=${course.slug}`}
-                            className={`group flex flex-col gap-2.5 px-5 py-3.5 transition hover:bg-[var(--surface-alt)] sm:flex-row sm:items-center sm:justify-between ${
-                              isResume ? "bg-emerald-500/[0.04]" : ""
+                            className={`group flex items-center justify-between gap-4 rounded-md px-2.5 py-2.5 sm:px-3 transition hover:bg-[var(--surface-alt)]/75 ${
+                              isResume && isStarted
+                                ? "bg-emerald-500/[0.06]"
+                                : ""
                             }`}
                           >
-                            <div className="flex items-start gap-3">
-                              {/* Status Icon */}
-                              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center">
+                            <div className="flex min-w-0 items-center gap-3">
+                              <span className="flex h-4 w-4 shrink-0 items-center justify-center">
                                 {st === "done" ? (
                                   <CheckCircle2 className="h-4 w-4 text-emerald-500" />
                                 ) : st === "learning" ? (
-                                  <span className="h-2.5 w-2.5 rounded-full bg-amber-500 ring-4 ring-amber-500/20" />
+                                  <span className="h-2 w-2 rounded-full bg-amber-500 ring-4 ring-amber-500/20" />
                                 ) : (
-                                  <Circle className="h-4 w-4 text-[var(--text-muted)]/45" />
+                                  <Circle className="h-3.5 w-3.5 text-[var(--text-muted)]/40" />
                                 )}
                               </span>
 
-                              <div className="space-y-1">
-                                <div className="flex flex-wrap items-center gap-2">
-                                  <span className="font-mono-code text-[11px] font-bold text-[var(--text-muted)]">
-                                    {number}
-                                  </span>
-                                  <span className="text-sm font-bold text-[var(--text)] transition-colors group-hover:text-emerald-600 dark:group-hover:text-emerald-400">
-                                    <RichText text={lesson.title[lang]} />
-                                  </span>
-                                  {isResume && isStarted && (
-                                    <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 font-mono-code text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
-                                      {lang === "bn" ? "পরবর্তী" : "UP NEXT"}
-                                    </span>
-                                  )}
-                                </div>
+                              <span className="w-7 shrink-0 font-mono-code text-[12.5px] tabular-nums text-[var(--text-muted)]">
+                                {number}
+                              </span>
 
-                                {/* Educative-style Micro-badges */}
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                  {lesson.deepChapter && (
-                                    <span className="rounded bg-violet-500/15 px-1.5 py-0.5 font-mono-code text-[10px] font-bold text-violet-700 dark:text-violet-300">
-                                      {lang === "bn" ? "ডিপ" : "Deep"}
-                                    </span>
-                                  )}
-                                  <span className="rounded bg-cyan-500/15 px-1.5 py-0.5 font-mono-code text-[10px] font-bold text-cyan-700 dark:text-cyan-300">
-                                    {lang === "bn" ? "ভিজ্যুয়ালাইজার" : "Visualizer"}
-                                  </span>
-                                  {lesson.quiz.length > 0 && (
-                                    <span className="rounded bg-amber-500/15 px-1.5 py-0.5 font-mono-code text-[10px] font-bold text-amber-700 dark:text-amber-300">
-                                      {lang === "bn"
-                                        ? `${lesson.quiz.length} কুইজ`
-                                        : `${lesson.quiz.length} Qs`}
-                                    </span>
-                                  )}
-                                  {lesson.deepChapter?.practicePrompt && (
-                                    <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono-code text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
-                                      {lang === "bn" ? "প্র্যাকটিস" : "Practice"}
-                                    </span>
-                                  )}
-                                </div>
-                              </div>
+                              <span className="truncate text-[14.5px] font-medium text-[var(--text)] transition-colors group-hover:text-emerald-600 dark:group-hover:text-emerald-400">
+                                <RichText text={lesson.title[lang]} />
+                              </span>
+
+                              {isResume && isStarted && (
+                                <span className="hidden sm:inline-flex shrink-0 rounded bg-emerald-500/15 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                                  {lang === "bn" ? "পরবর্তী" : "Next"}
+                                </span>
+                              )}
                             </div>
 
-                            <div className="flex shrink-0 items-center justify-end gap-3 pl-8 sm:pl-0">
-                              <span className="inline-flex items-center gap-1 font-mono-code text-xs font-semibold text-[var(--text-muted)]">
-                                <Clock className="h-3 w-3" />
+                            <div className="flex shrink-0 items-center gap-2.5 text-[12.5px] text-[var(--text-muted)]">
+                              <div className="hidden md:flex items-center gap-1.5">
+                                {lesson.deepChapter && (
+                                  <span className="rounded bg-violet-500/10 px-1.5 py-0.5 text-[11.5px] font-medium text-violet-700 dark:text-violet-300">
+                                    {lang === "bn" ? "ডিপ" : "Deep"}
+                                  </span>
+                                )}
+                                <span className="rounded bg-cyan-500/10 px-1.5 py-0.5 text-[11.5px] font-medium text-cyan-700 dark:text-cyan-300">
+                                  {lang === "bn" ? "ভিজ্যুয়াল" : "Viz"}
+                                </span>
+                                {lesson.quiz.length > 0 && (
+                                  <span className="rounded bg-amber-500/10 px-1.5 py-0.5 text-[11.5px] font-medium text-amber-700 dark:text-amber-300 tabular-nums">
+                                    {lang === "bn"
+                                      ? `${lesson.quiz.length} কুইজ`
+                                      : `${lesson.quiz.length} Qs`}
+                                  </span>
+                                )}
+                              </div>
+
+                              <span className="inline-flex w-14 items-center justify-end gap-1 tabular-nums">
+                                <Clock className="h-3 w-3 opacity-70" />
                                 {lang === "bn"
                                   ? `${lesson.readMinutes} মি.`
                                   : `${lesson.readMinutes}m`}
                               </span>
-                              <ArrowRight className="h-4 w-4 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5 group-hover:text-emerald-500" />
                             </div>
                           </Link>
                         );
@@ -710,7 +644,7 @@ export function CourseOverviewClient({ course }: CourseOverviewClientProps) {
             })}
           </div>
         ) : (
-          <div className="rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)]/60 p-10 text-center text-sm text-[var(--text-muted)]">
+          <div className="rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface-alt)]/40 p-10 text-center text-[15px] text-[var(--text-muted)]">
             {lang === "bn"
               ? "এই সার্চে সিলেবাসের কোনো লেসন পাওয়া যায়নি।"
               : "No lessons in this syllabus match your search."}
@@ -718,27 +652,29 @@ export function CourseOverviewClient({ course }: CourseOverviewClientProps) {
         )}
       </section>
 
+      <hr className="border-[var(--border)]" />
+
       {/* Related Hands-On Projects & Practice */}
-      <section className="space-y-4">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="flex items-center gap-2 text-xl font-extrabold">
-              <FolderGit2 className="h-5 w-5 text-violet-500" />
+      <section className="space-y-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <h2 className="flex items-center gap-2 text-[22px] sm:text-[24px] font-bold leading-snug text-[var(--text)]">
+              <FolderGit2 className="h-5 w-5 text-violet-500 shrink-0" />
               {lang === "bn"
                 ? "হাতে-কলমে প্রজেক্ট ও প্র্যাকটিস"
-                : "Related Hands-On Projects & Practice"}
+                : "Related Projects & Practice"}
             </h2>
-            <p className="text-xs text-[var(--text-muted)]">
+            <p className="text-[14.5px] text-[var(--text-muted)]">
               {lang === "bn"
                 ? "শুধু পড়া নয় — এই কোর্সের জ্ঞান বাস্তব প্রজেক্ট ও ইন্টারঅ্যাক্টিভ প্র্যাকটিসে প্রয়োগ করো।"
-                : "Turn course concepts into portfolio-ready systems projects and interactive drills."}
+                : "Apply course concepts in portfolio-ready systems projects and interactive drills."}
             </p>
           </div>
           <Link
             href="/practice"
-            className="inline-flex items-center gap-1.5 self-start rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2 text-xs font-bold text-emerald-700 transition hover:bg-emerald-500/20 dark:text-emerald-300"
+            className="inline-flex items-center gap-1.5 self-start rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2 text-[13.5px] font-semibold text-emerald-700 transition hover:bg-emerald-500/20 dark:text-emerald-300"
           >
-            <Terminal className="h-3.5 w-3.5" />
+            <Terminal className="h-4 w-4" />
             {lang === "bn" ? "প্র্যাকটিস হাবে যাও" : "Open Practice Hub"}
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
@@ -750,48 +686,48 @@ export function CourseOverviewClient({ course }: CourseOverviewClientProps) {
               <Link
                 key={project.slug}
                 href="/projects"
-                className="group flex h-full flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-violet-500/60"
+                className="group flex h-full flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 transition hover:border-violet-500/60"
               >
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <span
-                      className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                      className={`rounded-md px-2 py-0.5 text-[12px] font-semibold ${
                         TIER_PILL_CLS[project.tier] ??
                         "bg-[var(--surface-alt)] text-[var(--text-muted)]"
                       }`}
                     >
                       {localizeProjectTier(project.tier, lang)}
                     </span>
-                    <span className="inline-flex items-center gap-1 font-mono-code text-[11px] font-semibold text-[var(--text-muted)]">
-                      <Clock className="h-3 w-3" />
+                    <span className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[var(--text-muted)] tabular-nums">
+                      <Clock className="h-3.5 w-3.5" />
                       {project.estimatedHours}
                     </span>
                   </div>
 
-                  <h3 className="text-sm font-extrabold leading-snug text-[var(--text)] group-hover:text-violet-600 dark:group-hover:text-violet-400">
+                  <h3 className="text-[16px] font-semibold leading-snug text-[var(--text)] group-hover:text-violet-600 dark:group-hover:text-violet-400">
                     <RichText text={project.title[lang]} />
                   </h3>
 
-                  <p className="line-clamp-2 text-xs leading-relaxed text-[var(--text-muted)]">
+                  <p className="line-clamp-2 text-[13.5px] leading-[1.65] text-[var(--text-muted)]">
                     <RichText text={project.tagline[lang]} />
                   </p>
                 </div>
 
-                <div className="mt-4 space-y-2.5 border-t border-[var(--border)] pt-3">
-                  <div className="flex flex-wrap gap-1">
+                <div className="mt-4 space-y-3 border-t border-[var(--border)] pt-3">
+                  <div className="flex flex-wrap gap-1.5">
                     {project.skills.slice(0, 4).map((skill) => (
                       <span
                         key={skill}
-                        className="rounded bg-[var(--surface-alt)] px-1.5 py-0.5 font-mono-code text-[10px] font-semibold text-[var(--text-muted)]"
+                        className="rounded bg-[var(--surface-alt)] px-1.5 py-0.5 font-mono-code text-[11px] font-medium text-[var(--text-muted)]"
                       >
                         {skill}
                       </span>
                     ))}
                   </div>
-                  <div className="flex items-center justify-between text-xs font-bold text-violet-600 dark:text-violet-400">
-                    <span className="inline-flex items-center gap-1 font-mono-code text-[10px] text-[var(--text-muted)]">
-                      <Code2 className="h-3 w-3" />
-                      {lang === "bn" ? "পোর্টফোলিও ল্যাব" : "PORTFOLIO LAB"}
+                  <div className="flex items-center justify-between text-[13px] font-semibold text-violet-600 dark:text-violet-400">
+                    <span className="inline-flex items-center gap-1 text-[12px] font-medium text-[var(--text-muted)]">
+                      <Code2 className="h-3.5 w-3.5" />
+                      {lang === "bn" ? "পোর্টফোলিও ল্যাব" : "Portfolio Lab"}
                     </span>
                     <span className="inline-flex items-center gap-1 transition-transform group-hover:translate-x-0.5">
                       {lang === "bn" ? "প্রজেক্ট দেখো" : "View Project"}{" "}

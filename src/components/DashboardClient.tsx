@@ -23,20 +23,35 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
-import type { ReviewItem } from "@/types/content";
-import { ALL_LESSONS } from "@/data/lessons";
-import { EXERCISES } from "@/data/exercises";
-import { ALL_PROBLEMS } from "@/data/problems";
-import { PORTFOLIO_PROJECTS } from "@/data/projects";
-import {
-  COURSES,
-  getCourseLessonSlugs,
-  getResumeLessonSlug,
-  resolveCourseContext,
-} from "@/data/courses";
+import type { LessonStatus, ReviewItem } from "@/types/content";
+import type { DashboardViewData } from "@/lib/dashboard-view";
 import { RichText } from "./RichText";
+import { SyncStatusBadge } from "./SyncStatusBadge";
+import { useToast } from "./ToastProvider";
 
-export function DashboardClient() {
+const BN_DIGITS = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+
+function toBnDigits(value: number): string {
+  return String(value).replace(/\d/g, (digit) => BN_DIGITS[Number(digit)] ?? digit);
+}
+
+function getResumeLessonSlugFromSlugs(
+  lessonSlugs: string[],
+  lessonStatus: Record<string, LessonStatus>
+): string | null {
+  if (lessonSlugs.length === 0) return null;
+  const learningSlug = lessonSlugs.find((slug) => lessonStatus[slug] === "learning");
+  if (learningSlug) return learningSlug;
+  const untouchedSlug = lessonSlugs.find(
+    (slug) => lessonStatus[slug] !== "done" && lessonStatus[slug] !== "skip"
+  );
+  if (untouchedSlug) return untouchedSlug;
+  const incompleteSlug = lessonSlugs.find((slug) => lessonStatus[slug] !== "done");
+  if (incompleteSlug) return incompleteSlug;
+  return lessonSlugs[0];
+}
+
+export function DashboardClient({ data }: { data: DashboardViewData }) {
   const {
     lang,
     lessonStatus,
@@ -61,8 +76,8 @@ export function DashboardClient() {
     mounted,
   } = useApp();
 
+  const { toast } = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
-  const [msg, setMsg] = useState("");
   const [reviewOffset, setReviewOffset] = useState(0);
   const [submittedReview, setSubmittedReview] = useState<{
     item: ReviewItem;
@@ -72,27 +87,24 @@ export function DashboardClient() {
     mastered: boolean;
   } | null>(null);
 
-  const tiers = ["Apprentice", "Practitioner", "Expert"] as const;
-  const tierStats = tiers.map((t) => {
-    const total = EXERCISES.filter((e) => e.tier === t).length;
+  const tierStats = data.exerciseTiers.map(({ tier, total }) => {
     const solved = mounted
-      ? EXERCISES.filter((e) => e.tier === t && solvedExercises.includes(e.id)).length
+      ? solvedExercises.filter((id) => data.exerciseTierById[id] === tier).length
       : 0;
-    return { tier: t, total, solved };
+    return { tier, total, solved };
   });
 
-  const arenaDifficulties = ["Easy", "Medium", "Hard"] as const;
-  const arenaStats = arenaDifficulties.map((d) => {
-    const total = ALL_PROBLEMS.filter((p) => p.difficulty === d).length;
+  const arenaStats = data.arenaDifficulties.map(({ difficulty, total }) => {
     const solved = mounted
-      ? ALL_PROBLEMS.filter((p) => p.difficulty === d && solvedProblems.includes(p.slug)).length
+      ? solvedProblems.filter((slug) => data.problemDifficultyBySlug[slug] === difficulty).length
       : 0;
-    return { difficulty: d, total, solved };
+    return { difficulty, total, solved };
   });
 
   const completedProjects = mounted
-    ? PORTFOLIO_PROJECTS.filter(
-        (p) => (projectChecklist[p.slug]?.length ?? 0) >= p.deliverables.length
+    ? data.projects.filter(
+        (project) =>
+          (projectChecklist[project.slug]?.length ?? 0) >= project.deliverableCount
       ).length
     : 0;
 
@@ -147,7 +159,7 @@ export function DashboardClient() {
   const solvedTriageCount = mounted ? solvedExercises.length : 0;
   const solvedArenaCount = mounted ? solvedProblems.length : 0;
   const totalSolvedPractice = solvedTriageCount + solvedArenaCount;
-  const totalPracticeItems = EXERCISES.length + ALL_PROBLEMS.length;
+  const totalPracticeItems = data.exercisesCount + data.problemsCount;
   const overallPct =
     totalPracticeItems > 0 ? Math.round((totalSolvedPractice / totalPracticeItems) * 100) : 0;
   const ringCirc = 2 * Math.PI * 50;
@@ -161,9 +173,9 @@ export function DashboardClient() {
   const displayCurrentStreak = hasActivity ? currentStreak : 0;
   const displayBestStreak = hasActivity ? bestStreak : 0;
 
-  // Course progress summary (all 12 courses)
-  const courseProgressList = COURSES.map((course) => {
-    const slugs = getCourseLessonSlugs(course);
+  // Course progress summary
+  const courseProgressList = data.courses.map((course) => {
+    const slugs = course.lessonSlugs;
     const done = mounted ? slugs.filter((s) => lessonStatus[s] === "done").length : 0;
     const learning = mounted ? slugs.filter((s) => lessonStatus[s] === "learning").length : 0;
     const pct = slugs.length > 0 ? Math.round((done / slugs.length) * 100) : 0;
@@ -175,30 +187,44 @@ export function DashboardClient() {
   const inProgressCourse = courseProgressList.find(
     (c) => (c.done > 0 || c.learning > 0) && c.done < c.total
   )?.course;
-  const osMemoryCourse = COURSES.find((c) => c.slug === "os-memory") ?? COURSES[0];
+  const osMemoryCourse = data.courses.find((c) => c.slug === "os-memory") ?? data.courses[0];
   const fallbackNextLesson =
-    ALL_LESSONS.find((l) => !completedLessons.includes(l.slug)) ?? ALL_LESSONS[0];
+    data.lessons.find((l) => !completedLessons.includes(l.slug)) ?? data.lessons[0];
 
   const targetCourse = inProgressCourse ?? osMemoryCourse;
   const targetCourseResumeSlug = targetCourse
-    ? getResumeLessonSlug(targetCourse, mounted ? lessonStatus : {})
+    ? getResumeLessonSlugFromSlugs(targetCourse.lessonSlugs, mounted ? lessonStatus : {})
     : null;
   const targetCourseLesson = targetCourseResumeSlug
-    ? ALL_LESSONS.find((l) => l.slug === targetCourseResumeSlug)
+    ? data.lessons.find((l) => l.slug === targetCourseResumeSlug)
     : undefined;
   const isTargetCourseFullyDone = targetCourse
-    ? getCourseLessonSlugs(targetCourse).every((s) => mounted && lessonStatus[s] === "done")
+    ? targetCourse.lessonSlugs.every((s) => mounted && lessonStatus[s] === "done")
     : false;
 
   const recommendedLesson =
     !isTargetCourseFullyDone && targetCourseLesson ? targetCourseLesson : fallbackNextLesson;
-  const recommendedContext = resolveCourseContext(
-    recommendedLesson.slug,
-    !isTargetCourseFullyDone ? targetCourse?.slug : undefined
-  );
-  const recommendedCourseSlug = recommendedContext?.course.slug ?? osMemoryCourse.slug;
-  const recommendedCourseTitle = recommendedContext?.course.shortTitle ?? osMemoryCourse.shortTitle;
+  const preferredCourse =
+    !isTargetCourseFullyDone &&
+    targetCourse &&
+    targetCourse.lessonSlugs.includes(recommendedLesson.slug)
+      ? targetCourse
+      : undefined;
+  const defaultCourse = data.lessonDefaultCourse[recommendedLesson.slug];
+  const recommendedCourse = preferredCourse ?? defaultCourse ?? osMemoryCourse;
+  const recommendedCourseSlug = recommendedCourse?.slug ?? "";
+  const recommendedCourseTitle = recommendedCourse?.shortTitle ?? "";
   const recommendedHref = `/lessons/${recommendedLesson.slug}?course=${recommendedCourseSlug}`;
+  const targetCourseDone = targetCourse
+    ? targetCourse.lessonSlugs.filter((s) => mounted && lessonStatus[s] === "done").length
+    : 0;
+  const targetCoursePct =
+    targetCourse && targetCourse.lessonSlugs.length > 0
+      ? Math.round((targetCourseDone / targetCourse.lessonSlugs.length) * 100)
+      : 0;
+  const allLessonsDone =
+    mounted && data.lessons.length > 0 && completedLessons.length >= data.lessons.length;
+  const dueReviewCount = mounted ? dueReviewItems.length : 0;
 
   // Build last 42 days (6 weeks) heatmap
   const days = Array.from({ length: 42 }).map((_, idx) => {
@@ -216,7 +242,8 @@ export function DashboardClient() {
     a.href = URL.createObjectURL(blob);
     a.download = `learncs-progress-${profile.username}.json`;
     a.click();
-    setMsg(lang === "bn" ? "ব্যাকআপ ডাউনলোড হয়েছে!" : "Backup downloaded!");
+    URL.revokeObjectURL(a.href);
+    toast(lang === "bn" ? "ব্যাকআপ ডাউনলোড হয়েছে!" : "Backup downloaded!", "success");
   };
 
   const handleImport = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -224,16 +251,18 @@ export function DashboardClient() {
     if (!f) return;
     f.text().then((raw) => {
       const ok = importProgressJson(raw);
-      setMsg(
+      toast(
         ok
           ? lang === "bn"
             ? "প্রগ্রেস রিস্টোর সফল!"
             : "Progress restored!"
           : lang === "bn"
             ? "ভুল JSON ফাইল।"
-            : "Invalid JSON file."
+            : "Invalid JSON file.",
+        ok ? "success" : "error"
       );
     });
+    e.target.value = "";
   };
 
   const kpiCards = [
@@ -241,24 +270,24 @@ export function DashboardClient() {
       icon: BookOpen,
       color: "text-emerald-500",
       label: { bn: "সম্পন্ন লেসন", en: "Lessons Done" },
-      val: `${mounted ? completedLessons.length : 0} / ${ALL_LESSONS.length}`,
+      val: `${mounted ? completedLessons.length : 0} / ${data.lessons.length}`,
       sub:
         lang === "bn"
-          ? `${activeCoursesCount}/${COURSES.length} কোর্স সক্রিয়`
-          : `${activeCoursesCount}/${COURSES.length} courses started`,
+          ? `${activeCoursesCount}/${data.courses.length} কোর্স সক্রিয়`
+          : `${activeCoursesCount}/${data.courses.length} courses started`,
     },
     {
       icon: Trophy,
       color: "text-amber-500",
       label: { bn: "প্র্যাকটিস ও Arena সমাধান", en: "Practice & Arena Solved" },
       val: `${totalSolvedPractice} / ${totalPracticeItems}`,
-      sub: `Arena: ${solvedArenaCount}/${ALL_PROBLEMS.length} · Triage: ${solvedTriageCount}/${EXERCISES.length}`,
+      sub: `Arena: ${solvedArenaCount}/${data.problemsCount} · Triage: ${solvedTriageCount}/${data.exercisesCount}`,
     },
     {
       icon: FolderGit2,
       color: "text-violet-500",
       label: { bn: "পোর্টফোলিও প্রজেক্ট", en: "Portfolio Projects" },
-      val: `${completedProjects} / ${PORTFOLIO_PROJECTS.length}`,
+      val: `${completedProjects} / ${data.projectsCount}`,
       sub:
         lang === "bn"
           ? "গিটহাব ডেলিভারেবল চেকলিস্ট"
@@ -279,8 +308,8 @@ export function DashboardClient() {
       icon: ShieldAlert,
       color: "text-cyan-500",
       label: { bn: "Principal War-Room ও ADR", en: "Principal War-Room & ADR" },
-      val: `${principalDoneCount} / 10`,
-      sub: `War-Rooms: ${warRoomDoneCount}/6 · ADRs: ${adrDoneCount}/4`,
+      val: `${principalDoneCount} / ${data.warRoomsCount + data.adrLabsCount}`,
+      sub: `War-Rooms: ${warRoomDoneCount}/${data.warRoomsCount} · ADRs: ${adrDoneCount}/${data.adrLabsCount}`,
       href: "/practice?mode=principal",
     },
   ];
@@ -300,6 +329,7 @@ export function DashboardClient() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <SyncStatusBadge />
           {authEnabled && !user && (
             <Link
               href="/auth"
@@ -332,7 +362,13 @@ export function DashboardClient() {
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono-code text-[10px] font-bold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">
               <Clock className="h-3 w-3" />
-              {lang === "bn" ? "পরবর্তী ১৫ মিনিটের ধাপ" : "Recommended Next 15-Min Step"}
+              {allLessonsDone
+                ? lang === "bn"
+                  ? "সব লেসন সম্পন্ন — রিভিউ ও প্র্যাকটিস চালিয়ে যাও"
+                  : "All lessons done — review & practice"
+                : lang === "bn"
+                  ? "পরবর্তী ১৫ মিনিটের ধাপ"
+                  : "Recommended Next 15-Min Step"}
             </span>
             <Link
               href={`/courses/${recommendedCourseSlug}`}
@@ -347,9 +383,39 @@ export function DashboardClient() {
           <p className="text-xs text-[var(--text-muted)] line-clamp-2">
             <RichText text={recommendedLesson.summary[lang]} />
           </p>
+          {targetCourse && (
+            <div className="flex items-center gap-2 pt-1">
+              <div className="h-1.5 w-32 overflow-hidden rounded-full bg-[var(--border)]">
+                <div
+                  className="h-full rounded-full bg-emerald-500 transition-all"
+                  style={{ width: `${targetCoursePct}%` }}
+                />
+              </div>
+              <span className="font-mono-code text-[10px] font-bold text-[var(--text-muted)]">
+                {targetCourseDone}/{targetCourse.lessonSlugs.length}{" "}
+                {lang === "bn" ? "লেসন" : "lessons"}
+              </span>
+            </div>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {dueReviewCount > 0 && (
+            <Link
+              href="#review-section"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-violet-500/40 bg-violet-500/10 px-3.5 py-2.5 text-xs font-bold text-violet-700 transition hover:border-violet-500 dark:text-violet-300"
+            >
+              <Brain className="h-3.5 w-3.5" />
+              {lang === "bn" ? `রিভিউ করো (${dueReviewCount})` : `Review due (${dueReviewCount})`}
+            </Link>
+          )}
+          <Link
+            href="/practice?mode=arena"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-3.5 py-2.5 text-xs font-bold text-[var(--text-muted)] transition hover:border-emerald-500 hover:text-[var(--text)]"
+          >
+            <Code2 className="h-3.5 w-3.5 text-emerald-500" />
+            {lang === "bn" ? "প্র্যাকটিস করো" : "Practice"}
+          </Link>
           {authEnabled && !user && (
             <Link
               href="/auth"
@@ -415,7 +481,10 @@ export function DashboardClient() {
       </div>
 
       {/* Weak-Spot Review (SM-2 Spaced Repetition) */}
-      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm space-y-5">
+      <section
+        id="review-section"
+        className="scroll-mt-20 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm space-y-5"
+      >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-start gap-3">
             <div className="rounded-xl bg-violet-500/15 p-2.5 text-violet-600 dark:text-violet-400">
@@ -672,11 +741,11 @@ export function DashboardClient() {
             </h2>
             <div className="flex gap-2">
               <Link
-                href="/problems"
+                href="/practice?mode=arena"
                 className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-2.5 py-1 text-[11px] font-bold text-[var(--text-muted)] transition hover:border-emerald-500 hover:text-[var(--text)]"
               >
                 <Code2 className="h-3.5 w-3.5 text-emerald-500" />
-                Arena ({solvedArenaCount}/{ALL_PROBLEMS.length})
+                Arena ({solvedArenaCount}/{data.problemsCount})
               </Link>
             </div>
           </div>
@@ -723,7 +792,9 @@ export function DashboardClient() {
 
             <div className="flex-1 space-y-3 min-w-[200px]">
               <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                {lang === "bn" ? "ট্রিয়াজ টায়ার (৫৬)" : `Triage Tiers (${EXERCISES.length})`}
+                {lang === "bn"
+                  ? `ট্রিয়াজ টায়ার (${toBnDigits(data.exercisesCount)})`
+                  : `Triage Tiers (${data.exercisesCount})`}
               </div>
               {tierStats.map((ts) => {
                 const color =
@@ -751,7 +822,7 @@ export function DashboardClient() {
               <div className="pt-2 border-t border-[var(--border)]">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span className="font-bold text-[var(--text-muted)]">
-                    Arena ({ALL_PROBLEMS.length})
+                    Arena ({data.problemsCount})
                   </span>
                   <div className="flex gap-2 font-mono-code text-[11px] font-bold">
                     {arenaStats.map((as) => (
@@ -831,11 +902,6 @@ export function DashboardClient() {
                 className="hidden"
               />
             </div>
-            {msg && (
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-500">
-                <CheckCircle2 className="h-3.5 w-3.5" /> {msg}
-              </span>
-            )}
           </div>
         </section>
       </div>
@@ -846,8 +912,8 @@ export function DashboardClient() {
           <div>
             <h2 className="text-lg font-bold text-[var(--text)]">
               {lang === "bn"
-                ? `সব কোর্স প্রগ্রেস (${COURSES.length} কোর্স)`
-                : `All Course Tracks (${COURSES.length} Courses)`}
+                ? `সব কোর্স প্রগ্রেস (${data.courses.length} কোর্স)`
+                : `All Course Tracks (${data.courses.length} Courses)`}
             </h2>
             <p className="text-xs text-[var(--text-muted)]">
               {lang === "bn"

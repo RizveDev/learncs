@@ -15,10 +15,10 @@ export async function generateMetadata({
   const { slug } = await params;
   const scenario = getWarRoomBySlug(slug);
   if (!scenario) {
-    return { title: "Incident Not Found — LearnCS Principal War-Room" };
+    return { title: "Incident Not Found" };
   }
   return {
-    title: `${scenario.code} (${scenario.severity}) ${scenario.title.en} — LearnCS War-Room`,
+    title: `${scenario.code} (${scenario.severity}) ${scenario.title.en} — War-Room`,
     description: scenario.alertSummary.en,
   };
 }

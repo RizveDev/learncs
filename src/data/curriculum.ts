@@ -64,7 +64,6 @@ export const STAGES: StageInfo[] = [
       "ostep-event-based-and-monitors",
       "ostep-files-dirs-api",
       "ostep-fs-implementation-vsfs-inodes",
-      "ostep-distributed-systems-rpc",
     ],
   },
   {
@@ -86,7 +85,6 @@ export const STAGES: StageInfo[] = [
       "ipv4-tcp-tls-handshake",
       "c-sockets-epoll-server",
       "apue-terminals-ptys-termios",
-      "web-api-security-owasp",
     ],
   },
   {
@@ -113,7 +111,6 @@ export const STAGES: StageInfo[] = [
       "efcore-sql-query-tuning",
       "ddia-transactions-mvcc-isolation",
       "ddia-replication-partitioning-sharding",
-      "consistent-hashing-ring",
     ],
   },
   {
@@ -133,7 +130,6 @@ export const STAGES: StageInfo[] = [
     dagPos: { col: 2, row: 2 },
     lessonSlugs: [
       "ostep-distributed-systems-rpc",
-      "ddia-replication-partitioning-sharding",
       "ddia-distributed-faults-clocks",
       "ddia-consistency-consensus-raft",
       "ddia-batch-stream-processing",

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { Suspense, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -24,10 +25,32 @@ import {
   X,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
-import { COURSE_GROUPS, COURSES, getCourseLessonSlugs } from "@/data/courses";
-import { CourseReaderSidebar } from "./CourseReaderSidebar";
+import type { CourseMenuGroup } from "@/lib/navigation";
+import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { Footer } from "./Footer";
-import { SearchModal } from "./SearchModal";
+import { SyncStatusBadge } from "./SyncStatusBadge";
+
+// Heavy, route-conditional UI is split out of the global shell bundle:
+// - SearchModal pulls in the full searchable content index.
+// - CourseReaderSidebar pulls in the full course/lesson datasets.
+const SearchModal = dynamic(
+  () => import("./SearchModal").then((mod) => mod.SearchModal),
+  { ssr: false }
+);
+
+const CourseReaderSidebar = dynamic(
+  () => import("./CourseReaderSidebar").then((mod) => mod.CourseReaderSidebar),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="space-y-2 p-3" aria-hidden="true">
+        <div className="h-8 animate-pulse rounded-lg bg-[var(--surface-alt)]" />
+        <div className="h-8 animate-pulse rounded-lg bg-[var(--surface-alt)]" />
+        <div className="h-24 animate-pulse rounded-lg bg-[var(--surface-alt)]" />
+      </div>
+    ),
+  }
+);
 
 const COURSE_DOT_COLORS: Record<string, string> = {
   emerald: "bg-emerald-500",
@@ -50,8 +73,15 @@ function isEditableTarget(target: EventTarget | null): boolean {
   return Boolean(target.closest('[contenteditable="true"]'));
 }
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({
+  children,
+  courseMenuGroups,
+}: {
+  children: React.ReactNode;
+  courseMenuGroups: CourseMenuGroup[];
+}) {
   const { lang, toggleLang, theme, toggleTheme, currentStreak, profile, user, mounted } = useApp();
+  const totalCourses = courseMenuGroups.reduce((sum, group) => sum + group.courses.length, 0);
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -60,9 +90,35 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [searchOpen, setSearchOpen] = useState(false);
 
   const coursesMenuRef = useRef<HTMLDivElement>(null);
+  const sidebarDrawerRef = useRef<HTMLElement>(null);
 
-  const showSidebar = pathname.startsWith("/lessons");
+  const showCourseSidebar =
+    pathname.startsWith("/lessons/") ||
+    (pathname.startsWith("/courses/") && pathname !== "/courses/");
+  const isIdeFullScreen =
+    pathname.startsWith("/practice/") && pathname !== "/practice/";
   const isCoursesActive = pathname === "/courses" || pathname.startsWith("/courses/");
+
+  useFocusTrap(sidebarOpen && showCourseSidebar, sidebarDrawerRef, {
+    onEscape: () => setSidebarOpen(false),
+  });
+
+  // Close transient navigation surfaces when navigating or opening a drawer.
+  useEffect(() => {
+    setMobileNavOpen(false);
+    setCoursesMenuOpen(false);
+    setSidebarOpen(false);
+  }, [pathname]);
+
+  // Lock background scroll while the mobile course drawer is open.
+  useEffect(() => {
+    if (!(sidebarOpen && showCourseSidebar)) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [sidebarOpen, showCourseSidebar]);
 
   // Keep native color-scheme synced with runtime theme toggles
   useEffect(() => {
@@ -70,7 +126,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     document.documentElement.style.colorScheme = theme;
   }, [theme, mounted]);
 
-  // Global keyboard shortcuts: Ctrl/Cmd+K (Search) & [ (Focus Mode on /lessons/*)
+  // Global keyboard shortcuts: Ctrl/Cmd+K (Search) & [ (Focus Mode on /courses/[slug] & /lessons/*)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -86,7 +142,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       }
 
       if (
-        showSidebar &&
+        showCourseSidebar &&
         e.key === "[" &&
         !e.ctrlKey &&
         !e.metaKey &&
@@ -99,7 +155,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [showSidebar, coursesMenuOpen]);
+  }, [showCourseSidebar, coursesMenuOpen]);
 
   // Close Courses dropdown on outside click
   useEffect(() => {
@@ -128,12 +184,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const isRolesActive = pathname === "/roles" || pathname.startsWith("/roles/");
 
   return (
-    <div className={`min-h-screen flex flex-col bg-[var(--bg)] text-[var(--text)] ${lang === "bn" ? "font-bn" : ""}`}>
+    <div className={`min-h-screen w-full flex flex-col bg-[var(--bg)] text-[var(--text)] ${lang === "bn" ? "font-bn" : ""}`}>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[80] focus:rounded-xl focus:bg-emerald-700 focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-white focus:shadow-lg"
+      >
+        {lang === "bn" ? "মূল কন্টেন্টে যাও" : "Skip to main content"}
+      </a>
       {/* Single-row 56px sticky header */}
       <div className="sticky top-0 z-40">
         <header className="flex h-14 items-center justify-between border-b border-[var(--border)] bg-[var(--surface)]/95 px-3 sm:px-5 backdrop-blur-md">
           <div className="flex items-center gap-2 sm:gap-3">
-            {showSidebar ? (
+            {showCourseSidebar ? (
               <>
                 <button
                   type="button"
@@ -248,8 +310,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     className="absolute left-0 top-full mt-2 w-[min(46rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl ring-1 ring-black/5 dark:ring-white/5"
                   >
                     <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2">
-                      {COURSE_GROUPS.map((group) => {
-                        const groupCourses = COURSES.filter((c) => c.group === group.id);
+                      {courseMenuGroups.map((group) => {
+                        const groupCourses = group.courses;
                         return (
                           <div key={group.id} className="space-y-1.5">
                             <div className="px-2 font-mono-code text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
@@ -260,7 +322,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                                 const href = `/courses/${course.slug}`;
                                 const active =
                                   pathname === href || pathname.startsWith(`${href}/`);
-                                const lessonCount = getCourseLessonSlugs(course).length;
+                                const lessonCount = course.lessonCount;
                                 const dotColor =
                                   COURSE_DOT_COLORS[course.accent] ?? "bg-emerald-500";
                                 return (
@@ -305,8 +367,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <div className="flex items-center justify-between border-t border-[var(--border)] bg-[var(--surface-alt)]/70 px-4 py-2.5">
                       <span className="text-[11px] text-[var(--text-muted)]">
                         {lang === "bn"
-                          ? `মোট ${COURSES.length}টি স্ট্রাকচার্ড CS ও সিস্টেমস কোর্স`
-                          : `${COURSES.length} structured CS & Systems Engineering tracks`}
+                          ? `মোট ${totalCourses}টি স্ট্রাকচার্ড CS ও সিস্টেমস কোর্স`
+                          : `${totalCourses} structured CS & Systems Engineering tracks`}
                       </span>
                       <Link
                         href="/courses"
@@ -316,8 +378,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       >
                         <span>
                           {lang === "bn"
-                            ? `সব ${COURSES.length}টি কোর্স দেখো`
-                            : `View All ${COURSES.length} Courses`}
+                            ? `সব ${totalCourses}টি কোর্স দেখো`
+                            : `View All ${totalCourses} Courses`}
                         </span>
                         <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
@@ -350,6 +412,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           {/* Right Action Controls */}
           <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="hidden lg:block">
+              <SyncStatusBadge compact />
+            </div>
             {mounted && currentStreak > 0 && (
               <Link
                 href="/dashboard"
@@ -369,7 +434,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               aria-label="Search"
             >
               <Search className="h-3.5 w-3.5" />
-              <kbd className="hidden rounded border border-[var(--border)] bg-[var(--surface)] px-1 font-mono-code text-[10px] sm:inline">
+              <kbd className="hidden whitespace-nowrap rounded border border-[var(--border)] bg-[var(--surface)] px-1 font-mono-code text-[10px] sm:inline">
                 Ctrl K
               </kbd>
             </button>
@@ -407,7 +472,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </header>
 
         {/* Mobile Nav Dropdown */}
-        {mobileNavOpen && !showSidebar && (
+        {mobileNavOpen && !showCourseSidebar && (
           <nav
             aria-label="Mobile navigation"
             className="flex flex-wrap gap-1.5 border-b border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 shadow-sm md:hidden"
@@ -435,22 +500,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         )}
       </div>
 
-      <div className="flex flex-1">
-        {showSidebar && !sidebarCollapsed && (
-          <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-72 shrink-0 border-r border-[var(--border)] bg-[var(--surface)] lg:block">
+      <div className="flex w-full flex-1">
+        {showCourseSidebar && !sidebarCollapsed && (
+          <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-64 shrink-0 border-r border-[var(--border)] bg-[var(--surface)] lg:block">
             <Suspense fallback={null}>
               <CourseReaderSidebar onNavigate={() => setSidebarOpen(false)} />
             </Suspense>
           </aside>
         )}
 
-        {sidebarOpen && showSidebar && (
+        {sidebarOpen && showCourseSidebar && (
           <div
             className="fixed inset-0 z-50 flex bg-black/55 backdrop-blur-sm lg:hidden"
             onClick={() => setSidebarOpen(false)}
           >
             <aside
-              className="flex h-full w-72 flex-col border-r border-[var(--border)] bg-[var(--surface)] shadow-xl"
+              ref={sidebarDrawerRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label={lang === "bn" ? "কোর্স আউটলাইন" : "Course Outline"}
+              tabIndex={-1}
+              className="flex h-full w-64 flex-col border-r border-[var(--border)] bg-[var(--surface)] shadow-xl outline-none"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3">
@@ -475,12 +545,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        <main className="min-w-0 flex-1">{children}</main>
+        <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 outline-none">
+          {children}
+        </main>
       </div>
 
-      {!showSidebar && <Footer />}
+      {!showCourseSidebar && !isIdeFullScreen && <Footer />}
 
-      <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
+      {searchOpen && (
+        <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
+      )}
     </div>
   );
 }

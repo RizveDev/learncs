@@ -1456,7 +1456,7 @@ int main(void) {
   // =========================================================================
   {
     slug: "ostep-distributed-systems-rpc",
-    stageId: 2,
+    stageId: 5,
     order: 403,
     osCurriculumTier: 4,
     codeMode: "tri-lang",

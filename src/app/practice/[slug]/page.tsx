@@ -15,10 +15,10 @@ export async function generateMetadata({
   const { slug } = await params;
   const problem = getProblemBySlug(slug);
   if (!problem) {
-    return { title: "Problem Not Found — LearnCS Arena" };
+    return { title: "Problem Not Found" };
   }
   return {
-    title: `#${problem.number} ${problem.title.en} (${problem.rating}) — LearnCS Arena`,
+    title: `#${problem.number} ${problem.title.en} (${problem.rating}) — Arena`,
     description: problem.summary.en,
   };
 }

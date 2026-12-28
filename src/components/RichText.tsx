@@ -18,7 +18,7 @@ function parseInline(text: string, keyPrefix = "rt"): React.ReactNode[] {
       return (
         <code
           key={key}
-          className="rounded-md bg-[var(--surface-alt)] px-1.5 py-0.5 font-mono-code text-[0.9em] font-semibold text-emerald-700 dark:text-emerald-300 border border-[var(--border)]/70"
+          className="rounded bg-emerald-500/[0.08] dark:bg-emerald-400/[0.11] px-1.5 py-[1px] font-mono-code text-[0.87em] font-medium text-emerald-700 dark:text-emerald-300"
         >
           {part.slice(1, -1)}
         </code>

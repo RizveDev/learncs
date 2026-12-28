@@ -1802,7 +1802,7 @@ waitpid(-1, NULL, 0);`,
   // =========================================================================
   {
     slug: "c-sockets-epoll-server",
-    stageId: 1,
+    stageId: 3,
     order: 56,
     cCurriculumTier: 3,
     codeMode: "c-only",

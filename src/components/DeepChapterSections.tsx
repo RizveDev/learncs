@@ -127,28 +127,28 @@ export function PrimerBox({ primer }: { primer: DeepPrimer }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <section id="sec-primer" className="scroll-mt-28 overflow-hidden rounded-2xl border border-cyan-500/30 bg-cyan-500/[0.04]">
+    <section id="sec-primer" className="scroll-mt-24 overflow-hidden rounded-xl border border-cyan-500/30 bg-cyan-500/[0.04]">
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left transition hover:bg-cyan-500/[0.08] cursor-pointer"
       >
-        <div className="min-w-0 space-y-1">
+        <div className="min-w-0 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <LevelPill level="start" text="PRE-FLIGHT PRIMER" />
-            <span className="inline-flex items-center rounded-full border border-cyan-500/25 bg-[var(--surface-alt)] px-2.5 py-0.5 font-mono-code text-[10px] font-semibold text-[var(--text-muted)]">
+            <span className="inline-flex items-center rounded-md border border-cyan-500/25 bg-[var(--surface-alt)] px-2 py-0.5 text-[12px] font-medium text-[var(--text-muted)]">
               {open
                 ? lang === "bn"
                   ? `${primer.terms.length}টি পরিভাষা · লুকাও`
-                  : `${primer.terms.length} key terms · Click to collapse`
+                  : `${primer.terms.length} key terms · Collapse`
                 : lang === "bn"
                   ? `${primer.terms.length}টি মূল পরিভাষা · খুলতে ক্লিক করো`
-                  : `${primer.terms.length} key terms · Click to expand`}
+                  : `${primer.terms.length} key terms · Expand`}
             </span>
           </div>
-          <h2 className="flex items-center gap-2 text-base font-bold text-[var(--text)]">
-            <Info className="h-4 w-4 shrink-0 text-cyan-500" />
+          <h2 className="flex items-center gap-2 text-[20px] sm:text-[22px] font-bold leading-snug text-[var(--text)]">
+            <Info className="h-5 w-5 shrink-0 text-cyan-500" />
             <RichText text={primer.title[lang]} />
           </h2>
         </div>
@@ -161,13 +161,13 @@ export function PrimerBox({ primer }: { primer: DeepPrimer }) {
 
       {open && (
         <div className="border-t border-cyan-500/20 p-5 space-y-4">
-          <p className="max-w-[68ch] text-sm leading-[1.75] text-[var(--text-muted)]">
+          <p className="text-[calc(15.5px*var(--reader-scale))] sm:text-[calc(16px*var(--reader-scale))] leading-[1.8] text-[var(--text-muted)]">
             <RichText text={primer.intro[lang]} />
           </p>
           <div className="grid gap-2.5 sm:grid-cols-2">
             {primer.terms.map((t, i) => (
-              <div key={i} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-xs leading-relaxed">
-                <span className="font-mono-code font-bold text-cyan-700 dark:text-cyan-300"><RichText text={t.term} />:</span>{" "}
+              <div key={i} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-[14px] leading-[1.7]">
+                <span className="font-mono-code font-semibold text-cyan-700 dark:text-cyan-300"><RichText text={t.term} />:</span>{" "}
                 <span className="text-[var(--text-muted)]"><RichText text={t.meaning[lang]} /></span>
               </div>
             ))}
@@ -181,20 +181,20 @@ export function PrimerBox({ primer }: { primer: DeepPrimer }) {
 export function NaiveExampleSection({ data }: { data: DeepNaiveExample }) {
   const { lang } = useApp();
   return (
-    <section id="sec-naive" className="scroll-mt-28 space-y-3.5">
-      <div className="flex flex-wrap items-center gap-2.5">
+    <section id="sec-naive" className="scroll-mt-24 space-y-4">
+      <div className="space-y-1.5">
         <LevelPill level="start" text="00 · START HERE" />
-        <h2 className="text-xl font-bold sm:text-2xl"><RichText text={data.heading[lang]} /></h2>
+        <h2 className="text-[22px] sm:text-[24px] font-bold leading-snug text-[var(--text)]"><RichText text={data.heading[lang]} /></h2>
       </div>
-      <p className="max-w-[68ch] text-sm leading-[1.75] text-[var(--text-muted)] sm:text-[15px]">
+      <p className="text-[calc(15.5px*var(--reader-scale))] sm:text-[calc(16px*var(--reader-scale))] leading-[1.8] text-[var(--text-muted)]">
         <RichText text={data.intro[lang]} />
       </p>
       <CodeWithOutput code={data.code} langKey={data.lang} output={data.output} label={lang === "bn" ? "প্রথমে যা ভুল হয় (Naive Attempt)" : "Naive First Attempt"} />
-      <div className="rounded-xl border border-rose-500/30 bg-rose-500/[0.05] p-4 space-y-1.5">
-        <div className="text-xs font-bold text-rose-600 dark:text-rose-400">
+      <div className="rounded-xl border border-rose-500/30 bg-rose-500/[0.05] p-4 sm:p-5 space-y-2">
+        <div className="text-[13.5px] font-semibold text-rose-600 dark:text-rose-400">
           {lang === "bn" ? "কেন এটি কাজ করল না?" : "Why Did This Fail?"}
         </div>
-        <ul className="max-w-[68ch] list-disc pl-5 space-y-1.5 text-xs sm:text-sm leading-[1.75] text-[var(--text-muted)]">
+        <ul className="list-disc pl-5 space-y-1.5 text-[calc(15px*var(--reader-scale))] leading-[1.78] text-[var(--text-muted)]">
           {data.whyItFailed.map((w, i) => (
             <li key={i}><RichText text={w[lang]} /></li>
           ))}
@@ -213,32 +213,32 @@ export function MicroStepsSection({
 }) {
   const { lang } = useApp();
   return (
-    <section id="sec-steps" className="scroll-mt-28 space-y-5">
-      <div className="flex flex-wrap items-center gap-2.5">
+    <section id="sec-steps" className="scroll-mt-24 space-y-5">
+      <div className="space-y-1.5">
         <LevelPill level="start" text="01 · MICRO-STEPS" />
-        <h2 className="text-xl font-bold sm:text-2xl">
+        <h2 className="text-[22px] sm:text-[24px] font-bold leading-snug text-[var(--text)]">
           {lang === "bn" ? "একদম ছোট ছোট ধাপে মূল ধারণা" : "Step-by-Step Building Blocks"}
         </h2>
       </div>
 
       <div className="space-y-6">
         {steps.map((s, idx) => (
-          <div key={idx} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 space-y-3.5 shadow-sm">
-            <h3 className="text-base font-bold flex items-center gap-2.5">
-              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 font-mono-code text-xs font-extrabold text-emerald-600 dark:text-emerald-400">
+          <div key={idx} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 space-y-3.5">
+            <h3 className="text-[17px] sm:text-[18px] font-semibold leading-snug flex items-center gap-2.5 text-[var(--text)]">
+              <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 font-mono-code text-xs font-bold text-emerald-700 dark:text-emerald-300">
                 {idx + 1}
               </span>
               <RichText text={s.stepTitle[lang]} />
             </h3>
-            <p className="max-w-[68ch] text-sm leading-[1.75] text-[var(--text-muted)]">
+            <p className="text-[calc(15.5px*var(--reader-scale))] sm:text-[calc(16px*var(--reader-scale))] leading-[1.8] text-[var(--text-muted)]">
               <RichText text={s.explain[lang]} />
             </p>
             <CodeWithOutput code={s.code} langKey={s.lang} output={s.output} />
-            <div className="rounded-xl bg-[var(--surface-alt)] px-4 py-3 space-y-1.5">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            <div className="rounded-lg bg-[var(--surface-alt)] px-4 py-3 space-y-1.5">
+              <div className="text-[12.5px] font-semibold text-emerald-700 dark:text-emerald-400">
                 {lang === "bn" ? "কোড ব্যাখ্যা (Example Explained)" : "Example Explained"}
               </div>
-              <ul className="max-w-[68ch] list-disc pl-4 space-y-1 text-xs sm:text-[13px] leading-[1.7] text-[var(--text-muted)]">
+              <ul className="list-disc pl-4 space-y-1 text-[calc(14.5px*var(--reader-scale))] leading-[1.75] text-[var(--text-muted)]">
                 {s.breakdown.map((b, bi) => (
                   <li key={bi}><RichText text={b[lang]} /></li>
                 ))}
@@ -249,19 +249,19 @@ export function MicroStepsSection({
       </div>
 
       {warning && (
-        <div className="rounded-2xl border border-amber-500/35 bg-amber-500/[0.06] p-5 space-y-3">
-          <div className="flex items-center gap-2 text-sm font-bold text-amber-700 dark:text-amber-300">
+        <div className="rounded-xl border border-amber-500/35 bg-amber-500/[0.06] p-5 space-y-3">
+          <div className="flex items-center gap-2 text-[15px] font-semibold text-amber-700 dark:text-amber-300">
             <AlertTriangle className="h-4 w-4 shrink-0" />
             <RichText text={warning.title[lang]} />
           </div>
           <div className="grid gap-2.5 sm:grid-cols-2">
             {warning.items.map((it, i) => (
-              <div key={i} className="rounded-xl border border-amber-500/25 bg-[var(--surface)] p-3 text-xs space-y-1">
-                <code className="rounded bg-amber-500/15 px-1.5 py-0.5 font-mono-code font-bold text-amber-700 dark:text-amber-300">
+              <div key={i} className="rounded-lg border border-amber-500/25 bg-[var(--surface)] p-3 text-[13.5px] space-y-1">
+                <code className="rounded bg-amber-500/15 px-1.5 py-0.5 font-mono-code font-semibold text-amber-700 dark:text-amber-300">
                   {it.symbol}
                 </code>
-                <div className="font-semibold"><RichText text={it.context[lang]} /></div>
-                <div className="leading-relaxed text-[var(--text-muted)]"><RichText text={it.meaning[lang]} /></div>
+                <div className="font-semibold text-[var(--text)]"><RichText text={it.context[lang]} /></div>
+                <div className="leading-[1.65] text-[var(--text-muted)]"><RichText text={it.meaning[lang]} /></div>
               </div>
             ))}
           </div>
@@ -349,11 +349,11 @@ export function TrapsSection({ traps }: { traps: DeepTrapItem[] }) {
   };
 
   return (
-    <section id="sec-traps" className="scroll-mt-28 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2.5">
+    <section id="sec-traps" className="scroll-mt-24 space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="space-y-1.5">
           <LevelPill level="senior" text="04 · ERRORS & TRAPS" />
-          <h2 className="text-xl font-bold sm:text-2xl">
+          <h2 className="text-[22px] sm:text-[24px] font-bold leading-snug text-[var(--text)]">
             {lang === "bn" ? "আসল কম্পাইলার এরর ও প্রোডাকশন ফাঁদ" : "Real Compiler Errors & Production Traps"}
           </h2>
         </div>
@@ -362,7 +362,7 @@ export function TrapsSection({ traps }: { traps: DeepTrapItem[] }) {
           <button
             type="button"
             onClick={toggleAll}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] transition hover:border-emerald-500 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-[13px] font-semibold text-[var(--text)] transition hover:border-emerald-500 cursor-pointer"
           >
             {allExpanded
               ? lang === "bn"
@@ -379,7 +379,7 @@ export function TrapsSection({ traps }: { traps: DeepTrapItem[] }) {
         {traps.map((t, i) => {
           const isOpen = expanded.has(i);
           return (
-            <div key={i} className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-sm">
+            <div key={i} className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
               <button
                 type="button"
                 aria-expanded={isOpen}
@@ -387,16 +387,16 @@ export function TrapsSection({ traps }: { traps: DeepTrapItem[] }) {
                 className="flex w-full items-center justify-between gap-3 px-4 py-3.5 sm:px-5 text-left transition hover:bg-[var(--surface-alt)]/70 cursor-pointer"
               >
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-rose-500/10 font-mono-code text-[11px] font-bold text-rose-600 dark:text-rose-400">
+                  <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-rose-500/10 font-mono-code text-[11.5px] font-bold text-rose-600 dark:text-rose-400">
                     #{i + 1}
                   </span>
                   <ShieldAlert className="h-4 w-4 shrink-0 text-rose-500" />
-                  <span className="text-sm sm:text-base font-bold text-[var(--text)]">
+                  <span className="text-[15px] sm:text-[16px] font-semibold text-[var(--text)]">
                     <RichText text={t.title[lang]} />
                   </span>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
-                  <span className={`rounded-full px-2.5 py-0.5 font-mono-code text-[10px] font-bold uppercase ${sevBadge(t.severity)}`}>
+                  <span className={`rounded-md px-2 py-0.5 font-mono-code text-[10.5px] font-semibold uppercase ${sevBadge(t.severity)}`}>
                     {t.severity}
                   </span>
                   {isOpen ? (
@@ -413,7 +413,7 @@ export function TrapsSection({ traps }: { traps: DeepTrapItem[] }) {
                     <CodeWithOutput code={t.incorrectCode} langKey={t.lang} output={t.errorOutput} label="✗ Incorrect" />
                     <CodeWithOutput code={t.correctCode} langKey={t.lang} label="✓ Correct" />
                   </div>
-                  <p className="rounded-xl bg-[var(--surface-alt)] px-4 py-3 text-xs sm:text-[13px] leading-[1.7] text-[var(--text-muted)]">
+                  <p className="rounded-lg bg-[var(--surface-alt)] px-4 py-3 text-[calc(14.5px*var(--reader-scale))] leading-[1.78] text-[var(--text-muted)]">
                     <RichText text={t.explanation[lang]} />
                   </p>
                 </div>
@@ -431,7 +431,7 @@ export function AdvancedDiveSection({ dive }: { dive: DeepAdvancedDive }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <section id="sec-advanced" className="scroll-mt-28 overflow-hidden rounded-2xl border border-violet-500/30 bg-violet-500/[0.04]">
+    <section id="sec-advanced" className="scroll-mt-24 overflow-hidden rounded-xl border border-violet-500/30 bg-violet-500/[0.04]">
       <button
         type="button"
         aria-expanded={open}
@@ -441,29 +441,29 @@ export function AdvancedDiveSection({ dive }: { dive: DeepAdvancedDive }) {
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <LevelPill level="senior" text="05 · SENIOR DEEP DIVE" />
-            <span className="font-mono-code text-[11px] font-medium text-[var(--text-muted)]">
+            <span className="text-[12.5px] font-medium text-[var(--text-muted)]">
               {lang === "bn"
                 ? `${dive.blocks.length}টি প্রিন্সিপাল টপিক · প্রোডাকশন চেকলিস্ট`
                 : `${dive.blocks.length} Principal topics · Production Checklist`}
             </span>
           </div>
-          <h2 className="text-lg font-extrabold sm:text-xl"><RichText text={dive.heading[lang]} /></h2>
+          <h2 className="text-[20px] sm:text-[22px] font-bold leading-snug text-[var(--text)]"><RichText text={dive.heading[lang]} /></h2>
         </div>
         {open ? <ChevronUp className="h-5 w-5 shrink-0 text-violet-500" /> : <ChevronDown className="h-5 w-5 shrink-0 text-violet-500" />}
       </button>
 
       {open && (
         <div className="border-t border-violet-500/20 p-5 space-y-5">
-          <p className="max-w-[68ch] text-sm leading-[1.75] text-[var(--text-muted)]">
+          <p className="text-[calc(15.5px*var(--reader-scale))] sm:text-[calc(16px*var(--reader-scale))] leading-[1.8] text-[var(--text-muted)]">
             <RichText text={dive.intro[lang]} />
           </p>
           <div className="space-y-4">
             {dive.blocks.map((b, i) => (
               <div key={i} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5 space-y-3">
-                <h3 className="text-sm sm:text-base font-bold text-violet-600 dark:text-violet-400">
+                <h3 className="text-[17px] sm:text-[18px] font-semibold leading-snug text-violet-600 dark:text-violet-400">
                   <RichText text={b.title[lang]} />
                 </h3>
-                <p className="max-w-[68ch] text-xs sm:text-sm leading-[1.75] text-[var(--text-muted)]">
+                <p className="text-[calc(15.5px*var(--reader-scale))] sm:text-[calc(16px*var(--reader-scale))] leading-[1.8] text-[var(--text-muted)]">
                   <RichText text={b.body[lang]} />
                 </p>
                 {b.code && b.lang && <CodeWithOutput code={b.code} langKey={b.lang} />}
@@ -471,14 +471,14 @@ export function AdvancedDiveSection({ dive }: { dive: DeepAdvancedDive }) {
             ))}
           </div>
           <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/[0.05] p-4 space-y-2.5">
-            <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            <div className="flex items-center gap-1.5 text-[13px] font-semibold text-emerald-700 dark:text-emerald-400">
               <CheckCircle2 className="h-4 w-4" />
               {lang === "bn" ? "ইঞ্জিনিয়ারিং বেস্ট-প্র্যাকটিস চেকলিস্ট" : "Production Best-Practices Checklist"}
             </div>
-            <ul className="max-w-[68ch] space-y-1.5 text-xs sm:text-sm leading-relaxed">
+            <ul className="space-y-1.5 text-[calc(14.5px*var(--reader-scale))] leading-[1.75]">
               {dive.checklist.map((item, i) => (
                 <li key={i} className="flex items-start gap-2">
-                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                  <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-emerald-500" />
                   <span><RichText text={item[lang]} /></span>
                 </li>
               ))}
@@ -495,25 +495,25 @@ export function PracticePromptBox({ prompt }: { prompt: DeepPracticePrompt }) {
   const [showSol, setShowSol] = useState(false);
 
   return (
-    <section className="rounded-2xl border border-emerald-500/30 bg-emerald-500/[0.04] p-5 sm:p-6 space-y-4">
-      <div className="flex items-center gap-2 font-mono-code text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+    <section className="rounded-xl border border-emerald-500/30 bg-emerald-500/[0.04] p-5 sm:p-6 space-y-4">
+      <div className="flex items-center gap-2 text-[13px] font-semibold text-emerald-700 dark:text-emerald-400">
         <Wrench className="h-4 w-4" />
         {lang === "bn" ? "নিজে চেষ্টা করো · মিনি কোডিং চ্যালেঞ্জ" : "Try It Yourself · Mini Challenge"}
       </div>
-      <h3 className="text-base sm:text-lg font-bold"><RichText text={prompt.title[lang]} /></h3>
-      <p className="max-w-[68ch] text-sm leading-[1.75] text-[var(--text-muted)]">
+      <h3 className="text-[17px] sm:text-[18px] font-semibold leading-snug text-[var(--text)]"><RichText text={prompt.title[lang]} /></h3>
+      <p className="text-[calc(15.5px*var(--reader-scale))] sm:text-[calc(16px*var(--reader-scale))] leading-[1.8] text-[var(--text-muted)]">
         <RichText text={prompt.prompt[lang]} />
       </p>
-      <p className="max-w-[68ch] rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-xs sm:text-[13px] leading-relaxed">
+      <p className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-[calc(14.5px*var(--reader-scale))] leading-[1.75]">
         <strong>{lang === "bn" ? "ইঙ্গিত:" : "Hint:"}</strong> <RichText text={prompt.hint[lang]} />
       </p>
       <button
         type="button"
         aria-expanded={showSol}
         onClick={() => setShowSol((s) => !s)}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-emerald-700 cursor-pointer"
+        className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-[13.5px] font-semibold text-white transition hover:bg-emerald-500 cursor-pointer"
       >
-        <Eye className="h-3.5 w-3.5" />
+        <Eye className="h-4 w-4" />
         <span>
           {showSol
             ? lang === "bn"
@@ -523,7 +523,7 @@ export function PracticePromptBox({ prompt }: { prompt: DeepPracticePrompt }) {
               ? "নমুনা সমাধান দেখো"
               : "Show Sample Solution"}
         </span>
-        {showSol ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+        {showSol ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
       </button>
       {showSol && <CodeWithOutput code={prompt.sampleSolution} langKey={prompt.lang} label={lang === "bn" ? "নমুনা সমাধান" : "Sample Solution"} />}
     </section>
@@ -541,15 +541,15 @@ export function NextBridgeCard({
 }) {
   const { lang } = useApp();
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-500/35 bg-gradient-to-r from-emerald-500/10 to-cyan-500/10 p-5">
-      <div className="space-y-1 max-w-[68ch]">
-        <div className="flex items-center gap-1.5 font-mono-code text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-          <BookMarked className="h-3.5 w-3.5" />
+    <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-emerald-500/30 bg-emerald-500/[0.06] p-5">
+      <div className="space-y-1.5 max-w-[62ch]">
+        <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-emerald-700 dark:text-emerald-300">
+          <BookMarked className="h-4 w-4" />
           {lang === "bn" ? "পরের চ্যাপ্টারে কী আসছে?" : "Bridge to Next Chapter"}
         </div>
-        <p className="text-sm font-medium leading-[1.75]"><RichText text={text[lang]} /></p>
+        <p className="text-[calc(15.5px*var(--reader-scale))] font-medium leading-[1.78] text-[var(--text)]"><RichText text={text[lang]} /></p>
       </div>
-      <Link href={`/lessons/${nextSlug}`} className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 shrink-0">
+      <Link href={`/lessons/${nextSlug}`} className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2.5 text-[13.5px] font-semibold text-white transition hover:bg-emerald-500 shrink-0">
         <span><RichText text={nextTitle[lang]} /></span> <ArrowRight className="h-4 w-4" />
       </Link>
     </div>
@@ -584,15 +584,15 @@ export function OnThisPageToc({
     { id: "sec-quiz", bn: "কুইজ ও সারসংক্ষেপ", en: "Quiz & Summary" },
   ];
   return (
-    <aside className="sticky top-28 hidden w-48 shrink-0 self-start xl:block">
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-2">
-        <div className="font-mono-code text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+    <aside className="sticky top-20 hidden w-48 shrink-0 self-start xl:block">
+      <div className="border-l border-[var(--border)] pl-3.5 space-y-2">
+        <div className="text-[12px] font-semibold text-[var(--text-muted)]">
           {lang === "bn" ? "এই চ্যাপ্টারে" : "On This Page"}
         </div>
-        <ul className="space-y-1 text-xs">
+        <ul className="space-y-1 text-[13px]">
           {items.map((it) => (
             <li key={it.id}>
-              <a href={`#${it.id}`} className="block rounded-md px-2 py-1 text-[var(--text-muted)] transition hover:bg-[var(--surface-alt)] hover:text-emerald-600 dark:hover:text-emerald-400">
+              <a href={`#${it.id}`} className="block rounded-md py-1 text-[var(--text-muted)] transition hover:text-emerald-600 dark:hover:text-emerald-400">
                 {it[lang]}
               </a>
             </li>

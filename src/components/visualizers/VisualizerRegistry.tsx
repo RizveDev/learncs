@@ -1,135 +1,133 @@
 "use client";
 
 import React from "react";
+import dynamic from "next/dynamic";
 import type { VisualizerId } from "@/types/content";
-import { ByteMemoryViz } from "./ByteMemoryViz";
-import { PointerSwapViz } from "./PointerSwapViz";
-import { StackHeapViz } from "./StackHeapViz";
-import { SafetyCompareViz } from "./SafetyCompareViz";
-import { VirtualMemoryViz } from "./VirtualMemoryViz";
-import { PagingTlbViz } from "./PagingTlbViz";
-import { RaceConditionViz } from "./RaceConditionViz";
-import { DeadlockViz } from "./DeadlockViz";
-import { TcpTlsViz } from "./TcpTlsViz";
-import { BTreeLsmViz } from "./BTreeLsmViz";
-import { ConsistentHashingViz } from "./ConsistentHashingViz";
-import { RateLimiterViz } from "./RateLimiterViz";
-import { ZeroTrustViz } from "./ZeroTrustViz";
-import { WebOwaspViz } from "./WebOwaspViz";
-import { OwaspLlmViz } from "./OwaspLlmViz";
-import { SecureRagViz } from "./SecureRagViz";
-import { DotnetPipelineViz } from "./DotnetPipelineViz";
-import { SqlIndexViz } from "./SqlIndexViz";
-import { BigOViz } from "./BigOViz";
-import { GraphTraversalViz } from "./GraphTraversalViz";
-import { ArchitectureLayersViz } from "./ArchitectureLayersViz";
-import { SystemThinkingViz } from "./SystemThinkingViz";
-import { CSharpVarsBoxesViz } from "./CSharpVarsBoxesViz";
-import { CSharpLoopArrayViz } from "./CSharpLoopArrayViz";
-import { CSharpOopHeapViz } from "./CSharpOopHeapViz";
-import { CSharpLinqPipelineViz } from "./CSharpLinqPipelineViz";
-import { CSharpAsyncFlowViz } from "./CSharpAsyncFlowViz";
-import { DotnetResilienceCacheViz } from "./DotnetResilienceCacheViz";
-import { DotnetGcGenerationsViz } from "./DotnetGcGenerationsViz";
-import { DotnetSpanSliceViz } from "./DotnetSpanSliceViz";
-import { CPointerStringViz } from "./CPointerStringViz";
-import { RustOwnershipMoveViz } from "./RustOwnershipMoveViz";
-import { ProcessForkTreeViz } from "./ProcessForkTreeViz";
-import { CpuSchedulerViz } from "./CpuSchedulerViz";
-import { PageReplacementViz } from "./PageReplacementViz";
-import { CvSemaphoreLabViz } from "./CvSemaphoreLabViz";
-import { FsInodeLayoutViz } from "./FsInodeLayoutViz";
-import { TwoPassAssemblerViz } from "./TwoPassAssemblerViz";
-import { MvccIsolationViz } from "./MvccIsolationViz";
-import { ReplicationQuorumViz } from "./ReplicationQuorumViz";
-import { RaftConsensusViz } from "./RaftConsensusViz";
-import { StreamPipelineViz } from "./StreamPipelineViz";
+
+function VisualizerLoading() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="flex min-h-[16rem] flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface)]/60 p-6 text-center"
+    >
+      <span className="h-6 w-6 animate-spin rounded-full border-2 border-emerald-500 border-t-transparent" />
+      <span className="font-mono-code text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        Loading interactive visualizer...
+      </span>
+    </div>
+  );
+}
+
+function lazyVisualizer<M extends Record<string, React.ComponentType>>(
+  loader: () => Promise<M>,
+  exportName: keyof M & string
+) {
+  return dynamic(() => loader().then((mod) => ({ default: mod[exportName] })), {
+    ssr: false,
+    loading: VisualizerLoading,
+  });
+}
+
+/**
+ * Every visualizer lives in its own client chunk. A lesson only downloads the
+ * one interactive widget it renders instead of all 42 visualizers up front.
+ */
+const VISUALIZERS: Record<VisualizerId, React.ComponentType> = {
+  "byte-memory": lazyVisualizer(() => import("./ByteMemoryViz"), "ByteMemoryViz"),
+  "pointer-swap": lazyVisualizer(() => import("./PointerSwapViz"), "PointerSwapViz"),
+  "stack-heap": lazyVisualizer(() => import("./StackHeapViz"), "StackHeapViz"),
+  "safety-compare": lazyVisualizer(() => import("./SafetyCompareViz"), "SafetyCompareViz"),
+  "virtual-memory": lazyVisualizer(() => import("./VirtualMemoryViz"), "VirtualMemoryViz"),
+  "paging-tlb": lazyVisualizer(() => import("./PagingTlbViz"), "PagingTlbViz"),
+  "race-condition": lazyVisualizer(() => import("./RaceConditionViz"), "RaceConditionViz"),
+  deadlock: lazyVisualizer(() => import("./DeadlockViz"), "DeadlockViz"),
+  "tcp-tls": lazyVisualizer(() => import("./TcpTlsViz"), "TcpTlsViz"),
+  "btree-lsm": lazyVisualizer(() => import("./BTreeLsmViz"), "BTreeLsmViz"),
+  "consistent-hashing": lazyVisualizer(
+    () => import("./ConsistentHashingViz"),
+    "ConsistentHashingViz"
+  ),
+  "rate-limiter": lazyVisualizer(() => import("./RateLimiterViz"), "RateLimiterViz"),
+  "zero-trust": lazyVisualizer(() => import("./ZeroTrustViz"), "ZeroTrustViz"),
+  "web-owasp": lazyVisualizer(() => import("./WebOwaspViz"), "WebOwaspViz"),
+  "owasp-llm": lazyVisualizer(() => import("./OwaspLlmViz"), "OwaspLlmViz"),
+  "secure-rag": lazyVisualizer(() => import("./SecureRagViz"), "SecureRagViz"),
+  "dotnet-pipeline": lazyVisualizer(() => import("./DotnetPipelineViz"), "DotnetPipelineViz"),
+  "sql-index": lazyVisualizer(() => import("./SqlIndexViz"), "SqlIndexViz"),
+  "big-o": lazyVisualizer(() => import("./BigOViz"), "BigOViz"),
+  "graph-traversal": lazyVisualizer(() => import("./GraphTraversalViz"), "GraphTraversalViz"),
+  "architecture-layers": lazyVisualizer(
+    () => import("./ArchitectureLayersViz"),
+    "ArchitectureLayersViz"
+  ),
+  "system-thinking": lazyVisualizer(() => import("./SystemThinkingViz"), "SystemThinkingViz"),
+  "csharp-vars-boxes": lazyVisualizer(
+    () => import("./CSharpVarsBoxesViz"),
+    "CSharpVarsBoxesViz"
+  ),
+  "csharp-loop-array": lazyVisualizer(
+    () => import("./CSharpLoopArrayViz"),
+    "CSharpLoopArrayViz"
+  ),
+  "csharp-oop-heap": lazyVisualizer(() => import("./CSharpOopHeapViz"), "CSharpOopHeapViz"),
+  "csharp-linq-pipeline": lazyVisualizer(
+    () => import("./CSharpLinqPipelineViz"),
+    "CSharpLinqPipelineViz"
+  ),
+  "csharp-async-flow": lazyVisualizer(
+    () => import("./CSharpAsyncFlowViz"),
+    "CSharpAsyncFlowViz"
+  ),
+  "dotnet-resilience-cache": lazyVisualizer(
+    () => import("./DotnetResilienceCacheViz"),
+    "DotnetResilienceCacheViz"
+  ),
+  "dotnet-gc-generations": lazyVisualizer(
+    () => import("./DotnetGcGenerationsViz"),
+    "DotnetGcGenerationsViz"
+  ),
+  "dotnet-span-slice": lazyVisualizer(
+    () => import("./DotnetSpanSliceViz"),
+    "DotnetSpanSliceViz"
+  ),
+  "c-pointer-string": lazyVisualizer(
+    () => import("./CPointerStringViz"),
+    "CPointerStringViz"
+  ),
+  "rust-ownership-move": lazyVisualizer(
+    () => import("./RustOwnershipMoveViz"),
+    "RustOwnershipMoveViz"
+  ),
+  "process-fork-tree": lazyVisualizer(
+    () => import("./ProcessForkTreeViz"),
+    "ProcessForkTreeViz"
+  ),
+  "cpu-scheduler": lazyVisualizer(() => import("./CpuSchedulerViz"), "CpuSchedulerViz"),
+  "page-replacement": lazyVisualizer(
+    () => import("./PageReplacementViz"),
+    "PageReplacementViz"
+  ),
+  "cv-semaphore-lab": lazyVisualizer(
+    () => import("./CvSemaphoreLabViz"),
+    "CvSemaphoreLabViz"
+  ),
+  "fs-inode-layout": lazyVisualizer(() => import("./FsInodeLayoutViz"), "FsInodeLayoutViz"),
+  "two-pass-assembler": lazyVisualizer(
+    () => import("./TwoPassAssemblerViz"),
+    "TwoPassAssemblerViz"
+  ),
+  "mvcc-isolation": lazyVisualizer(() => import("./MvccIsolationViz"), "MvccIsolationViz"),
+  "replication-quorum": lazyVisualizer(
+    () => import("./ReplicationQuorumViz"),
+    "ReplicationQuorumViz"
+  ),
+  "raft-consensus": lazyVisualizer(() => import("./RaftConsensusViz"), "RaftConsensusViz"),
+  "stream-pipeline": lazyVisualizer(() => import("./StreamPipelineViz"), "StreamPipelineViz"),
+};
 
 export function VisualizerRegistry({ id }: { id: VisualizerId }) {
-  switch (id) {
-    case "byte-memory":
-      return <ByteMemoryViz />;
-    case "pointer-swap":
-      return <PointerSwapViz />;
-    case "stack-heap":
-      return <StackHeapViz />;
-    case "safety-compare":
-      return <SafetyCompareViz />;
-    case "virtual-memory":
-      return <VirtualMemoryViz />;
-    case "paging-tlb":
-      return <PagingTlbViz />;
-    case "race-condition":
-      return <RaceConditionViz />;
-    case "deadlock":
-      return <DeadlockViz />;
-    case "tcp-tls":
-      return <TcpTlsViz />;
-    case "btree-lsm":
-      return <BTreeLsmViz />;
-    case "consistent-hashing":
-      return <ConsistentHashingViz />;
-    case "rate-limiter":
-      return <RateLimiterViz />;
-    case "zero-trust":
-      return <ZeroTrustViz />;
-    case "web-owasp":
-      return <WebOwaspViz />;
-    case "owasp-llm":
-      return <OwaspLlmViz />;
-    case "secure-rag":
-      return <SecureRagViz />;
-    case "dotnet-pipeline":
-      return <DotnetPipelineViz />;
-    case "sql-index":
-      return <SqlIndexViz />;
-    case "big-o":
-      return <BigOViz />;
-    case "graph-traversal":
-      return <GraphTraversalViz />;
-    case "architecture-layers":
-      return <ArchitectureLayersViz />;
-    case "system-thinking":
-      return <SystemThinkingViz />;
-    case "csharp-vars-boxes":
-      return <CSharpVarsBoxesViz />;
-    case "csharp-loop-array":
-      return <CSharpLoopArrayViz />;
-    case "csharp-oop-heap":
-      return <CSharpOopHeapViz />;
-    case "csharp-linq-pipeline":
-      return <CSharpLinqPipelineViz />;
-    case "csharp-async-flow":
-      return <CSharpAsyncFlowViz />;
-    case "dotnet-resilience-cache":
-      return <DotnetResilienceCacheViz />;
-    case "dotnet-gc-generations":
-      return <DotnetGcGenerationsViz />;
-    case "dotnet-span-slice":
-      return <DotnetSpanSliceViz />;
-    case "c-pointer-string":
-      return <CPointerStringViz />;
-    case "rust-ownership-move":
-      return <RustOwnershipMoveViz />;
-    case "process-fork-tree":
-      return <ProcessForkTreeViz />;
-    case "cpu-scheduler":
-      return <CpuSchedulerViz />;
-    case "page-replacement":
-      return <PageReplacementViz />;
-    case "cv-semaphore-lab":
-      return <CvSemaphoreLabViz />;
-    case "fs-inode-layout":
-      return <FsInodeLayoutViz />;
-    case "two-pass-assembler":
-      return <TwoPassAssemblerViz />;
-    case "mvcc-isolation":
-      return <MvccIsolationViz />;
-    case "replication-quorum":
-      return <ReplicationQuorumViz />;
-    case "raft-consensus":
-      return <RaftConsensusViz />;
-    case "stream-pipeline":
-      return <StreamPipelineViz />;
-  }
+  const Visualizer = VISUALIZERS[id];
+  if (!Visualizer) return null;
+  return <Visualizer />;
 }

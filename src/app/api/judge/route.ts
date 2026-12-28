@@ -4,20 +4,59 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import type { ProblemLang } from "@/types/content";
+import {
+  MAX_JSON_BODY_BYTES,
+  validateJudgePayload,
+  type CompiledLang,
+} from "@/lib/judge-validation";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-type CompiledLang = "csharp" | "c" | "rust";
-
-const ALLOWED_COMPILED_LANGS = new Set<string>(["csharp", "c", "rust"]);
-const MAX_CODE_BYTES = 64 * 1024;
-const MAX_STDIN_BYTES = 64 * 1024;
 const MAX_OUTPUT_BYTES = 64 * 1024;
 const CSHARP_COMPILE_TIMEOUT_MS = 25000;
 const NATIVE_COMPILE_TIMEOUT_MS = 10000;
 const RUN_TIMEOUT_MS = 3000;
 const JUDGE0_FETCH_TIMEOUT_MS = 25000;
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX_REQUESTS = 20;
+const MAX_LOCAL_CONCURRENT = 2;
+
+// Best-effort in-memory rate limiting / concurrency guards. On serverless
+// platforms each instance has its own counters; for shared deployments put a
+// WAF / Upstash-style limiter in front of this route as well.
+const rateLimitBuckets = new Map<string, { count: number; resetAt: number }>();
+let activeLocalCompilations = 0;
+
+function getClientKey(req: NextRequest): string {
+  const forwarded = req.headers.get("x-forwarded-for");
+  if (forwarded) return forwarded.split(",")[0]?.trim() || "unknown";
+  const realIp = req.headers.get("x-real-ip");
+  if (realIp) return realIp.trim();
+  return "local";
+}
+
+function checkRateLimit(key: string): { allowed: boolean; retryAfterSec: number } {
+  const now = Date.now();
+  if (rateLimitBuckets.size > 1000) {
+    for (const [bucketKey, bucket] of rateLimitBuckets) {
+      if (bucket.resetAt <= now) rateLimitBuckets.delete(bucketKey);
+    }
+  }
+  const existing = rateLimitBuckets.get(key);
+  if (!existing || existing.resetAt <= now) {
+    rateLimitBuckets.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return { allowed: true, retryAfterSec: Math.ceil(RATE_LIMIT_WINDOW_MS / 1000) };
+  }
+  if (existing.count >= RATE_LIMIT_MAX_REQUESTS) {
+    return {
+      allowed: false,
+      retryAfterSec: Math.max(1, Math.ceil((existing.resetAt - now) / 1000)),
+    };
+  }
+  existing.count += 1;
+  return { allowed: true, retryAfterSec: 0 };
+}
 
 const JUDGE0_LANG_IDS: Record<CompiledLang, number> = {
   c: 50,
@@ -500,9 +539,33 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  const contentLength = req.headers.get("content-length");
+  if (contentLength && Number(contentLength) > MAX_JSON_BODY_BYTES) {
+    return NextResponse.json(
+      { error: "payload-too-large", message: "Request body must be at most 128KB." },
+      { status: 413 }
+    );
+  }
+
+  let rawBody: string;
+  try {
+    rawBody = await req.text();
+  } catch {
+    return NextResponse.json(
+      { error: "invalid-json", message: "Request body must be valid JSON." },
+      { status: 400 }
+    );
+  }
+  if (Buffer.byteLength(rawBody, "utf8") > MAX_JSON_BODY_BYTES) {
+    return NextResponse.json(
+      { error: "payload-too-large", message: "Request body must be at most 128KB." },
+      { status: 413 }
+    );
+  }
+
   let body: unknown;
   try {
-    body = await req.json();
+    body = JSON.parse(rawBody);
   } catch {
     return NextResponse.json(
       { error: "invalid-json", message: "Request body must be valid JSON." },
@@ -510,59 +573,44 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  if (!body || typeof body !== "object") {
+  const validation = validateJudgePayload(body);
+  if (!validation.ok) {
     return NextResponse.json(
-      { error: "invalid-payload", message: "Request body must be a JSON object." },
-      { status: 400 }
+      { error: validation.error, message: validation.message },
+      { status: validation.status }
     );
   }
 
-  const { lang, code, stdin } = body as {
-    lang?: unknown;
-    code?: unknown;
-    stdin?: unknown;
-  };
-
-  if (typeof lang !== "string" || !ALLOWED_COMPILED_LANGS.has(lang)) {
+  const limit = checkRateLimit(getClientKey(req));
+  if (!limit.allowed) {
     return NextResponse.json(
-      {
-        error: "invalid-lang",
-        message: 'Field "lang" must be one of "csharp", "c", or "rust".',
-      },
-      { status: 400 }
+      { error: "rate-limited", message: "Too many judge requests. Please wait and try again." },
+      { status: 429, headers: { "Retry-After": String(limit.retryAfterSec) } }
     );
   }
 
-  if (typeof code !== "string" || code.trim().length === 0) {
-    return NextResponse.json(
-      { error: "invalid-code", message: 'Field "code" must be a non-empty string.' },
-      { status: 400 }
-    );
-  }
-
-  if (Buffer.byteLength(code, "utf8") > MAX_CODE_BYTES) {
-    return NextResponse.json(
-      { error: "code-too-large", message: "Code must be at most 64KB." },
-      { status: 400 }
-    );
-  }
-
-  const stdinStr = typeof stdin === "string" ? stdin : "";
-  if (Buffer.byteLength(stdinStr, "utf8") > MAX_STDIN_BYTES) {
-    return NextResponse.json(
-      { error: "stdin-too-large", message: "stdin must be at most 64KB." },
-      { status: 400 }
-    );
-  }
-
-  const compiledLang = lang as CompiledLang;
+  const { lang: compiledLang, code, stdin: stdinStr } = validation.value;
 
   if (isJudge0Configured()) {
     return runWithJudge0(compiledLang, code, stdinStr);
   }
 
   if (isLocalJudgeAllowed(req)) {
-    return runWithLocalCompiler(compiledLang, code, stdinStr);
+    if (activeLocalCompilations >= MAX_LOCAL_CONCURRENT) {
+      return NextResponse.json(
+        {
+          error: "judge-busy",
+          message: "The local compiler is busy. Please retry in a few seconds.",
+        },
+        { status: 429, headers: { "Retry-After": "2" } }
+      );
+    }
+    activeLocalCompilations += 1;
+    try {
+      return await runWithLocalCompiler(compiledLang, code, stdinStr);
+    } finally {
+      activeLocalCompilations = Math.max(0, activeLocalCompilations - 1);
+    }
   }
 
   return NextResponse.json(

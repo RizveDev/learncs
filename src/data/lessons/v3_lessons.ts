@@ -3,7 +3,7 @@ import type { LessonData } from "@/types/content";
 export const V3_LESSONS: LessonData[] = [
   {
     slug: "dotnet-aspnetcore-di",
-    stageId: 5,
+    stageId: 6,
     order: 3,
     title: {
       bn: "ASP.NET Core Middleware পাইপলাইন ও DI Lifetime",

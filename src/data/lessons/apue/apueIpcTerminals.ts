@@ -513,7 +513,7 @@ int main(void) {
   // =========================================================================
   {
     slug: "apue-terminals-ptys-termios",
-    stageId: 1,
+    stageId: 3,
     order: 453,
     cCurriculumTier: 4,
     codeMode: "c-only",

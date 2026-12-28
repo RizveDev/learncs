@@ -15,10 +15,10 @@ export async function generateMetadata({
   const { slug } = await params;
   const lab = getAdrBySlug(slug);
   if (!lab) {
-    return { title: "ADR Not Found — LearnCS" };
+    return { title: "ADR Not Found" };
   }
   return {
-    title: `${lab.code}: ${lab.title.en} — LearnCS Principal ADR`,
+    title: `${lab.code}: ${lab.title.en} — Principal ADR`,
     description: lab.context.en,
   };
 }

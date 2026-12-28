@@ -1,6 +1,13 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useCallback,
+  useRef,
+} from "react";
 import type { User } from "@supabase/supabase-js";
 import type {
   CodeLang,
@@ -12,11 +19,32 @@ import type {
   UserProfile,
 } from "@/types/content";
 import { supabase, isSupabaseConfigured } from "@/lib/supabase";
+import {
+  enqueueOperation,
+  mergeActivityLog,
+  mergeLessonStatus,
+  mergeProblemNotes,
+  mergeProjectChecklist,
+  mergeProjectLinks,
+  mergeStringSets,
+  operationsForUser,
+  parseSyncQueue,
+  removeOperation,
+  type SyncOperation,
+  type SyncOperationInput,
+  type SyncStatus,
+} from "@/lib/sync";
+
+export type BnFont = "noto" | "anek" | "hind";
 
 interface AppContextValue {
   lang: Lang;
   setLang: (l: Lang) => void;
   toggleLang: () => void;
+  bnFont: BnFont;
+  setBnFont: (f: BnFont) => void;
+  readerScale: number;
+  setReaderScale: (s: number) => void;
   theme: Theme;
   toggleTheme: () => void;
   codeLang: CodeLang;
@@ -70,6 +98,12 @@ interface AppContextValue {
   authEnabled: boolean;
   signOut: () => Promise<void>;
 
+  // Cloud sync observability & retry
+  syncStatus: SyncStatus;
+  pendingSyncCount: number;
+  lastSyncedAt: number | null;
+  retrySync: () => Promise<boolean>;
+
   // Backup / Reset
   exportProgressJson: () => string;
   importProgressJson: (raw: string) => boolean;
@@ -80,7 +114,15 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | null>(null);
 
 const K_LANG = "syslearn_lang";
+const K_BN_FONT = "syslearn_bn_font";
+const K_READER_SCALE = "syslearn_reader_scale";
 const K_THEME = "syslearn_theme";
+
+const ALLOWED_READER_SCALES = [0.95, 1, 1.1, 1.2] as const;
+
+function normalizeReaderScale(value: number): number {
+  return (ALLOWED_READER_SCALES as readonly number[]).includes(value) ? value : 1;
+}
 const K_CODE = "syslearn_codelang";
 const K_OLD_DONE = "syslearn_completed";
 const K_STATUS = "syslearn_lesson_status";
@@ -96,6 +138,8 @@ const K_PROFILE = "syslearn_profile";
 const K_REVIEW = "syslearn_review_queue";
 const K_WAR_ROOMS = "syslearn_war_rooms";
 const K_ADRS = "syslearn_adrs";
+const K_SYNC_QUEUE = "syslearn_sync_queue";
+const K_LAST_SYNC = "syslearn_last_sync";
 
 const DAY_MS = 86400000;
 
@@ -159,32 +203,144 @@ function safeWrite(key: string, val: unknown) {
   } catch {}
 }
 
+/**
+ * State container that keeps a synchronously-updated ref alongside React
+ * state. Mutations can therefore compute the next value exactly once, persist
+ * it, and queue network writes *outside* of React state updaters (which must
+ * stay pure and may run twice under StrictMode).
+ */
+function useRefState<T>(initial: T) {
+  const [state, setState] = useState<T>(initial);
+  const ref = useRef<T>(initial);
+  const update = useCallback((next: T | ((prev: T) => T)): T => {
+    const prev = ref.current;
+    const value =
+      typeof next === "function" ? (next as (previous: T) => T)(prev) : next;
+    ref.current = value;
+    setState(value);
+    return value;
+  }, []);
+  return [state, ref, update] as const;
+}
+
+type SyncResult = { error: { message?: string } | null };
+
+async function executeSyncOperation(
+  sb: NonNullable<typeof supabase>,
+  op: SyncOperation
+): Promise<SyncResult> {
+  switch (op.kind) {
+    case "lesson":
+      if (op.status === null) {
+        return await sb
+          .from("lesson_progress")
+          .delete()
+          .match({ user_id: op.userId, lesson_slug: op.slug });
+      }
+      return await sb.from("lesson_progress").upsert({
+        user_id: op.userId,
+        lesson_slug: op.slug,
+        status: op.status,
+        updated_at: new Date().toISOString(),
+      });
+    case "exercise":
+      return await sb.from("exercise_attempts").upsert({
+        user_id: op.userId,
+        exercise_id: op.exerciseId,
+        tier: op.tier,
+        is_mystery: op.isMystery,
+        passed: true,
+        solved_at: new Date().toISOString(),
+      });
+    case "activity":
+      return await sb.from("daily_activity").upsert({
+        user_id: op.userId,
+        activity_date: op.date,
+        actions_count: op.count,
+      });
+    case "problem":
+      return await sb.from("problem_progress").upsert({
+        user_id: op.userId,
+        problem_slug: op.slug,
+        solved: op.solved,
+        bookmarked: op.bookmarked,
+        note: op.note,
+        updated_at: new Date().toISOString(),
+      });
+    case "project":
+      return await sb.from("project_progress").upsert({
+        user_id: op.userId,
+        project_slug: op.slug,
+        completed_steps: op.completedSteps,
+        github_url: op.githubUrl,
+        updated_at: new Date().toISOString(),
+      });
+    case "profile":
+      return await sb.from("profiles").upsert({
+        id: op.userId,
+        username: op.profile.username,
+        display_name: op.profile.displayName,
+        bio: op.profile.bio,
+        target_role: op.profile.targetRole,
+        is_public: op.profile.isPublic,
+        updated_at: new Date().toISOString(),
+      });
+  }
+}
+
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Lang>("bn");
+  const [bnFont, setBnFontState] = useState<BnFont>("noto");
+  const [readerScale, setReaderScaleState] = useState<number>(1);
   const [theme, setThemeState] = useState<Theme>("dark");
   const [codeLang, setCodeLangState] = useState<CodeLang>("c");
-  const [lessonStatus, setLessonStatus] = useState<Record<string, LessonStatus>>({});
-  const [solvedExercises, setSolvedExercises] = useState<string[]>([]);
-  const [mysterySolved, setMysterySolved] = useState<string[]>([]);
-  const [solvedProblems, setSolvedProblems] = useState<string[]>([]);
-  const [bookmarkedProblems, setBookmarkedProblems] = useState<string[]>([]);
-  const [problemNotes, setProblemNotes] = useState<Record<string, string>>({});
-  const [projectChecklist, setProjectChecklist] = useState<Record<string, string[]>>({});
-  const [projectLinks, setProjectLinks] = useState<Record<string, string>>({});
-  const [activityLog, setActivityLog] = useState<Record<string, number>>({});
-  const [reviewQueue, setReviewQueue] = useState<ReviewItem[]>([]);
-  const [completedWarRooms, setCompletedWarRooms] = useState<string[]>([]);
-  const [completedAdrs, setCompletedAdrs] = useState<string[]>([]);
+
+  const [lessonStatus, lessonStatusRef, setLessonStatus] = useRefState<
+    Record<string, LessonStatus>
+  >({});
+  const [solvedExercises, solvedExercisesRef, setSolvedExercises] = useRefState<string[]>([]);
+  const [mysterySolved, mysterySolvedRef, setMysterySolved] = useRefState<string[]>([]);
+  const [solvedProblems, solvedProblemsRef, setSolvedProblems] = useRefState<string[]>([]);
+  const [bookmarkedProblems, bookmarkedProblemsRef, setBookmarkedProblems] = useRefState<string[]>([]);
+  const [problemNotes, problemNotesRef, setProblemNotes] = useRefState<Record<string, string>>({});
+  const [projectChecklist, projectChecklistRef, setProjectChecklist] = useRefState<
+    Record<string, string[]>
+  >({});
+  const [projectLinks, projectLinksRef, setProjectLinks] = useRefState<Record<string, string>>({});
+  const [activityLog, activityLogRef, setActivityLog] = useRefState<Record<string, number>>({});
+  const [reviewQueue, reviewQueueRef, setReviewQueue] = useRefState<ReviewItem[]>([]);
+  const [completedWarRooms, , setCompletedWarRooms] = useRefState<string[]>([]);
+  const [completedAdrs, , setCompletedAdrs] = useRefState<string[]>([]);
+  const [profile, profileRef, setProfile] = useRefState<UserProfile>(DEFAULT_PROFILE);
+  const [syncQueue, syncQueueRef, setSyncQueue] = useRefState<SyncOperation[]>([]);
+
   const [nowMs, setNowMs] = useState<number>(0);
-  const [profile, setProfile] = useState<UserProfile>(DEFAULT_PROFILE);
   const [user, setUser] = useState<User | null>(null);
   const [mounted, setMounted] = useState(false);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>("local");
+  const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(null);
+
+  const userRef = useRef<User | null>(null);
+  const flushingRef = useRef(false);
+  const lastPulledUserRef = useRef<string | null>(null);
+  const opCounterRef = useRef(0);
 
   // Hydrate from localStorage
   useEffect(() => {
     try {
       const sLang = localStorage.getItem(K_LANG) as Lang | null;
       if (sLang === "bn" || sLang === "en") setLangState(sLang);
+
+      const sBnFont = localStorage.getItem(K_BN_FONT) as BnFont | null;
+      if (sBnFont === "noto" || sBnFont === "anek" || sBnFont === "hind") {
+        setBnFontState(sBnFont);
+      }
+
+      const sScale = localStorage.getItem(K_READER_SCALE);
+      if (sScale !== null) {
+        const parsed = Number(sScale);
+        if (Number.isFinite(parsed)) setReaderScaleState(normalizeReaderScale(parsed));
+      }
 
       const sTheme = localStorage.getItem(K_THEME) as Theme | null;
       if (sTheme === "light" || sTheme === "dark") {
@@ -259,6 +415,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
       const sProf = localStorage.getItem(K_PROFILE);
       if (sProf) setProfile({ ...DEFAULT_PROFILE, ...JSON.parse(sProf) });
+      setSyncQueue(parseSyncQueue(localStorage.getItem(K_SYNC_QUEUE)));
+      const sLastSync = localStorage.getItem(K_LAST_SYNC);
+      if (sLastSync) {
+        const parsed = Number(sLastSync);
+        if (Number.isFinite(parsed)) setLastSyncedAt(parsed);
+      }
     } catch {
       document.documentElement.classList.add("dark");
     }
@@ -266,197 +428,421 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setMounted(true);
     const timer = window.setInterval(() => setNowMs(Date.now()), 60000);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [
+    setActivityLog,
+    setBookmarkedProblems,
+    setCompletedAdrs,
+    setCompletedWarRooms,
+    setLessonStatus,
+    setMysterySolved,
+    setProblemNotes,
+    setProfile,
+    setProjectChecklist,
+    setProjectLinks,
+    setReviewQueue,
+    setSolvedExercises,
+    setSolvedProblems,
+    setSyncQueue,
+  ]);
 
-  // Optional Supabase auth listener & full initial pull
-  useEffect(() => {
-    if (!supabase) return;
+  /**
+   * Flush queued writes for the signed-in user. Failed operations remain in
+   * the persisted queue and are retried on reconnect / manual retry.
+   */
+  const flushSyncQueue = useCallback(async () => {
     const sb = supabase;
+    const currentUser = userRef.current;
+    if (!sb || !currentUser) return;
+    if (flushingRef.current) return;
 
-    const pullRemoteData = async (nextUser: User) => {
+    const pendingForUser = operationsForUser(syncQueueRef.current, currentUser.id);
+    if (pendingForUser.length === 0) {
+      setSyncStatus("synced");
+      return;
+    }
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      setSyncStatus("offline");
+      return;
+    }
+
+    flushingRef.current = true;
+    setSyncStatus("syncing");
+    let failed = false;
+
+    const snapshot = [...syncQueueRef.current];
+    for (const op of snapshot) {
+      if (op.userId !== currentUser.id) continue;
+      try {
+        const { error } = await executeSyncOperation(sb, op);
+        if (error) {
+          failed = true;
+          console.warn(`Supabase ${op.kind} sync failed:`, error.message);
+          break;
+        }
+        const nextQueue = removeOperation(syncQueueRef.current, op.id);
+        setSyncQueue(nextQueue);
+        safeWrite(K_SYNC_QUEUE, nextQueue);
+      } catch (err) {
+        failed = true;
+        console.warn(`Supabase ${op.kind} sync threw:`, err);
+        break;
+      }
+    }
+
+    flushingRef.current = false;
+
+    const remaining = operationsForUser(syncQueueRef.current, currentUser.id);
+    if (failed) {
+      setSyncStatus(
+        typeof navigator !== "undefined" && navigator.onLine === false
+          ? "offline"
+          : "error"
+      );
+      return;
+    }
+    if (remaining.length > 0) {
+      // New work arrived while the previous batch was flushing.
+      void flushSyncQueue();
+      return;
+    }
+    const now = Date.now();
+    setLastSyncedAt(now);
+    safeWrite(K_LAST_SYNC, now);
+    setSyncStatus("synced");
+  }, [setSyncQueue, syncQueueRef]);
+
+  const enqueueSync = useCallback(
+    (input: SyncOperationInput) => {
+      const currentUser = userRef.current;
+      if (!supabase || !currentUser) return;
+      opCounterRef.current += 1;
+      const op = {
+        ...input,
+        id: `${currentUser.id}:${Date.now()}:${opCounterRef.current}`,
+        userId: currentUser.id,
+      } as SyncOperation;
+      const nextQueue = enqueueOperation(syncQueueRef.current, op);
+      setSyncQueue(nextQueue);
+      safeWrite(K_SYNC_QUEUE, nextQueue);
+      void flushSyncQueue();
+    },
+    [flushSyncQueue, setSyncQueue, syncQueueRef]
+  );
+
+  /**
+   * Pull and merge remote state. Additive progress is unioned/max-merged;
+   * remote text fields win when present, while local-only values are retained.
+   */
+  const pullRemoteData = useCallback(
+    async (nextUser: User): Promise<boolean> => {
+      const sb = supabase;
+      if (!sb) return false;
       const uid = nextUser.id;
       try {
         const [profRes, lessonRes, exRes, projRes, actRes, probRes] = await Promise.all([
           sb.from("profiles").select("*").eq("id", uid).maybeSingle(),
           sb.from("lesson_progress").select("lesson_slug, status").eq("user_id", uid),
           sb.from("exercise_attempts").select("exercise_id, is_mystery, passed").eq("user_id", uid),
-          sb.from("project_progress").select("project_slug, github_url, completed_steps").eq("user_id", uid),
+          sb
+            .from("project_progress")
+            .select("project_slug, github_url, completed_steps")
+            .eq("user_id", uid),
           sb.from("daily_activity").select("activity_date, actions_count").eq("user_id", uid),
-          sb.from("problem_progress").select("problem_slug, solved, bookmarked, note").eq("user_id", uid),
+          sb
+            .from("problem_progress")
+            .select("problem_slug, solved, bookmarked, note")
+            .eq("user_id", uid),
         ]);
 
+        const firstError =
+          profRes.error ||
+          lessonRes.error ||
+          exRes.error ||
+          projRes.error ||
+          actRes.error ||
+          probRes.error;
+        if (firstError) throw firstError;
+
         if (profRes.data) {
-          const p: UserProfile = {
+          const remoteProfile: UserProfile = {
             username: profRes.data.username,
             displayName: profRes.data.display_name,
             bio: profRes.data.bio,
             targetRole: profRes.data.target_role,
             isPublic: profRes.data.is_public,
           };
-          setProfile(p);
-          safeWrite(K_PROFILE, p);
+          const mergedProfile = { ...profileRef.current, ...remoteProfile };
+          setProfile(mergedProfile);
+          safeWrite(K_PROFILE, mergedProfile);
         }
 
         if (lessonRes.data && lessonRes.data.length > 0) {
-          setLessonStatus((prev) => {
-            const next = { ...prev };
-            for (const row of lessonRes.data) {
-              if (row.status === "learning" || row.status === "done" || row.status === "skip") {
-                next[row.lesson_slug] = row.status;
-              }
+          const remoteStatuses: Record<string, LessonStatus> = {};
+          for (const row of lessonRes.data) {
+            if (row.status === "learning" || row.status === "done" || row.status === "skip") {
+              remoteStatuses[row.lesson_slug] = row.status;
             }
-            safeWrite(K_STATUS, next);
-            safeWrite(
-              K_OLD_DONE,
-              Object.entries(next)
-                .filter(([, v]) => v === "done")
-                .map(([k]) => k)
-            );
-            return next;
-          });
+          }
+          const merged = mergeLessonStatus(lessonStatusRef.current, remoteStatuses);
+          setLessonStatus(merged);
+          safeWrite(K_STATUS, merged);
+          safeWrite(
+            K_OLD_DONE,
+            Object.entries(merged)
+              .filter(([, v]) => v === "done")
+              .map(([k]) => k)
+          );
         }
 
         if (exRes.data && exRes.data.length > 0) {
           const solved = exRes.data.filter((r) => r.passed).map((r) => r.exercise_id);
-          const mystery = exRes.data.filter((r) => r.passed && r.is_mystery).map((r) => r.exercise_id);
+          const mystery = exRes.data
+            .filter((r) => r.passed && r.is_mystery)
+            .map((r) => r.exercise_id);
           if (solved.length > 0) {
-            setSolvedExercises((prev) => {
-              const next = Array.from(new Set([...prev, ...solved]));
-              safeWrite(K_EX, next);
-              return next;
-            });
+            const merged = mergeStringSets(solvedExercisesRef.current, solved);
+            setSolvedExercises(merged);
+            safeWrite(K_EX, merged);
           }
           if (mystery.length > 0) {
-            setMysterySolved((prev) => {
-              const next = Array.from(new Set([...prev, ...mystery]));
-              safeWrite(K_MYSTERY, next);
-              return next;
-            });
+            const merged = mergeStringSets(mysterySolvedRef.current, mystery);
+            setMysterySolved(merged);
+            safeWrite(K_MYSTERY, merged);
           }
         }
 
         if (projRes.data && projRes.data.length > 0) {
-          setProjectChecklist((prev) => {
-            const next = { ...prev };
-            for (const row of projRes.data) {
-              if (Array.isArray(row.completed_steps)) {
-                next[row.project_slug] = Array.from(
-                  new Set([...(next[row.project_slug] ?? []), ...row.completed_steps])
-                );
-              }
+          const remoteChecklist: Record<string, string[]> = {};
+          const remoteLinks: Record<string, string> = {};
+          for (const row of projRes.data) {
+            if (Array.isArray(row.completed_steps)) {
+              remoteChecklist[row.project_slug] = row.completed_steps;
             }
-            safeWrite(K_PROJ_CHECK, next);
-            return next;
-          });
-          setProjectLinks((prev) => {
-            const next = { ...prev };
-            for (const row of projRes.data) {
-              if (row.github_url) next[row.project_slug] = row.github_url;
-            }
-            safeWrite(K_PROJ_LINKS, next);
-            return next;
-          });
+            if (row.github_url) remoteLinks[row.project_slug] = row.github_url;
+          }
+          const mergedChecklist = mergeProjectChecklist(
+            projectChecklistRef.current,
+            remoteChecklist
+          );
+          setProjectChecklist(mergedChecklist);
+          safeWrite(K_PROJ_CHECK, mergedChecklist);
+
+          const mergedLinks = mergeProjectLinks(projectLinksRef.current, remoteLinks);
+          setProjectLinks(mergedLinks);
+          safeWrite(K_PROJ_LINKS, mergedLinks);
         }
 
         if (actRes.data && actRes.data.length > 0) {
-          setActivityLog((prev) => {
-            const next = { ...prev };
-            for (const row of actRes.data) {
-              next[row.activity_date] = Math.max(next[row.activity_date] ?? 0, row.actions_count ?? 0);
-            }
-            safeWrite(K_ACTIVITY, next);
-            return next;
-          });
+          const remoteActivity: Record<string, number> = {};
+          for (const row of actRes.data) {
+            remoteActivity[row.activity_date] = row.actions_count ?? 0;
+          }
+          const merged = mergeActivityLog(activityLogRef.current, remoteActivity);
+          setActivityLog(merged);
+          safeWrite(K_ACTIVITY, merged);
         }
 
         if (probRes.data && probRes.data.length > 0) {
           const remoteSolved = probRes.data.filter((r) => r.solved).map((r) => r.problem_slug);
-          const remoteSaved = probRes.data.filter((r) => r.bookmarked).map((r) => r.problem_slug);
+          const remoteSaved = probRes.data
+            .filter((r) => r.bookmarked)
+            .map((r) => r.problem_slug);
           if (remoteSolved.length > 0) {
-            setSolvedProblems((prev) => {
-              const next = Array.from(new Set([...prev, ...remoteSolved]));
-              safeWrite(K_PROB_SOLVED, next);
-              return next;
-            });
+            const merged = mergeStringSets(solvedProblemsRef.current, remoteSolved);
+            setSolvedProblems(merged);
+            safeWrite(K_PROB_SOLVED, merged);
           }
           if (remoteSaved.length > 0) {
-            setBookmarkedProblems((prev) => {
-              const next = Array.from(new Set([...prev, ...remoteSaved]));
-              safeWrite(K_PROB_SAVED, next);
-              return next;
-            });
+            const merged = mergeStringSets(bookmarkedProblemsRef.current, remoteSaved);
+            setBookmarkedProblems(merged);
+            safeWrite(K_PROB_SAVED, merged);
           }
-          setProblemNotes((prev) => {
-            const next = { ...prev };
-            for (const row of probRes.data) {
-              if (row.note) next[row.problem_slug] = row.note;
-            }
-            safeWrite(K_PROB_NOTES, next);
-            return next;
-          });
+          const remoteNotes: Record<string, string> = {};
+          for (const row of probRes.data) {
+            if (row.note) remoteNotes[row.problem_slug] = row.note;
+          }
+          const mergedNotes = mergeProblemNotes(problemNotesRef.current, remoteNotes);
+          setProblemNotes(mergedNotes);
+          safeWrite(K_PROB_NOTES, mergedNotes);
         }
+        return true;
       } catch (err) {
-        console.warn("Supabase initial sync skipped:", err);
+        console.warn("Supabase initial sync failed:", err);
+        return false;
+      }
+    },
+    [
+      activityLogRef,
+      bookmarkedProblemsRef,
+      lessonStatusRef,
+      mysterySolvedRef,
+      problemNotesRef,
+      profileRef,
+      projectChecklistRef,
+      projectLinksRef,
+      setActivityLog,
+      setBookmarkedProblems,
+      setLessonStatus,
+      setMysterySolved,
+      setProblemNotes,
+      setProfile,
+      setProjectChecklist,
+      setProjectLinks,
+      setSolvedExercises,
+      setSolvedProblems,
+      solvedExercisesRef,
+      solvedProblemsRef,
+    ]
+  );
+
+  const retrySync = useCallback(async (): Promise<boolean> => {
+    const sb = supabase;
+    const currentUser = userRef.current;
+    if (!sb || !currentUser) return false;
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      setSyncStatus("offline");
+      return false;
+    }
+    setSyncStatus("syncing");
+    const pulled = await pullRemoteData(currentUser);
+    if (!pulled) {
+      setSyncStatus("error");
+      return false;
+    }
+    await flushSyncQueue();
+    return operationsForUser(syncQueueRef.current, currentUser.id).length === 0;
+  }, [flushSyncQueue, pullRemoteData, syncQueueRef]);
+
+  // Optional Supabase auth listener & full initial pull
+  useEffect(() => {
+    if (!supabase) {
+      setSyncStatus("local");
+      return;
+    }
+    const sb = supabase;
+
+    const handleUser = (nextUser: User | null) => {
+      userRef.current = nextUser;
+      setUser(nextUser);
+      if (!nextUser) {
+        lastPulledUserRef.current = null;
+        setSyncStatus("local");
+        return;
+      }
+      const hasPending = operationsForUser(syncQueueRef.current, nextUser.id).length > 0;
+      setSyncStatus(hasPending ? "queued" : "syncing");
+      if (lastPulledUserRef.current !== nextUser.id) {
+        lastPulledUserRef.current = nextUser.id;
+        void (async () => {
+          const pulled = await pullRemoteData(nextUser);
+          if (!pulled) {
+            setSyncStatus("error");
+            return;
+          }
+          await flushSyncQueue();
+        })();
+      } else {
+        void flushSyncQueue();
       }
     };
 
     sb.auth.getSession().then(({ data }) => {
-      const nextUser = data.session?.user ?? null;
-      setUser(nextUser);
-      if (nextUser) void pullRemoteData(nextUser);
+      handleUser(data.session?.user ?? null);
     });
     const { data: sub } = sb.auth.onAuthStateChange((_ev, session) => {
-      const nextUser = session?.user ?? null;
-      setUser(nextUser);
-      if (nextUser) void pullRemoteData(nextUser);
+      handleUser(session?.user ?? null);
     });
     return () => {
       sub.subscription.unsubscribe();
     };
-  }, []);
+  }, [flushSyncQueue, pullRemoteData, syncQueueRef]);
+
+  // Connectivity events: reflect offline state and auto-retry on reconnect.
+  useEffect(() => {
+    const onOnline = () => {
+      if (!userRef.current) return;
+      if (operationsForUser(syncQueueRef.current, userRef.current.id).length > 0) {
+        void flushSyncQueue();
+      } else {
+        setSyncStatus((prev) => (prev === "offline" || prev === "error" ? "synced" : prev));
+      }
+    };
+    const onOffline = () => {
+      if (userRef.current) setSyncStatus("offline");
+    };
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    return () => {
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+    };
+  }, [flushSyncQueue, syncQueueRef]);
 
   const bumpActivity = useCallback(() => {
     const key = todayKey();
-    setActivityLog((prev) => {
-      const next = { ...prev, [key]: (prev[key] ?? 0) + 1 };
-      safeWrite(K_ACTIVITY, next);
-      if (supabase && user) {
-        void supabase
-          .from("daily_activity")
-          .upsert({
-            user_id: user.id,
-            activity_date: key,
-            actions_count: next[key],
-          })
-          .then(({ error }) => {
-            if (error) console.warn("daily_activity sync failed:", error.message);
-          });
-      }
-      return next;
-    });
-  }, [user]);
+    const nextCount = (activityLogRef.current[key] ?? 0) + 1;
+    const next = { ...activityLogRef.current, [key]: nextCount };
+    setActivityLog(next);
+    safeWrite(K_ACTIVITY, next);
+    enqueueSync({ kind: "activity", date: key, count: nextCount });
+  }, [activityLogRef, enqueueSync, setActivityLog]);
 
   const setLang = useCallback((l: Lang) => {
     setLangState(l);
     safeWrite(K_LANG, l);
+    document.documentElement.lang = l;
   }, []);
 
   const toggleLang = useCallback(() => {
     setLangState((prev) => {
       const next: Lang = prev === "bn" ? "en" : "bn";
-      safeWrite(K_LANG, next);
       return next;
     });
   }, []);
 
+  const setBnFont = useCallback((f: BnFont) => {
+    setBnFontState(f);
+    safeWrite(K_BN_FONT, f);
+    document.documentElement.dataset.bnFont = f;
+  }, []);
+
+  const setReaderScale = useCallback((s: number) => {
+    const normalized = normalizeReaderScale(s);
+    setReaderScaleState(normalized);
+    safeWrite(K_READER_SCALE, String(normalized));
+    document.documentElement.style.setProperty("--reader-scale", String(normalized));
+  }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
+    document.documentElement.lang = lang;
+    safeWrite(K_LANG, lang);
+  }, [lang, mounted]);
+
+  useEffect(() => {
+    if (!mounted) return;
+    document.documentElement.dataset.bnFont = bnFont;
+    safeWrite(K_BN_FONT, bnFont);
+  }, [bnFont, mounted]);
+
+  useEffect(() => {
+    if (!mounted) return;
+    document.documentElement.style.setProperty("--reader-scale", String(readerScale));
+    safeWrite(K_READER_SCALE, String(readerScale));
+  }, [readerScale, mounted]);
+
   const toggleTheme = useCallback(() => {
     setThemeState((prev) => {
       const next: Theme = prev === "dark" ? "light" : "dark";
-      document.documentElement.classList.toggle("dark", next === "dark");
-      safeWrite(K_THEME, next);
       return next;
     });
   }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    safeWrite(K_THEME, theme);
+  }, [theme, mounted]);
 
   const setCodeLang = useCallback((c: CodeLang) => {
     setCodeLangState(c);
@@ -465,45 +851,26 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const setLessonStatusValue = useCallback(
     (slug: string, status: LessonStatus | null) => {
-      setLessonStatus((prev) => {
-        const next = { ...prev };
-        if (status === null) delete next[slug];
-        else next[slug] = status;
-        safeWrite(K_STATUS, next);
-        safeWrite(
-          K_OLD_DONE,
-          Object.entries(next)
-            .filter(([, v]) => v === "done")
-            .map(([k]) => k)
-        );
-        if (supabase && user) {
-          if (status === null) {
-            void supabase
-              .from("lesson_progress")
-              .delete()
-              .match({ user_id: user.id, lesson_slug: slug })
-              .then(({ error }) => {
-                if (error) console.warn("lesson_progress delete failed:", error.message);
-              });
-          } else {
-            void supabase
-              .from("lesson_progress")
-              .upsert({
-                user_id: user.id,
-                lesson_slug: slug,
-                status,
-                updated_at: new Date().toISOString(),
-              })
-              .then(({ error }) => {
-                if (error) console.warn("lesson_progress upsert failed:", error.message);
-              });
-          }
-        }
-        return next;
-      });
+      const next = { ...lessonStatusRef.current };
+      if (status === null) delete next[slug];
+      else next[slug] = status;
+      setLessonStatus(next);
+      safeWrite(K_STATUS, next);
+      safeWrite(
+        K_OLD_DONE,
+        Object.entries(next)
+          .filter(([, v]) => v === "done")
+          .map(([k]) => k)
+      );
+      enqueueSync({ kind: "lesson", slug, status });
       if (status === "done" || status === "learning") bumpActivity();
     },
-    [bumpActivity, user]
+    [
+      bumpActivity,
+      enqueueSync,
+      lessonStatusRef,
+      setLessonStatus,
+    ]
   );
 
   const markLessonComplete = useCallback(
@@ -513,103 +880,97 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const toggleLessonComplete = useCallback(
     (slug: string) => {
-      const curr = lessonStatus[slug];
+      const curr = lessonStatusRef.current[slug];
       setLessonStatusValue(slug, curr === "done" ? null : "done");
     },
-    [lessonStatus, setLessonStatusValue]
+    [lessonStatusRef, setLessonStatusValue]
   );
 
   const recordExerciseSolved = useCallback(
     (id: string, tier: string, isMystery = false) => {
-      setSolvedExercises((prev) => {
-        if (prev.includes(id)) return prev;
-        const next = [...prev, id];
+      const prevSolved = solvedExercisesRef.current;
+      if (!prevSolved.includes(id)) {
+        const next = [...prevSolved, id];
+        setSolvedExercises(next);
         safeWrite(K_EX, next);
-        return next;
+      }
+      if (isMystery && !mysterySolvedRef.current.includes(id)) {
+        const next = [...mysterySolvedRef.current, id];
+        setMysterySolved(next);
+        safeWrite(K_MYSTERY, next);
+      }
+      enqueueSync({
+        kind: "exercise",
+        exerciseId: id,
+        tier,
+        isMystery,
       });
-      if (isMystery) {
-        setMysterySolved((prev) => {
-          if (prev.includes(id)) return prev;
-          const next = [...prev, id];
-          safeWrite(K_MYSTERY, next);
-          return next;
-        });
-      }
-      if (supabase && user) {
-        void supabase
-          .from("exercise_attempts")
-          .upsert({
-            user_id: user.id,
-            exercise_id: id,
-            tier,
-            is_mystery: isMystery,
-            passed: true,
-            solved_at: new Date().toISOString(),
-          })
-          .then(({ error }) => {
-            if (error) console.warn("exercise_attempts upsert failed:", error.message);
-          });
-      }
       bumpActivity();
     },
-    [bumpActivity, user]
+    [
+      bumpActivity,
+      enqueueSync,
+      mysterySolvedRef,
+      setMysterySolved,
+      setSolvedExercises,
+      solvedExercisesRef,
+    ]
   );
 
   const recordQuizResult = useCallback(
     (q: QuizQuestion, lessonSlug: string, isCorrect: boolean) => {
       const now = Date.now();
       setNowMs(now);
-      setReviewQueue((prev) => {
-        const idx = prev.findIndex((item) => item.quizId === q.id);
-        let next: ReviewItem[];
-        if (!isCorrect) {
-          const item: ReviewItem = {
-            quizId: q.id,
-            lessonSlug,
-            question: q.question,
-            options: q.options,
-            correctIndex: q.correctIndex,
-            explanation: q.explanation,
-            intervalDays: 1,
-            nextReviewAt: now,
-            streak: 0,
-          };
-          if (idx >= 0) {
-            next = [...prev];
-            next[idx] = item;
-          } else {
-            next = [...prev, item];
-          }
+      const prev = reviewQueueRef.current;
+      const idx = prev.findIndex((item) => item.quizId === q.id);
+      let next: ReviewItem[];
+      if (!isCorrect) {
+        const item: ReviewItem = {
+          quizId: q.id,
+          lessonSlug,
+          question: q.question,
+          options: q.options,
+          correctIndex: q.correctIndex,
+          explanation: q.explanation,
+          intervalDays: 1,
+          nextReviewAt: now,
+          streak: 0,
+        };
+        if (idx >= 0) {
+          next = [...prev];
+          next[idx] = item;
         } else {
-          if (idx < 0) return prev;
-          const existing = prev[idx];
-          if (existing.intervalDays >= 14) {
-            next = prev.filter((item) => item.quizId !== q.id);
-          } else {
-            const nextInterval = nextSm2Interval(existing.intervalDays);
-            next = [...prev];
-            next[idx] = {
-              ...existing,
-              streak: existing.streak + 1,
-              intervalDays: nextInterval,
-              nextReviewAt: now + nextInterval * DAY_MS,
-            };
-          }
+          next = [...prev, item];
         }
-        safeWrite(K_REVIEW, next);
-        return next;
-      });
+      } else {
+        if (idx < 0) return;
+        const existing = prev[idx];
+        if (existing.intervalDays >= 14) {
+          next = prev.filter((item) => item.quizId !== q.id);
+        } else {
+          const nextInterval = nextSm2Interval(existing.intervalDays);
+          next = [...prev];
+          next[idx] = {
+            ...existing,
+            streak: existing.streak + 1,
+            intervalDays: nextInterval,
+            nextReviewAt: now + nextInterval * DAY_MS,
+          };
+        }
+      }
+      setReviewQueue(next);
+      safeWrite(K_REVIEW, next);
     },
-    []
+    [reviewQueueRef, setReviewQueue]
   );
 
   const answerReviewItem = useCallback(
     (quizId: string, isCorrect: boolean) => {
       const now = Date.now();
       setNowMs(now);
-      setReviewQueue((prev) => {
-        const idx = prev.findIndex((item) => item.quizId === quizId);
-        if (idx < 0) return prev;
+      const prev = reviewQueueRef.current;
+      const idx = prev.findIndex((item) => item.quizId === quizId);
+      if (idx >= 0) {
         const existing = prev[idx];
         let next: ReviewItem[];
         if (!isCorrect) {
@@ -632,210 +993,179 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             nextReviewAt: now + nextInterval * DAY_MS,
           };
         }
+        setReviewQueue(next);
         safeWrite(K_REVIEW, next);
-        return next;
-      });
+      }
       bumpActivity();
     },
-    [bumpActivity]
+    [bumpActivity, reviewQueueRef, setReviewQueue]
   );
 
   const markWarRoomComplete = useCallback(
     (slug: string) => {
-      setCompletedWarRooms((prev) => {
-        if (prev.includes(slug)) return prev;
-        const next = [...prev, slug];
-        safeWrite(K_WAR_ROOMS, next);
-        return next;
-      });
+      if (completedWarRooms.includes(slug)) return;
+      const next = [...completedWarRooms, slug];
+      setCompletedWarRooms(next);
+      safeWrite(K_WAR_ROOMS, next);
       bumpActivity();
     },
-    [bumpActivity]
+    [bumpActivity, completedWarRooms, setCompletedWarRooms]
   );
 
   const markAdrComplete = useCallback(
     (slug: string) => {
-      setCompletedAdrs((prev) => {
-        if (prev.includes(slug)) return prev;
-        const next = [...prev, slug];
-        safeWrite(K_ADRS, next);
-        return next;
-      });
+      if (completedAdrs.includes(slug)) return;
+      const next = [...completedAdrs, slug];
+      setCompletedAdrs(next);
+      safeWrite(K_ADRS, next);
       bumpActivity();
     },
-    [bumpActivity]
+    [bumpActivity, completedAdrs, setCompletedAdrs]
   );
 
   const toggleProblemSolved = useCallback(
     (slug: string, forceSolved?: boolean) => {
-      const isSolved = solvedProblems.includes(slug);
+      const prevSolved = solvedProblemsRef.current;
+      const isSolved = prevSolved.includes(slug);
       const nextSolved = forceSolved !== undefined ? forceSolved : !isSolved;
-      setSolvedProblems((prev) => {
-        const exists = prev.includes(slug);
-        if (nextSolved && exists) return prev;
-        if (!nextSolved && !exists) return prev;
-        const next = nextSolved ? [...prev, slug] : prev.filter((s) => s !== slug);
+      if (nextSolved !== isSolved) {
+        const next = nextSolved
+          ? [...prevSolved, slug]
+          : prevSolved.filter((s) => s !== slug);
+        setSolvedProblems(next);
         safeWrite(K_PROB_SOLVED, next);
-        return next;
-      });
-      if (supabase && user) {
-        void supabase
-          .from("problem_progress")
-          .upsert({
-            user_id: user.id,
-            problem_slug: slug,
-            solved: nextSolved,
-            bookmarked: bookmarkedProblems.includes(slug),
-            note: problemNotes[slug] ?? "",
-            updated_at: new Date().toISOString(),
-          })
-          .then(({ error }) => {
-            if (error) console.warn("problem_progress solved sync failed:", error.message);
-          });
       }
+      enqueueSync({
+        kind: "problem",
+        slug,
+        solved: nextSolved,
+        bookmarked: bookmarkedProblemsRef.current.includes(slug),
+        note: problemNotesRef.current[slug] ?? "",
+      });
       if (!isSolved && nextSolved) bumpActivity();
     },
-    [solvedProblems, bookmarkedProblems, problemNotes, bumpActivity, user]
+    [
+      bookmarkedProblemsRef,
+      bumpActivity,
+      enqueueSync,
+      problemNotesRef,
+      setSolvedProblems,
+      solvedProblemsRef,
+    ]
   );
 
   const toggleProblemBookmark = useCallback(
     (slug: string) => {
-      const nextBookmarked = !bookmarkedProblems.includes(slug);
-      setBookmarkedProblems((prev) => {
-        const next = prev.includes(slug) ? prev.filter((s) => s !== slug) : [...prev, slug];
-        safeWrite(K_PROB_SAVED, next);
-        return next;
+      const prev = bookmarkedProblemsRef.current;
+      const nextBookmarked = !prev.includes(slug);
+      const next = nextBookmarked ? [...prev, slug] : prev.filter((s) => s !== slug);
+      setBookmarkedProblems(next);
+      safeWrite(K_PROB_SAVED, next);
+      enqueueSync({
+        kind: "problem",
+        slug,
+        solved: solvedProblemsRef.current.includes(slug),
+        bookmarked: nextBookmarked,
+        note: problemNotesRef.current[slug] ?? "",
       });
-      if (supabase && user) {
-        void supabase
-          .from("problem_progress")
-          .upsert({
-            user_id: user.id,
-            problem_slug: slug,
-            solved: solvedProblems.includes(slug),
-            bookmarked: nextBookmarked,
-            note: problemNotes[slug] ?? "",
-            updated_at: new Date().toISOString(),
-          })
-          .then(({ error }) => {
-            if (error) console.warn("problem_progress bookmark sync failed:", error.message);
-          });
-      }
     },
-    [bookmarkedProblems, solvedProblems, problemNotes, user]
+    [
+      bookmarkedProblemsRef,
+      enqueueSync,
+      problemNotesRef,
+      setBookmarkedProblems,
+      solvedProblemsRef,
+    ]
   );
 
   const saveProblemNote = useCallback(
     (slug: string, note: string) => {
-      setProblemNotes((prev) => {
-        const next = { ...prev };
-        if (note.length === 0) delete next[slug];
-        else next[slug] = note;
-        safeWrite(K_PROB_NOTES, next);
-        return next;
+      const next = { ...problemNotesRef.current };
+      if (note.length === 0) delete next[slug];
+      else next[slug] = note;
+      setProblemNotes(next);
+      safeWrite(K_PROB_NOTES, next);
+      enqueueSync({
+        kind: "problem",
+        slug,
+        solved: solvedProblemsRef.current.includes(slug),
+        bookmarked: bookmarkedProblemsRef.current.includes(slug),
+        note,
       });
-      if (supabase && user) {
-        void supabase
-          .from("problem_progress")
-          .upsert({
-            user_id: user.id,
-            problem_slug: slug,
-            solved: solvedProblems.includes(slug),
-            bookmarked: bookmarkedProblems.includes(slug),
-            note,
-            updated_at: new Date().toISOString(),
-          })
-          .then(({ error }) => {
-            if (error) console.warn("problem_progress note sync failed:", error.message);
-          });
-      }
     },
-    [solvedProblems, bookmarkedProblems, user]
+    [
+      bookmarkedProblemsRef,
+      enqueueSync,
+      problemNotesRef,
+      setProblemNotes,
+      solvedProblemsRef,
+    ]
   );
 
   const toggleProjectStep = useCallback(
     (slug: string, stepKey: string) => {
-      setProjectChecklist((prev) => {
-        const list = prev[slug] ?? [];
-        const updated = list.includes(stepKey) ? list.filter((x) => x !== stepKey) : [...list, stepKey];
-        const next = { ...prev, [slug]: updated };
-        safeWrite(K_PROJ_CHECK, next);
-        if (supabase && user) {
-          void supabase
-            .from("project_progress")
-            .upsert({
-              user_id: user.id,
-              project_slug: slug,
-              completed_steps: updated,
-              github_url: projectLinks[slug] ?? "",
-              updated_at: new Date().toISOString(),
-            })
-            .then(({ error }) => {
-              if (error) console.warn("project_progress sync failed:", error.message);
-            });
-        }
-        return next;
+      const list = projectChecklistRef.current[slug] ?? [];
+      const updated = list.includes(stepKey)
+        ? list.filter((x) => x !== stepKey)
+        : [...list, stepKey];
+      const next = { ...projectChecklistRef.current, [slug]: updated };
+      setProjectChecklist(next);
+      safeWrite(K_PROJ_CHECK, next);
+      enqueueSync({
+        kind: "project",
+        slug,
+        completedSteps: updated,
+        githubUrl: projectLinksRef.current[slug] ?? "",
       });
       bumpActivity();
     },
-    [bumpActivity, projectLinks, user]
+    [
+      bumpActivity,
+      enqueueSync,
+      projectChecklistRef,
+      projectLinksRef,
+      setProjectChecklist,
+    ]
   );
 
   const setProjectLink = useCallback(
     (slug: string, url: string) => {
-      setProjectLinks((prev) => {
-        const next = { ...prev, [slug]: url };
-        safeWrite(K_PROJ_LINKS, next);
-        if (supabase && user) {
-          void supabase
-            .from("project_progress")
-            .upsert({
-              user_id: user.id,
-              project_slug: slug,
-              github_url: url,
-              completed_steps: projectChecklist[slug] ?? [],
-              updated_at: new Date().toISOString(),
-            })
-            .then(({ error }) => {
-              if (error) console.warn("project_progress link sync failed:", error.message);
-            });
-        }
-        return next;
+      const next = { ...projectLinksRef.current, [slug]: url };
+      setProjectLinks(next);
+      safeWrite(K_PROJ_LINKS, next);
+      enqueueSync({
+        kind: "project",
+        slug,
+        completedSteps: projectChecklistRef.current[slug] ?? [],
+        githubUrl: url,
       });
     },
-    [projectChecklist, user]
+    [
+      enqueueSync,
+      projectChecklistRef,
+      projectLinksRef,
+      setProjectLinks,
+    ]
   );
 
   const updateProfile = useCallback(
     (patch: Partial<UserProfile>) => {
-      setProfile((prev) => {
-        const next = { ...prev, ...patch };
-        safeWrite(K_PROFILE, next);
-        if (supabase && user && next.username.length >= 3) {
-          void supabase
-            .from("profiles")
-            .upsert({
-              id: user.id,
-              username: next.username,
-              display_name: next.displayName,
-              bio: next.bio,
-              target_role: next.targetRole,
-              is_public: next.isPublic,
-              updated_at: new Date().toISOString(),
-            })
-            .then(({ error }) => {
-              if (error) console.warn("profiles upsert failed:", error.message);
-            });
-        }
-        return next;
-      });
+      const next = { ...profileRef.current, ...patch };
+      setProfile(next);
+      safeWrite(K_PROFILE, next);
+      if (next.username.length >= 3) {
+        enqueueSync({ kind: "profile", profile: next });
+      }
     },
-    [user]
+    [enqueueSync, profileRef, setProfile]
   );
 
   const signOut = useCallback(async () => {
     if (supabase) await supabase.auth.signOut();
+    userRef.current = null;
+    lastPulledUserRef.current = null;
     setUser(null);
+    setSyncStatus("local");
   }, []);
 
   const exportProgressJson = useCallback(() => {
@@ -876,68 +1206,89 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     completedAdrs,
   ]);
 
-  const importProgressJson = useCallback((raw: string): boolean => {
-    try {
-      const data = JSON.parse(raw);
-      if (data.lessonStatus && typeof data.lessonStatus === "object") {
-        setLessonStatus(data.lessonStatus);
-        safeWrite(K_STATUS, data.lessonStatus);
+  const importProgressJson = useCallback(
+    (raw: string): boolean => {
+      try {
+        const data = JSON.parse(raw);
+        if (data.lessonStatus && typeof data.lessonStatus === "object") {
+          setLessonStatus(data.lessonStatus);
+          safeWrite(K_STATUS, data.lessonStatus);
+        }
+        if (Array.isArray(data.solvedExercises)) {
+          setSolvedExercises(data.solvedExercises);
+          safeWrite(K_EX, data.solvedExercises);
+        }
+        if (Array.isArray(data.mysterySolved)) {
+          setMysterySolved(data.mysterySolved);
+          safeWrite(K_MYSTERY, data.mysterySolved);
+        }
+        if (Array.isArray(data.solvedProblems)) {
+          setSolvedProblems(data.solvedProblems);
+          safeWrite(K_PROB_SOLVED, data.solvedProblems);
+        }
+        if (Array.isArray(data.bookmarkedProblems)) {
+          setBookmarkedProblems(data.bookmarkedProblems);
+          safeWrite(K_PROB_SAVED, data.bookmarkedProblems);
+        }
+        if (
+          data.problemNotes &&
+          typeof data.problemNotes === "object" &&
+          !Array.isArray(data.problemNotes)
+        ) {
+          setProblemNotes(data.problemNotes);
+          safeWrite(K_PROB_NOTES, data.problemNotes);
+        }
+        if (data.projectChecklist && typeof data.projectChecklist === "object") {
+          setProjectChecklist(data.projectChecklist);
+          safeWrite(K_PROJ_CHECK, data.projectChecklist);
+        }
+        if (data.projectLinks && typeof data.projectLinks === "object") {
+          setProjectLinks(data.projectLinks);
+          safeWrite(K_PROJ_LINKS, data.projectLinks);
+        }
+        if (data.activityLog && typeof data.activityLog === "object") {
+          setActivityLog(data.activityLog);
+          safeWrite(K_ACTIVITY, data.activityLog);
+        }
+        if (Array.isArray(data.reviewQueue)) {
+          setReviewQueue(data.reviewQueue);
+          safeWrite(K_REVIEW, data.reviewQueue);
+          setNowMs(Date.now());
+        }
+        if (Array.isArray(data.completedWarRooms)) {
+          setCompletedWarRooms(data.completedWarRooms);
+          safeWrite(K_WAR_ROOMS, data.completedWarRooms);
+        }
+        if (Array.isArray(data.completedAdrs)) {
+          setCompletedAdrs(data.completedAdrs);
+          safeWrite(K_ADRS, data.completedAdrs);
+        }
+        if (data.profile && typeof data.profile === "object") {
+          const p = { ...DEFAULT_PROFILE, ...data.profile };
+          setProfile(p);
+          safeWrite(K_PROFILE, p);
+        }
+        return true;
+      } catch {
+        return false;
       }
-      if (Array.isArray(data.solvedExercises)) {
-        setSolvedExercises(data.solvedExercises);
-        safeWrite(K_EX, data.solvedExercises);
-      }
-      if (Array.isArray(data.mysterySolved)) {
-        setMysterySolved(data.mysterySolved);
-        safeWrite(K_MYSTERY, data.mysterySolved);
-      }
-      if (Array.isArray(data.solvedProblems)) {
-        setSolvedProblems(data.solvedProblems);
-        safeWrite(K_PROB_SOLVED, data.solvedProblems);
-      }
-      if (Array.isArray(data.bookmarkedProblems)) {
-        setBookmarkedProblems(data.bookmarkedProblems);
-        safeWrite(K_PROB_SAVED, data.bookmarkedProblems);
-      }
-      if (data.problemNotes && typeof data.problemNotes === "object" && !Array.isArray(data.problemNotes)) {
-        setProblemNotes(data.problemNotes);
-        safeWrite(K_PROB_NOTES, data.problemNotes);
-      }
-      if (data.projectChecklist && typeof data.projectChecklist === "object") {
-        setProjectChecklist(data.projectChecklist);
-        safeWrite(K_PROJ_CHECK, data.projectChecklist);
-      }
-      if (data.projectLinks && typeof data.projectLinks === "object") {
-        setProjectLinks(data.projectLinks);
-        safeWrite(K_PROJ_LINKS, data.projectLinks);
-      }
-      if (data.activityLog && typeof data.activityLog === "object") {
-        setActivityLog(data.activityLog);
-        safeWrite(K_ACTIVITY, data.activityLog);
-      }
-      if (Array.isArray(data.reviewQueue)) {
-        setReviewQueue(data.reviewQueue);
-        safeWrite(K_REVIEW, data.reviewQueue);
-        setNowMs(Date.now());
-      }
-      if (Array.isArray(data.completedWarRooms)) {
-        setCompletedWarRooms(data.completedWarRooms);
-        safeWrite(K_WAR_ROOMS, data.completedWarRooms);
-      }
-      if (Array.isArray(data.completedAdrs)) {
-        setCompletedAdrs(data.completedAdrs);
-        safeWrite(K_ADRS, data.completedAdrs);
-      }
-      if (data.profile && typeof data.profile === "object") {
-        const p = { ...DEFAULT_PROFILE, ...data.profile };
-        setProfile(p);
-        safeWrite(K_PROFILE, p);
-      }
-      return true;
-    } catch {
-      return false;
-    }
-  }, []);
+    },
+    [
+      setActivityLog,
+      setBookmarkedProblems,
+      setCompletedAdrs,
+      setCompletedWarRooms,
+      setLessonStatus,
+      setMysterySolved,
+      setProblemNotes,
+      setProfile,
+      setProjectChecklist,
+      setProjectLinks,
+      setReviewQueue,
+      setSolvedExercises,
+      setSolvedProblems,
+    ]
+  );
 
   const resetProgress = useCallback(() => {
     setLessonStatus({});
@@ -971,7 +1322,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         localStorage.removeItem(k);
       } catch {}
     });
-  }, []);
+  }, [
+    setActivityLog,
+    setBookmarkedProblems,
+    setCompletedAdrs,
+    setCompletedWarRooms,
+    setLessonStatus,
+    setMysterySolved,
+    setProblemNotes,
+    setProjectChecklist,
+    setProjectLinks,
+    setReviewQueue,
+    setSolvedExercises,
+    setSolvedProblems,
+  ]);
 
   const completedLessons = Object.entries(lessonStatus)
     .filter(([, v]) => v === "done")
@@ -980,6 +1344,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const dueReviewItems = mounted
     ? reviewQueue.filter((item) => item.nextReviewAt <= nowMs)
     : [];
+  const pendingSyncCount = user
+    ? operationsForUser(syncQueue, user.id).length
+    : 0;
 
   return (
     <AppContext.Provider
@@ -987,6 +1354,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         lang,
         setLang,
         toggleLang,
+        bnFont,
+        setBnFont,
+        readerScale,
+        setReaderScale,
         theme,
         toggleTheme,
         codeLang,
@@ -1025,6 +1396,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         user,
         authEnabled: isSupabaseConfigured,
         signOut,
+        syncStatus,
+        pendingSyncCount,
+        lastSyncedAt,
+        retrySync,
         exportProgressJson,
         importProgressJson,
         resetProgress,

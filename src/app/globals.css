@@ -3,6 +3,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  --font-bn-active: var(--font-noto-bn);
+  --reader-scale: 1;
   --bg: #f8fafc;
   --surface: #ffffff;
   --surface-alt: #f1f5f9;
@@ -16,6 +18,14 @@
   --accent-amber: #d97706;
   --accent-rose: #e11d48;
   --accent-violet: #7c3aed;
+}
+
+html[data-bn-font="anek"] {
+  --font-bn-active: var(--font-anek-bn);
+}
+
+html[data-bn-font="hind"] {
+  --font-bn-active: var(--font-hind);
 }
 
 .dark {
@@ -41,18 +51,85 @@ html {
 body {
   background-color: var(--bg);
   color: var(--text);
-  font-family: var(--font-inter), var(--font-hind), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-inter), var(--font-bn-active), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
-.font-bn {
-  font-family: var(--font-hind), var(--font-inter), system-ui, sans-serif;
+.font-bn,
+html[lang="bn"] .font-bn {
+  font-family: var(--font-bn-active), var(--font-inter), system-ui, sans-serif;
+}
+
+/* Crisp Bengali typography rules: prevent faux bold bloat, matra collisions & tiny vowel marks */
+html[lang="bn"] body {
+  font-family: var(--font-bn-active), var(--font-inter), system-ui, -apple-system, sans-serif;
+  line-height: 1.78;
+  font-synthesis-weight: none;
+}
+
+html[lang="bn"] h1,
+html[lang="bn"] h2,
+html[lang="bn"] h3,
+html[lang="bn"] h4,
+html[lang="bn"] .font-extrabold,
+html[lang="bn"] .font-black {
+  font-weight: 700;
+  letter-spacing: 0em;
+}
+
+html[lang="bn"] .tracking-tight,
+html[lang="bn"] .tracking-tighter {
+  letter-spacing: 0em;
+}
+
+html[lang="bn"] .text-\[10px\],
+html[lang="bn"] .text-\[11px\] {
+  font-size: 12.5px;
+  line-height: 1.45;
 }
 
 code,
 pre,
 .font-mono-code {
   font-family: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Subtle ambient aurora backdrop (light & dark aware, zero clutter) */
+.hero-aurora {
+  background-image:
+    radial-gradient(ellipse 60% 50% at 15% 10%, rgba(16, 185, 129, 0.1), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 85% 15%, rgba(6, 182, 212, 0.08), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 55% 90%, rgba(99, 102, 241, 0.07), transparent 70%);
+}
+
+.dark .hero-aurora {
+  background-image:
+    radial-gradient(ellipse 60% 50% at 15% 10%, rgba(16, 185, 129, 0.14), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 85% 15%, rgba(34, 211, 238, 0.1), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 55% 90%, rgba(129, 140, 248, 0.1), transparent 70%);
+}
+
+/* Clean thin scrollbar for flat W3Schools-style left course menu */
+.sidebar-flat-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text-muted) 28%, transparent) transparent;
+}
+
+.sidebar-flat-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.sidebar-flat-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-flat-scroll::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--text-muted) 26%, transparent);
+  border-radius: 9999px;
+}
+
+.sidebar-flat-scroll::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--text-muted) 48%, transparent);
 }
 
 /* Subtle dot grid backdrop for visualizers & hero */
@@ -103,11 +180,33 @@ pre,
   animation: sideFloat 10.5s ease-in-out 2.6s infinite;
 }
 
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--brand) 30%, transparent);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
   .side-float-a,
   .side-float-b,
   .side-float-c {
-    animation: none;
+    animation: none !important;
   }
 }
 

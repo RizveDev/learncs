@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -34,6 +34,7 @@ import {
   Play,
   RotateCcw,
   Scale,
+  Send,
   Server,
   ShieldAlert,
   Shuffle,
@@ -172,6 +173,13 @@ export function ProblemSolverClient({
   const [drawerTab, setDrawerTab] = useState<DrawerTab>("cases");
   const [mobilePane, setMobilePane] = useState<MobilePane>("left");
 
+  // Resizable split panes (desktop)
+  const workspaceRef = useRef<HTMLDivElement | null>(null);
+  const rightPaneRef = useRef<HTMLDivElement | null>(null);
+  const [leftPct, setLeftPct] = useState(50);
+  const [editorPct, setEditorPct] = useState(62);
+  const [dragging, setDragging] = useState<"vertical" | "horizontal" | null>(null);
+
   // Hints & Study accordion state
   const [openHints, setOpenHints] = useState<Record<number, boolean>>({});
   const [openApproaches, setOpenApproaches] = useState<Record<string, boolean>>(() => {
@@ -249,6 +257,44 @@ export function ProblemSolverClient({
     const id = window.setInterval(() => setElapsed((s) => s + 1), 1000);
     return () => window.clearInterval(id);
   }, [timerRunning]);
+
+  // Resizable splitter drag handling (desktop)
+  useEffect(() => {
+    if (!dragging) return;
+    const prevCursor = document.body.style.cursor;
+    const prevSelect = document.body.style.userSelect;
+    document.body.style.cursor = dragging === "vertical" ? "col-resize" : "row-resize";
+    document.body.style.userSelect = "none";
+
+    const handleMove = (e: PointerEvent) => {
+      if (dragging === "vertical" && workspaceRef.current) {
+        const rect = workspaceRef.current.getBoundingClientRect();
+        if (rect.width > 0) {
+          const pct = ((e.clientX - rect.left) / rect.width) * 100;
+          setLeftPct(Math.min(72, Math.max(28, pct)));
+        }
+      } else if (dragging === "horizontal" && rightPaneRef.current) {
+        const rect = rightPaneRef.current.getBoundingClientRect();
+        if (rect.height > 0) {
+          const pct = ((e.clientY - rect.top) / rect.height) * 100;
+          setEditorPct(Math.min(82, Math.max(24, pct)));
+        }
+      }
+    };
+
+    const handleUp = () => setDragging(null);
+
+    window.addEventListener("pointermove", handleMove);
+    window.addEventListener("pointerup", handleUp);
+    window.addEventListener("pointercancel", handleUp);
+    return () => {
+      document.body.style.cursor = prevCursor;
+      document.body.style.userSelect = prevSelect;
+      window.removeEventListener("pointermove", handleMove);
+      window.removeEventListener("pointerup", handleUp);
+      window.removeEventListener("pointercancel", handleUp);
+    };
+  }, [dragging]);
 
   const handleCopy = async (id: string, text: string) => {
     try {
@@ -402,91 +448,103 @@ export function ProblemSolverClient({
 
   const leftTabs: { id: LeftTab; icon: React.ElementType; bn: string; en: string }[] = [
     { id: "description", icon: FileText, bn: "বিবরণ", en: "Description" },
-    { id: "study", icon: Lightbulb, bn: "স্টাডি ও অ্যাপ্রোচ", en: "Study & Approaches" },
-    { id: "complexity", icon: Scale, bn: "কমপ্লেক্সিটি ও সেরা", en: "Complexity & Best" },
-    { id: "pitfalls", icon: AlertTriangle, bn: "সাধারণ ফাঁদ", en: "Pitfalls" },
+    { id: "study", icon: Lightbulb, bn: "স্টাডি", en: "Study" },
+    { id: "complexity", icon: Scale, bn: "কমপ্লেক্সিটি", en: "Complexity" },
+    { id: "pitfalls", icon: AlertTriangle, bn: "ফাঁদ", en: "Pitfalls" },
     { id: "notes", icon: StickyNote, bn: "নোট", en: "Notes" },
   ];
 
   const activeSample = problem.testCases[activeCaseIdx] ?? problem.testCases[0];
 
   return (
-    <div className="flex flex-col lg:h-[calc(100vh-5.75rem)] lg:overflow-hidden bg-[var(--bg)]">
+    <div className="flex flex-col bg-[var(--bg)] lg:h-[calc(100vh-3.5rem)] lg:overflow-hidden">
       {/* =========================================
-          TOP SOLVER BAR
+          TOP SOLVER BAR (Compact 40px-44px LeetCode Chrome)
          ========================================= */}
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface)] px-3 py-2 sm:px-4 shrink-0">
+      <header className="flex min-h-[42px] flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5 sm:px-3 lg:h-11 lg:flex-nowrap lg:py-0 shrink-0">
         {/* Left: Back + Prev/Next/Random + Problem Title */}
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
           <Link
             href="/practice"
-            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-2.5 py-1.5 text-xs font-bold text-[var(--text-muted)] transition hover:text-[var(--text)]"
+            title={lang === "bn" ? "অ্যারেনায় ফিরে যাও" : "Back to Arena"}
+            aria-label={lang === "bn" ? "অ্যারেনায় ফিরে যাও" : "Back to Arena"}
+            className="inline-flex h-7 items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface-alt)] px-2 text-xs font-semibold text-[var(--text-muted)] transition hover:border-emerald-500/40 hover:text-[var(--text)] shrink-0"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">{lang === "bn" ? "অ্যারেনা" : "Arena"}</span>
+            <span className="hidden md:inline">{lang === "bn" ? "অ্যারেনা" : "Arena"}</span>
           </Link>
 
-          <div className="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--surface-alt)]">
+          <div className="inline-flex h-7 items-center rounded-md border border-[var(--border)] bg-[var(--surface-alt)] shrink-0">
             {prev ? (
               <Link
                 href={`/practice/${prev.slug}`}
                 title={`#${prev.number} ${prev.title[lang]}`}
                 aria-label={lang === "bn" ? "পূর্ববর্তী প্রবলেম" : "Previous problem"}
-                className="p-1.5 text-[var(--text-muted)] hover:text-[var(--text)]"
+                className="flex h-full items-center px-1.5 text-[var(--text-muted)] transition hover:text-[var(--text)]"
               >
-                <ChevronLeft className="h-4 w-4" />
+                <ChevronLeft className="h-3.5 w-3.5" />
               </Link>
             ) : (
-              <span className="p-1.5 text-[var(--text-muted)]/30">
-                <ChevronLeft className="h-4 w-4" />
+              <span className="flex h-full items-center px-1.5 text-[var(--text-muted)]/30">
+                <ChevronLeft className="h-3.5 w-3.5" />
               </span>
             )}
-            <span className="h-4 w-px bg-[var(--border)]" />
+            <span className="h-3.5 w-px bg-[var(--border)]" />
             {next ? (
               <Link
                 href={`/practice/${next.slug}`}
                 title={`#${next.number} ${next.title[lang]}`}
                 aria-label={lang === "bn" ? "পরবর্তী প্রবলেম" : "Next problem"}
-                className="p-1.5 text-[var(--text-muted)] hover:text-[var(--text)]"
+                className="flex h-full items-center px-1.5 text-[var(--text-muted)] transition hover:text-[var(--text)]"
               >
-                <ChevronRight className="h-4 w-4" />
+                <ChevronRight className="h-3.5 w-3.5" />
               </Link>
             ) : (
-              <span className="p-1.5 text-[var(--text-muted)]/30">
-                <ChevronRight className="h-4 w-4" />
+              <span className="flex h-full items-center px-1.5 text-[var(--text-muted)]/30">
+                <ChevronRight className="h-3.5 w-3.5" />
               </span>
             )}
-            <span className="h-4 w-px bg-[var(--border)]" />
+            <span className="h-3.5 w-px bg-[var(--border)]" />
             <button
               onClick={handleRandomProblem}
               title={lang === "bn" ? "র‍্যান্ডম প্রবলেম" : "Random problem"}
               aria-label={lang === "bn" ? "র‍্যান্ডম প্রবলেম" : "Random problem"}
-              className="p-1.5 text-[var(--text-muted)] hover:text-emerald-500 cursor-pointer"
+              className="flex h-full items-center px-1.5 text-[var(--text-muted)] transition hover:text-emerald-500 cursor-pointer"
             >
               <Shuffle className="h-3.5 w-3.5" />
             </button>
           </div>
 
-          <div className="flex min-w-0 items-center gap-2">
-            <h1 className="truncate text-sm sm:text-base font-extrabold text-[var(--text)]">
-              <span className="mr-1 font-mono-code text-[var(--text-muted)]">#{problem.number}</span>
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+            <h1 className="truncate text-[14px] sm:text-[15px] font-bold leading-snug text-[var(--text)]">
+              <span className="mr-1 font-mono-code text-[13px] font-semibold text-[var(--text-muted)]">
+                {problem.number}.
+              </span>
               <RichText text={problem.title[lang]} />
             </h1>
-            <span className={`hidden sm:inline-flex rounded-md border px-2 py-0.5 text-[10px] font-bold ${getDiffBadgeClass(problem.difficulty)}`}>
+            <span
+              className={`hidden sm:inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold leading-none ${getDiffBadgeClass(
+                problem.difficulty
+              )}`}
+            >
               {getDiffLabel(problem.difficulty, lang)}
             </span>
-            <span className={`hidden sm:inline-flex rounded-md border px-2 py-0.5 font-mono-code text-[10px] font-bold ${getRatingBadgeClass(problem.rating)}`}>
+            <span
+              className={`hidden md:inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 font-mono-code text-[11px] font-semibold leading-none ${getRatingBadgeClass(
+                problem.rating
+              )}`}
+            >
               {problem.rating}
             </span>
           </div>
         </div>
 
-        {/* Right: Stopwatch + Bookmark + Mark Solved + Run Tests */}
-        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        {/* Right: Stopwatch + Bookmark + Mark Solved + Run Tests + Submit */}
+        <div className="flex items-center gap-1.5 shrink-0">
           {/* Stopwatch */}
-          <div className="hidden md:inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-2 py-1 font-mono-code text-xs font-semibold text-[var(--text-muted)]">
-            <Clock className="h-3.5 w-3.5 text-emerald-500" />
-            <span className="w-11 text-center text-[var(--text)]">{formatTimer(elapsed)}</span>
+          <div className="hidden xl:inline-flex h-7 items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface-alt)] px-2 font-mono-code text-[11px] font-semibold text-[var(--text-muted)]">
+            <Clock className="h-3 w-3 text-emerald-500" />
+            <span className="w-10 text-center text-[var(--text)]">{formatTimer(elapsed)}</span>
             <button
               onClick={() => setTimerRunning((r) => !r)}
               aria-label={
@@ -516,6 +574,15 @@ export function ProblemSolverClient({
 
           <button
             onClick={() => toggleProblemBookmark(problem.slug)}
+            title={
+              lang === "bn"
+                ? isSaved
+                  ? "বুকমার্ক সরাও"
+                  : "বুকমার্ক"
+                : isSaved
+                ? "Remove bookmark"
+                : "Bookmark problem"
+            }
             aria-label={
               lang === "bn"
                 ? isSaved
@@ -525,48 +592,72 @@ export function ProblemSolverClient({
                 ? "Remove bookmark"
                 : "Bookmark problem"
             }
-            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+            className={`inline-flex h-7 w-7 items-center justify-center rounded-md border transition cursor-pointer ${
               isSaved
                 ? "border-amber-500/50 bg-amber-500/15 text-amber-700 dark:text-amber-300"
                 : "border-[var(--border)] bg-[var(--surface-alt)] text-[var(--text-muted)] hover:text-[var(--text)]"
             }`}
           >
             <Bookmark className={`h-3.5 w-3.5 ${isSaved ? "fill-amber-400 text-amber-500" : ""}`} />
-            <span className="hidden xl:inline">{isSaved ? (lang === "bn" ? "সেভড" : "Saved") : lang === "bn" ? "সেভ" : "Save"}</span>
           </button>
 
           <button
             onClick={() => toggleProblemSolved(problem.slug)}
-            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+            title={
               isSolved
-                ? "border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                : "border-[var(--border)] bg-[var(--surface-alt)] text-[var(--text-muted)] hover:border-emerald-500 hover:text-[var(--text)]"
+                ? lang === "bn"
+                  ? "সমাধানকৃত (আনমার্ক করতে ক্লিক করো)"
+                  : "Solved (click to unmark)"
+                : lang === "bn"
+                ? "সমাধানকৃত হিসেবে চিহ্নিত করো"
+                : "Mark as solved"
+            }
+            aria-label={
+              isSolved
+                ? lang === "bn"
+                  ? "সমাধানকৃত"
+                  : "Solved"
+                : lang === "bn"
+                ? "সমাধান চিহ্নিত করো"
+                : "Mark solved"
+            }
+            className={`inline-flex h-7 items-center gap-1 rounded-md border px-2 text-xs font-semibold transition cursor-pointer ${
+              isSolved
+                ? "border-emerald-500/50 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                : "border-[var(--border)] bg-[var(--surface-alt)] text-[var(--text-muted)] hover:border-emerald-500/50 hover:text-[var(--text)]"
             }`}
           >
             <CheckCircle2 className={`h-3.5 w-3.5 ${isSolved ? "text-emerald-500" : ""}`} />
-            <span className="hidden sm:inline">
-              {isSolved ? (lang === "bn" ? "সমাধানকৃত" : "Solved") : lang === "bn" ? "সমাধান চিহ্নিত" : "Mark Solved"}
+            <span className="hidden lg:inline">
+              {isSolved ? (lang === "bn" ? "সমাধানকৃত" : "Solved") : lang === "bn" ? "মার্ক" : "Mark"}
             </span>
           </button>
 
           <button
             onClick={handleRunTests}
             disabled={running}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-60 cursor-pointer"
+            className="inline-flex h-7 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface-alt)] px-2.5 text-xs font-semibold text-[var(--text)] transition hover:border-emerald-500/60 hover:text-emerald-600 dark:hover:text-emerald-400 disabled:opacity-60 cursor-pointer whitespace-nowrap"
           >
             {running ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
             <span>
               {running
-                ? editorLang === "js"
-                  ? lang === "bn"
-                    ? "চলছে..."
-                    : "Running..."
-                  : lang === "bn"
-                  ? "কম্পাইল ও রান হচ্ছে..."
-                  : "Compiling & Running..."
+                ? lang === "bn"
+                  ? "চলছে..."
+                  : "Running..."
                 : lang === "bn"
-                ? "টেস্ট চালাও"
+                ? "রান"
                 : "Run Tests"}
+            </span>
+          </button>
+
+          <button
+            onClick={handleRunTests}
+            disabled={running}
+            className="inline-flex h-7 items-center gap-1.5 rounded-md bg-emerald-600 px-3 text-xs font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-60 cursor-pointer whitespace-nowrap"
+          >
+            {running ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3 w-3" />}
+            <span>
+              {lang === "bn" ? "সাবমিট" : "Submit"}
             </span>
           </button>
         </div>
@@ -586,7 +677,7 @@ export function ProblemSolverClient({
             <button
               key={tab.id}
               onClick={() => setMobilePane(tab.id)}
-              className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition cursor-pointer ${
+              className={`flex flex-1 items-center justify-center gap-1.5 rounded-md py-1.5 text-xs font-semibold transition cursor-pointer ${
                 mobilePane === tab.id
                   ? "bg-[var(--surface)] text-emerald-600 dark:text-emerald-400 shadow-sm"
                   : "text-[var(--text-muted)]"
@@ -600,17 +691,21 @@ export function ProblemSolverClient({
       </div>
 
       {/* =========================================
-          3-PANE WORKSPACE
+          LEETCODE EDGE-TO-EDGE SPLIT WORKSPACE (6px-8px Gutter)
          ========================================= */}
-      <div className="grid flex-1 min-h-0 lg:grid-cols-12">
+      <div
+        ref={workspaceRef}
+        style={{ "--left-pct": `${leftPct}%` } as React.CSSProperties}
+        className="flex flex-1 min-h-0 flex-col gap-1.5 bg-[var(--bg)] p-1.5 sm:p-2 lg:flex-row lg:gap-0"
+      >
         {/* LEFT PANE: Study / Problem */}
         <section
-          className={`flex flex-col min-h-0 border-r border-[var(--border)] bg-[var(--surface)] lg:col-span-6 ${
-            mobilePane === "left" ? "flex" : "hidden lg:flex"
+          className={`flex min-h-0 min-w-0 flex-col overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface)] lg:shrink-0 lg:grow-0 lg:basis-[var(--left-pct)] ${
+            mobilePane === "left" ? "flex flex-1" : "hidden lg:flex"
           }`}
         >
-          {/* Left Tab Bar */}
-          <div className="flex items-center gap-1 overflow-x-auto border-b border-[var(--border)] bg-[var(--surface-alt)] px-2 py-1.5 shrink-0">
+          {/* Left Tab Bar (Crisp 36px) */}
+          <div className="flex h-9 items-center gap-0.5 overflow-x-auto border-b border-[var(--border)] bg-[var(--surface-alt)] px-1.5 shrink-0">
             {leftTabs.map((t) => {
               const Icon = t.icon;
               const active = leftTab === t.id;
@@ -618,13 +713,13 @@ export function ProblemSolverClient({
                 <button
                   key={t.id}
                   onClick={() => setLeftTab(t.id)}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold transition cursor-pointer whitespace-nowrap ${
+                  className={`relative inline-flex h-full shrink-0 items-center gap-1.5 px-2.5 text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
                     active
-                      ? "bg-[var(--surface)] text-emerald-600 dark:text-emerald-400 shadow-sm border border-[var(--border)]"
+                      ? "text-emerald-600 dark:text-emerald-400 after:absolute after:inset-x-1.5 after:bottom-0 after:h-[2px] after:rounded-full after:bg-emerald-500"
                       : "text-[var(--text-muted)] hover:text-[var(--text)]"
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5" />
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
                   <span>{t[lang]}</span>
                 </button>
               );
@@ -632,30 +727,30 @@ export function ProblemSolverClient({
           </div>
 
           {/* Left Content Scroll Area */}
-          <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
+          <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-5">
             {/* TAB 1: DESCRIPTION */}
             {leftTab === "description" && (
               <>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className={`rounded-md border px-2 py-0.5 text-[11px] font-bold ${getDiffBadgeClass(problem.difficulty)}`}>
+                  <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${getDiffBadgeClass(problem.difficulty)}`}>
                     {getDiffLabel(problem.difficulty, lang)}
                   </span>
-                  <span className={`rounded-md border px-2 py-0.5 font-mono-code text-[11px] font-bold ${getRatingBadgeClass(problem.rating)}`}>
+                  <span className={`rounded-full border px-2.5 py-0.5 font-mono-code text-[11px] font-semibold ${getRatingBadgeClass(problem.rating)}`}>
                     {lang === "bn" ? `রেটিং ${problem.rating}` : `Rating ${problem.rating}`}
                   </span>
                   {patternMeta && (
-                    <span className="rounded-md border border-[var(--border)] bg-[var(--surface-alt)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text-muted)]">
+                    <span className="rounded-full border border-[var(--border)] bg-[var(--surface-alt)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--text-muted)]">
                       {patternMeta.order}. {patternMeta.title[lang]}
                     </span>
                   )}
                 </div>
 
-                <p className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.06] px-4 py-3 text-sm font-medium leading-relaxed text-[var(--text)]">
+                <p className="rounded-lg border border-emerald-500/25 bg-emerald-500/[0.06] px-4 py-3 text-[15px] sm:text-[15.5px] font-medium leading-[1.78] text-[var(--text)]">
                   <RichText text={problem.summary[lang]} />
                 </p>
 
                 {/* Statement paragraphs */}
-                <div className="space-y-3 text-sm leading-relaxed text-[var(--text)]">
+                <div className="space-y-3.5 text-[15px] sm:text-[15.5px] leading-[1.78] text-[var(--text)]">
                   {problem.statement.map((para, i) => (
                     <p key={i}>
                       <RichText text={para[lang]} />
@@ -665,31 +760,35 @@ export function ProblemSolverClient({
 
                 {/* Examples */}
                 <div className="space-y-3">
-                  <h2 className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
+                  <h2
+                    className={`font-bold text-[var(--text-muted)] ${
+                      lang === "en" ? "text-xs uppercase tracking-wider" : "text-[13px]"
+                    }`}
+                  >
                     {lang === "bn" ? "উদাহরণসমূহ" : "Examples"}
                   </h2>
                   {problem.examples.map((ex, i) => (
                     <div
                       key={i}
-                      className="rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] p-3.5 space-y-1.5 text-xs"
+                      className="rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] p-3.5 space-y-1.5 text-[13px]"
                     >
-                      <div className="font-mono-code text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-400">
+                      <div className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
                         {lang === "bn" ? `উদাহরণ ${i + 1}` : `Example ${i + 1}`}
                       </div>
-                      <div className="font-mono-code break-all">
-                        <span className="font-bold text-[var(--text-muted)]">
+                      <div className="font-mono-code text-xs break-all">
+                        <span className="font-semibold text-[var(--text-muted)]">
                           {lang === "bn" ? "ইনপুট: " : "Input: "}
                         </span>
                         <span className="text-[var(--text)]">{ex.input}</span>
                       </div>
-                      <div className="font-mono-code break-all">
-                        <span className="font-bold text-[var(--text-muted)]">
+                      <div className="font-mono-code text-xs break-all">
+                        <span className="font-semibold text-[var(--text-muted)]">
                           {lang === "bn" ? "আউটপুট: " : "Output: "}
                         </span>
                         <span className="text-emerald-600 dark:text-emerald-400 font-bold">{ex.output}</span>
                       </div>
-                      <div className="pt-1 leading-relaxed text-[var(--text-muted)]">
-                        <span className="font-bold text-[var(--text)]">
+                      <div className="pt-1 text-[13.5px] leading-[1.72] text-[var(--text-muted)]">
+                        <span className="font-semibold text-[var(--text)]">
                           {lang === "bn" ? "ব্যাখ্যা: " : "Explanation: "}
                         </span>
                         <RichText text={ex.explanation[lang]} />
@@ -700,10 +799,14 @@ export function ProblemSolverClient({
 
                 {/* Constraints */}
                 <div className="space-y-2">
-                  <h2 className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
+                  <h2
+                    className={`font-bold text-[var(--text-muted)] ${
+                      lang === "en" ? "text-xs uppercase tracking-wider" : "text-[13px]"
+                    }`}
+                  >
                     {lang === "bn" ? "সীমাবদ্ধতা" : "Constraints"}
                   </h2>
-                  <ul className="list-disc space-y-1 pl-5 text-xs font-mono-code text-[var(--text-muted)]">
+                  <ul className="list-disc space-y-1 pl-5 text-xs font-mono-code leading-relaxed text-[var(--text-muted)]">
                     {problem.constraints.map((c, i) => (
                       <li key={i}>{c}</li>
                     ))}
@@ -713,7 +816,11 @@ export function ProblemSolverClient({
                 {/* Collapsible Hints */}
                 {problem.hints.length > 0 && (
                   <div className="space-y-2">
-                    <h2 className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
+                    <h2
+                      className={`font-bold text-[var(--text-muted)] ${
+                        lang === "en" ? "text-xs uppercase tracking-wider" : "text-[13px]"
+                      }`}
+                    >
                       {lang === "bn" ? "ধাপে ধাপে হিন্টস" : "Hints"}
                     </h2>
                     {problem.hints.map((hint, idx) => {
@@ -721,11 +828,11 @@ export function ProblemSolverClient({
                       return (
                         <div
                           key={idx}
-                          className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface-alt)]/70"
+                          className="overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface-alt)]/70"
                         >
                           <button
                             onClick={() => setOpenHints((p) => ({ ...p, [idx]: !p[idx] }))}
-                            className="flex w-full items-center justify-between px-3.5 py-2.5 text-xs font-bold text-[var(--text)] cursor-pointer hover:bg-[var(--surface-alt)]"
+                            className="flex w-full items-center justify-between px-3.5 py-2.5 text-[13px] font-semibold text-[var(--text)] cursor-pointer hover:bg-[var(--surface-alt)]"
                           >
                             <span className="inline-flex items-center gap-1.5">
                               <Lightbulb className="h-3.5 w-3.5 text-amber-500" />
@@ -738,7 +845,7 @@ export function ProblemSolverClient({
                             />
                           </button>
                           {open && (
-                            <div className="border-t border-[var(--border)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--text-muted)]">
+                            <div className="border-t border-[var(--border)] px-3.5 py-3 text-[14.5px] leading-[1.76] text-[var(--text-muted)]">
                               <RichText text={hint[lang]} />
                             </div>
                           )}
@@ -750,9 +857,9 @@ export function ProblemSolverClient({
 
                 {/* Related Lesson Link */}
                 {problem.relatedLessonSlug && (
-                  <div className="rounded-xl border border-blue-500/30 bg-blue-500/[0.06] p-3.5 flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text)]">
-                      <BookOpen className="h-4 w-4 text-blue-500" />
+                  <div className="rounded-lg border border-blue-500/30 bg-blue-500/[0.06] p-3.5 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-[13.5px] font-semibold text-[var(--text)]">
+                      <BookOpen className="h-4 w-4 text-blue-500 shrink-0" />
                       <span>
                         {lang === "bn"
                           ? "এই প্যাটার্নের মূল থিওরি পড়তে চাও?"
@@ -761,7 +868,7 @@ export function ProblemSolverClient({
                     </div>
                     <Link
                       href={`/lessons/${problem.relatedLessonSlug}`}
-                      className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-blue-700"
+                      className="inline-flex items-center gap-1 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
                     >
                       <span>{lang === "bn" ? "লেসন পড়ো" : "Read Lesson"}</span>
                       <ArrowRight className="h-3 w-3" />
@@ -775,8 +882,8 @@ export function ProblemSolverClient({
             {leftTab === "study" && (
               <div className="space-y-5">
                 {/* Step-by-step breakdown */}
-                <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/[0.05] p-4 space-y-3">
-                  <div className="flex items-center gap-2 text-sm font-extrabold text-[var(--text)]">
+                <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/[0.05] p-4 space-y-3">
+                  <div className="flex items-center gap-2 text-[15px] font-bold text-[var(--text)]">
                     <Layers className="h-4 w-4 text-emerald-500" />
                     <span>
                       {lang === "bn"
@@ -784,10 +891,10 @@ export function ProblemSolverClient({
                         : "How to Break Down the Problem"}
                     </span>
                   </div>
-                  <ol className="space-y-2">
+                  <ol className="space-y-2.5">
                     {problem.breakdown.map((step, i) => (
-                      <li key={i} className="flex items-start gap-2.5 text-xs sm:text-[13px] leading-relaxed">
-                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-600 font-mono-code text-[10px] font-bold text-white">
+                      <li key={i} className="flex items-start gap-2.5 text-[15px] leading-[1.78]">
+                        <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-600 font-mono-code text-[10px] font-bold text-white">
                           {i + 1}
                         </span>
                         <span className="text-[var(--text)]">
@@ -800,7 +907,11 @@ export function ProblemSolverClient({
 
                 {/* Expandable Approach Cards */}
                 <div className="space-y-3">
-                  <h2 className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
+                  <h2
+                    className={`font-bold text-[var(--text-muted)] ${
+                      lang === "en" ? "text-xs uppercase tracking-wider" : "text-[13px]"
+                    }`}
+                  >
                     {lang === "bn"
                       ? `সমাধানের ধাপগুলো (${problem.approaches.length}টি অ্যাপ্রোচ)`
                       : `Progressive Approaches (${problem.approaches.length})`}
@@ -816,7 +927,7 @@ export function ProblemSolverClient({
                     return (
                       <div
                         key={app.id}
-                        className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface-alt)]/40"
+                        className="overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface-alt)]/40"
                       >
                         {/* Header */}
                         <button
@@ -829,18 +940,18 @@ export function ProblemSolverClient({
                           className="flex w-full flex-wrap items-center justify-between gap-2 px-4 py-3 text-left hover:bg-[var(--surface-alt)] cursor-pointer"
                         >
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className={`rounded-md border px-2 py-0.5 text-[10px] font-bold ${getApproachBadgeClass(app.badge)}`}>
+                            <span className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold ${getApproachBadgeClass(app.badge)}`}>
                               {getApproachBadgeLabel(app.badge, lang)}
                             </span>
-                            <span className="text-sm font-extrabold text-[var(--text)]">
+                            <span className="text-[15px] font-bold text-[var(--text)]">
                               <RichText text={app.label[lang]} />
                             </span>
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className="rounded border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 font-mono-code text-[10px] font-bold text-[var(--text-muted)]">
+                            <span className="rounded border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 font-mono-code text-[11px] font-semibold text-[var(--text-muted)]">
                               T: {app.timeComplexity}
                             </span>
-                            <span className="rounded border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 font-mono-code text-[10px] font-bold text-[var(--text-muted)]">
+                            <span className="rounded border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 font-mono-code text-[11px] font-semibold text-[var(--text-muted)]">
                               S: {app.spaceComplexity}
                             </span>
                             <ChevronDown
@@ -855,19 +966,27 @@ export function ProblemSolverClient({
                         {isOpen && (
                           <div className="border-t border-[var(--border)] bg-[var(--surface)] p-4 space-y-4">
                             <div className="space-y-1">
-                              <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+                              <div
+                                className={`font-bold text-emerald-600 dark:text-emerald-400 ${
+                                  lang === "en" ? "text-[11px] uppercase tracking-wider" : "text-[13px]"
+                                }`}
+                              >
                                 {lang === "bn" ? "মূল আইডিয়া" : "Intuition"}
                               </div>
-                              <p className="text-xs sm:text-[13px] leading-relaxed text-[var(--text)]">
+                              <p className="text-[15px] leading-[1.78] text-[var(--text)]">
                                 <RichText text={app.intuition[lang]} />
                               </p>
                             </div>
 
                             <div className="space-y-1.5">
-                              <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                              <div
+                                className={`font-bold text-[var(--text-muted)] ${
+                                  lang === "en" ? "text-[11px] uppercase tracking-wider" : "text-[13px]"
+                                }`}
+                              >
                                 {lang === "bn" ? "অ্যালগরিদম ধাপ" : "Algorithm Steps"}
                               </div>
-                              <ol className="list-decimal space-y-1 pl-5 text-xs leading-relaxed text-[var(--text-muted)]">
+                              <ol className="list-decimal space-y-1.5 pl-5 text-[14.5px] sm:text-[15px] leading-[1.76] text-[var(--text-muted)]">
                                 {app.steps.map((st, idx) => (
                                   <li key={idx}>
                                     <RichText text={st[lang]} />
@@ -878,33 +997,33 @@ export function ProblemSolverClient({
 
                             {/* Complexity explanations */}
                             <div className="grid gap-2 sm:grid-cols-2">
-                              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] p-3 text-xs space-y-1">
-                                <div className="font-mono-code font-bold text-emerald-600 dark:text-emerald-400">
+                              <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] p-3 space-y-1">
+                                <div className="font-mono-code text-xs font-bold text-emerald-600 dark:text-emerald-400">
                                   {lang === "bn" ? "সময়:" : "Time:"} {app.timeComplexity}
                                 </div>
-                                <p className="text-[var(--text-muted)] leading-relaxed">
+                                <p className="text-[13.5px] leading-[1.7] text-[var(--text-muted)]">
                                   <RichText text={app.timeExplain[lang]} />
                                 </p>
                               </div>
-                              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] p-3 text-xs space-y-1">
-                                <div className="font-mono-code font-bold text-blue-600 dark:text-blue-400">
+                              <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] p-3 space-y-1">
+                                <div className="font-mono-code text-xs font-bold text-blue-600 dark:text-blue-400">
                                   {lang === "bn" ? "স্পেস:" : "Space:"} {app.spaceComplexity}
                                 </div>
-                                <p className="text-[var(--text-muted)] leading-relaxed">
+                                <p className="text-[13.5px] leading-[1.7] text-[var(--text-muted)]">
                                   <RichText text={app.spaceExplain[lang]} />
                                 </p>
                               </div>
                             </div>
 
                             {/* Pros & Cons */}
-                            <div className="grid gap-2 sm:grid-cols-2 text-xs">
-                              <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.06] p-3">
+                            <div className="grid gap-2 sm:grid-cols-2 text-[13.5px] leading-[1.72]">
+                              <div className="rounded-lg border border-emerald-500/25 bg-emerald-500/[0.06] p-3">
                                 <span className="font-bold text-emerald-700 dark:text-emerald-300">
                                   {lang === "bn" ? "সুবিধা: " : "Pros: "}
                                 </span>
                                 <RichText text={app.pros[lang]} />
                               </div>
-                              <div className="rounded-xl border border-rose-500/25 bg-rose-500/[0.06] p-3">
+                              <div className="rounded-lg border border-rose-500/25 bg-rose-500/[0.06] p-3">
                                 <span className="font-bold text-rose-700 dark:text-rose-300">
                                   {lang === "bn" ? "সীমাবদ্ধতা: " : "Cons: "}
                                 </span>
@@ -913,7 +1032,7 @@ export function ProblemSolverClient({
                             </div>
 
                             {/* Multi-lang Prism Code Tabs */}
-                            <div className="overflow-hidden rounded-xl border border-[var(--border)]">
+                            <div className="overflow-hidden rounded-lg border border-[var(--border)]">
                               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface-alt)] px-2.5 py-1.5">
                                 <div className="flex items-center gap-1">
                                   {LANG_META.map((m) => (
@@ -922,7 +1041,7 @@ export function ProblemSolverClient({
                                       onClick={() =>
                                         setStudyLangs((prevMap) => ({ ...prevMap, [app.id]: m.id }))
                                       }
-                                      className={`rounded-md px-2 py-1 text-[11px] font-bold transition cursor-pointer ${
+                                      className={`rounded-md px-2 py-1 text-[11px] font-semibold transition cursor-pointer ${
                                         activeCodeLang === m.id
                                           ? "bg-emerald-600 text-white"
                                           : "text-[var(--text-muted)] hover:bg-[var(--surface)] hover:text-[var(--text)]"
@@ -937,7 +1056,7 @@ export function ProblemSolverClient({
                                   <button
                                     onClick={() => handleCopy(copyKey, codeText)}
                                     aria-label={lang === "bn" ? "কোড কপি করো" : "Copy code"}
-                                    className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-[10px] font-bold text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+                                    className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
                                   >
                                     {copiedId === copyKey ? (
                                       <Check className="h-3 w-3 text-emerald-500" />
@@ -956,10 +1075,10 @@ export function ProblemSolverClient({
                                   </button>
                                   <button
                                     onClick={() => handleLoadIntoEditor(activeCodeLang, codeText)}
-                                    className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-1 text-[10px] font-bold text-white hover:bg-emerald-700 cursor-pointer"
+                                    className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-700 cursor-pointer"
                                   >
                                     <Code2 className="h-3 w-3" />
-                                    <span>{lang === "bn" ? "এডিটরে লোড করো" : "Load into Editor"}</span>
+                                    <span>{lang === "bn" ? "এডিটরে লোড" : "Load into Editor"}</span>
                                   </button>
                                 </div>
                               </div>
@@ -1004,8 +1123,8 @@ export function ProblemSolverClient({
             {/* TAB 3: COMPLEXITY & BEST CHOICE */}
             {leftTab === "complexity" && (
               <div className="space-y-4">
-                <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/[0.06] p-4 space-y-2">
-                  <div className="flex items-center gap-2 text-sm font-extrabold text-[var(--text)]">
+                <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/[0.06] p-4 space-y-2">
+                  <div className="flex items-center gap-2 text-[15px] font-bold text-[var(--text)]">
                     <Scale className="h-4 w-4 text-emerald-500" />
                     <span>
                       {lang === "bn"
@@ -1013,13 +1132,13 @@ export function ProblemSolverClient({
                         : "How to Choose the Best Solution"}
                     </span>
                   </div>
-                  <p className="text-xs sm:text-[13px] leading-relaxed text-[var(--text)]">
+                  <p className="text-[15px] leading-[1.78] text-[var(--text)]">
                     <RichText text={problem.bestSolutionGuide.summary[lang]} />
                   </p>
                 </div>
 
-                <div className="overflow-x-auto rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
-                  <table className="w-full min-w-[540px] border-collapse text-left text-xs">
+                <div className="overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--surface)]">
+                  <table className="w-full min-w-[540px] border-collapse text-left text-[13px]">
                     <thead>
                       <tr className="border-b border-[var(--border)] bg-[var(--surface-alt)] text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
                         <th className="px-3 py-2.5">{lang === "bn" ? "অ্যাপ্রোচ" : "Approach"}</th>
@@ -1033,16 +1152,16 @@ export function ProblemSolverClient({
                       {problem.bestSolutionGuide.rows.map((row, idx) => (
                         <tr key={idx} className="hover:bg-[var(--surface-alt)]/50">
                           <td className="px-3 py-3 font-bold text-[var(--text)]">{row.label}</td>
-                          <td className="px-3 py-3 font-mono-code font-bold text-emerald-600 dark:text-emerald-400">
+                          <td className="px-3 py-3 font-mono-code text-xs font-bold text-emerald-600 dark:text-emerald-400">
                             {row.time}
                           </td>
-                          <td className="px-3 py-3 font-mono-code font-bold text-blue-600 dark:text-blue-400">
+                          <td className="px-3 py-3 font-mono-code text-xs font-bold text-blue-600 dark:text-blue-400">
                             {row.space}
                           </td>
-                          <td className="px-3 py-3 text-[var(--text-muted)] leading-relaxed">
+                          <td className="px-3 py-3 text-[var(--text-muted)] leading-[1.7]">
                             <RichText text={row.bestWhen[lang]} />
                           </td>
-                          <td className="px-3 py-3 text-[var(--text)] leading-relaxed">
+                          <td className="px-3 py-3 text-[var(--text)] leading-[1.7]">
                             <RichText text={row.verdict[lang]} />
                           </td>
                         </tr>
@@ -1056,7 +1175,11 @@ export function ProblemSolverClient({
             {/* TAB 4: PITFALLS */}
             {leftTab === "pitfalls" && (
               <div className="space-y-3">
-                <h2 className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
+                <h2
+                  className={`font-bold text-[var(--text-muted)] ${
+                    lang === "en" ? "text-xs uppercase tracking-wider" : "text-[13px]"
+                  }`}
+                >
                   {lang === "bn"
                     ? "সাধারণ ভুল ও এজ-কেস ফাঁদ"
                     : "Common Pitfalls & Edge Cases"}
@@ -1064,9 +1187,9 @@ export function ProblemSolverClient({
                 {problem.pitfalls.map((pitfall, idx) => (
                   <div
                     key={idx}
-                    className="flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/[0.06] p-3.5 text-xs sm:text-[13px] leading-relaxed"
+                    className="flex items-start gap-3 rounded-lg border border-amber-500/30 bg-amber-500/[0.06] p-3.5 text-[15px] leading-[1.78]"
                   >
-                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+                    <AlertTriangle className="mt-1 h-4 w-4 shrink-0 text-amber-500" />
                     <span className="text-[var(--text)]">
                       <RichText text={pitfall[lang]} />
                     </span>
@@ -1079,7 +1202,11 @@ export function ProblemSolverClient({
             {leftTab === "notes" && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-xs font-extrabold uppercase tracking-wider text-[var(--text-muted)]">
+                  <h2
+                    className={`font-bold text-[var(--text-muted)] ${
+                      lang === "en" ? "text-xs uppercase tracking-wider" : "text-[13px]"
+                    }`}
+                  >
                     {lang === "bn" ? "তোমার ব্যক্তিগত নোট" : "Personal Notes"}
                   </h2>
                   <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
@@ -1101,42 +1228,81 @@ export function ProblemSolverClient({
                       ? "মূল আইডিয়া, ভুল হওয়ার জায়গা, বা ইন্টারভিউতে বলার মতো পয়েন্ট লিখে রাখো..."
                       : "Jot down your mental model, edge cases you missed, or interview talking points..."
                   }
-                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] p-4 text-sm leading-relaxed text-[var(--text)] placeholder:text-[var(--text-muted)] focus:border-emerald-500 focus:outline-none"
+                  className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] p-4 text-[15px] leading-[1.78] text-[var(--text)] placeholder:text-[var(--text-muted)] focus:border-emerald-500 focus:outline-none"
                 />
               </div>
             )}
           </div>
         </section>
 
-        {/* RIGHT PANE: Editor (Top) + Test Drawer (Bottom) */}
+        {/* VERTICAL SPLITTER GRAB PILL (Desktop) */}
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label={lang === "bn" ? "প্যান সাইজ পরিবর্তন করো" : "Resize panes"}
+          tabIndex={0}
+          onPointerDown={(e) => {
+            e.preventDefault();
+            setDragging("vertical");
+          }}
+          onDoubleClick={() => setLeftPct(50)}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowLeft") setLeftPct((p) => Math.max(28, p - 2));
+            if (e.key === "ArrowRight") setLeftPct((p) => Math.min(72, p + 2));
+          }}
+          className="hidden lg:flex w-2 shrink-0 cursor-col-resize items-center justify-center group select-none focus:outline-none"
+        >
+          <span
+            className={`h-10 w-1 rounded-full transition-colors ${
+              dragging === "vertical"
+                ? "bg-emerald-500"
+                : "bg-[var(--border)] group-hover:bg-emerald-500/70 group-focus-visible:bg-emerald-500"
+            }`}
+          />
+        </div>
+
+        {/* RIGHT PANE: Editor (Top) + Horizontal Splitter + Test Drawer (Bottom) */}
         <section
-          className={`flex flex-col min-h-0 lg:col-span-6 ${
+          ref={rightPaneRef}
+          style={{ "--editor-pct": `${editorPct}%` } as React.CSSProperties}
+          className={`flex min-h-0 min-w-0 flex-1 flex-col gap-1.5 lg:gap-0 ${
             mobilePane === "editor" || mobilePane === "tests" ? "flex" : "hidden lg:flex"
           }`}
         >
           {/* TOP-RIGHT: CODE EDITOR */}
           <div
-            className={`flex flex-col min-h-0 ${
+            className={`flex min-h-0 min-w-0 flex-col overflow-hidden ${
               isDarkTheme ? "bg-[#282c34] text-slate-100" : "bg-white text-slate-900"
             } ${
               editorFullscreen
-                ? "fixed inset-0 z-50"
+                ? "fixed inset-0 z-50 rounded-none border-0"
                 : mobilePane === "tests"
-                ? "hidden lg:flex lg:flex-[1.35]"
-                : "flex flex-1 lg:flex-[1.35]"
+                ? "hidden rounded-lg border border-[var(--border)] lg:flex lg:shrink-0 lg:grow-0 lg:basis-[var(--editor-pct)]"
+                : "flex flex-1 rounded-lg border border-[var(--border)] lg:shrink-0 lg:grow-0 lg:basis-[var(--editor-pct)]"
             }`}
           >
-            {/* Editor Toolbar */}
+            {/* Editor Tab Bar (Crisp 36px) */}
             <div
-              className={`flex flex-wrap items-center justify-between gap-2 border-b px-3 py-2 shrink-0 ${
+              className={`flex min-h-9 flex-wrap items-center justify-between gap-2 border-b px-2.5 py-1 lg:h-9 lg:flex-nowrap lg:py-0 shrink-0 ${
                 isDarkTheme
                   ? "border-slate-700/80 bg-[#0b1220]"
                   : "border-[var(--border)] bg-[var(--surface-alt)]"
               }`}
             >
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="relative inline-flex h-full items-center gap-1.5 px-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400 shrink-0">
+                  <Code2 className="h-3.5 w-3.5" />
+                  <span>{lang === "bn" ? "কোড" : "Code"}</span>
+                </span>
+
+                <span
+                  className={`h-3.5 w-px shrink-0 ${
+                    isDarkTheme ? "bg-slate-700" : "bg-[var(--border)]"
+                  }`}
+                />
+
                 <div
-                  className={`inline-flex rounded-lg border p-0.5 ${
+                  className={`inline-flex items-center rounded-md border p-0.5 shrink-0 ${
                     isDarkTheme
                       ? "border-slate-700 bg-slate-900"
                       : "border-[var(--border)] bg-[var(--surface)]"
@@ -1146,7 +1312,9 @@ export function ProblemSolverClient({
                     <button
                       key={m.id}
                       onClick={() => setEditorLang(m.id)}
-                      className={`rounded-md px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+                      title={m.label}
+                      aria-label={m.label}
+                      className={`rounded px-2 py-0.5 text-[11px] font-semibold transition cursor-pointer ${
                         editorLang === m.id
                           ? "bg-emerald-600 text-white"
                           : isDarkTheme
@@ -1154,47 +1322,48 @@ export function ProblemSolverClient({
                           : "text-[var(--text-muted)] hover:text-[var(--text)]"
                       }`}
                     >
-                      {m.id === "js" ? "JavaScript" : m.label}
+                      {m.id === "js" ? (
+                        <>
+                          <span className="hidden 2xl:inline">JavaScript</span>
+                          <span className="2xl:hidden">JS</span>
+                        </>
+                      ) : (
+                        m.short
+                      )}
                     </button>
                   ))}
                 </div>
-                {renderJudgeBadge()}
+                <div className="hidden sm:inline-flex shrink-0">{renderJudgeBadge()}</div>
               </div>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1 shrink-0">
                 <button
                   onClick={handleResetStarter}
                   title={lang === "bn" ? "স্টার্টার কোড রিসেট" : "Reset starter code"}
                   aria-label={lang === "bn" ? "স্টার্টার কোড রিসেট" : "Reset starter code"}
-                  className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold cursor-pointer ${
+                  className={`inline-flex h-6 items-center gap-1 rounded border px-1.5 text-[11px] font-semibold transition cursor-pointer ${
                     isDarkTheme
                       ? "border-slate-700 bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-white"
                       : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)]"
                   }`}
                 >
                   <RotateCcw className="h-3 w-3" />
-                  <span className="hidden sm:inline">{lang === "bn" ? "রিসেট" : "Reset"}</span>
                 </button>
                 <button
                   onClick={() => handleCopy("editor", currentCode)}
                   title={lang === "bn" ? "কোড কপি করো" : "Copy code"}
                   aria-label={lang === "bn" ? "কোড কপি করো" : "Copy code"}
-                  className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold cursor-pointer ${
+                  className={`inline-flex h-6 items-center gap-1 rounded border px-1.5 text-[11px] font-semibold transition cursor-pointer ${
                     isDarkTheme
                       ? "border-slate-700 bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-white"
                       : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)]"
                   }`}
                 >
-                  {copiedId === "editor" ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
-                  <span className="hidden sm:inline">
-                    {copiedId === "editor"
-                      ? lang === "bn"
-                        ? "কপি হয়েছে"
-                        : "Copied"
-                      : lang === "bn"
-                      ? "কপি"
-                      : "Copy"}
-                  </span>
+                  {copiedId === "editor" ? (
+                    <Check className="h-3 w-3 text-emerald-400" />
+                  ) : (
+                    <Copy className="h-3 w-3" />
+                  )}
                 </button>
                 <button
                   onClick={() => setEditorFullscreen((f) => !f)}
@@ -1216,19 +1385,23 @@ export function ProblemSolverClient({
                       ? "Exit fullscreen"
                       : "Fullscreen editor"
                   }
-                  className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold cursor-pointer ${
+                  className={`inline-flex h-6 items-center gap-1 rounded border px-1.5 text-[11px] font-semibold transition cursor-pointer ${
                     isDarkTheme
                       ? "border-slate-700 bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-white"
                       : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:text-[var(--text)]"
                   }`}
                 >
-                  {editorFullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+                  {editorFullscreen ? (
+                    <Minimize2 className="h-3 w-3" />
+                  ) : (
+                    <Maximize2 className="h-3 w-3" />
+                  )}
                 </button>
                 {editorFullscreen && (
                   <button
                     onClick={handleRunTests}
                     disabled={running}
-                    className="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-emerald-700 cursor-pointer"
+                    className="inline-flex h-6 items-center gap-1 rounded bg-emerald-600 px-2.5 text-[11px] font-semibold text-white hover:bg-emerald-700 cursor-pointer"
                   >
                     <Play className="h-3 w-3" />
                     <span>{lang === "bn" ? "চালাও" : "Run"}</span>
@@ -1237,8 +1410,8 @@ export function ProblemSolverClient({
               </div>
             </div>
 
-            {/* CodeMirror 6 IDE Surface */}
-            <div className="relative flex flex-1 min-h-[260px] lg:min-h-0 overflow-hidden">
+            {/* CodeMirror 6 IDE Surface (100% seamless pane fill) */}
+            <div className="relative flex min-h-[260px] flex-1 flex-col overflow-auto lg:min-h-0">
               <CodeMirror
                 value={currentCode}
                 height="100%"
@@ -1256,66 +1429,90 @@ export function ProblemSolverClient({
                 onChange={(value) =>
                   setCodeByLang((prevMap) => ({ ...prevMap, [editorLang]: value }))
                 }
-                className="h-full w-full text-xs sm:text-[13px] [&_.cm-editor]:h-full [&_.cm-scroller]:overflow-auto [&_.cm-scroller]:font-mono-code"
+                className="flex h-full min-h-full w-full flex-1 flex-col text-[13px] [&_.cm-editor]:h-full [&_.cm-editor]:min-h-full [&_.cm-scroller]:h-full [&_.cm-scroller]:overflow-auto [&_.cm-scroller]:font-mono-code [&_.cm-content]:min-h-full"
               />
             </div>
 
-            {/* Subtle footer info */}
+            {/* Subtle footer status bar */}
             <div
-              className={`flex flex-wrap items-center justify-between gap-2 border-t px-3 py-1.5 text-[10px] font-mono-code shrink-0 ${
+              className={`flex items-center justify-between gap-2 border-t px-3 py-1 text-[10px] font-mono-code shrink-0 ${
                 isDarkTheme
                   ? "border-slate-800 bg-[#0b1220] text-slate-400"
                   : "border-[var(--border)] bg-[var(--surface-alt)] text-[var(--text-muted)]"
               }`}
             >
-              <span>
+              <span className="truncate">
                 {editorLang === "js"
                   ? `Entry: ${problem.entryFn}(...) · CodeMirror 6 · Timeout 2s`
                   : `Compiler API: /api/judge (${editorLang}) · CodeMirror 6 · Run timeout 3s`}
               </span>
-              <span>{lang === "bn" ? `${lineCount} লাইন` : `${lineCount} lines`}</span>
+              <span className="shrink-0">{lang === "bn" ? `${lineCount} লাইন` : `${lineCount} lines`}</span>
             </div>
           </div>
 
-          {/* BOTTOM-RIGHT: TEST CASES / RESULTS DRAWER */}
+          {/* HORIZONTAL SPLITTER GRAB PILL (Desktop) */}
           <div
-            className={`flex flex-col min-h-0 border-t border-[var(--border)] bg-[var(--surface)] ${
-              mobilePane === "editor"
-                ? "hidden lg:flex lg:flex-1"
-                : "flex flex-1 min-h-[260px] lg:min-h-0"
+            role="separator"
+            aria-orientation="horizontal"
+            aria-label={lang === "bn" ? "এডিটর ও টেস্ট প্যান সাইজ পরিবর্তন করো" : "Resize editor and test panel"}
+            tabIndex={0}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              setDragging("horizontal");
+            }}
+            onDoubleClick={() => setEditorPct(62)}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowUp") setEditorPct((p) => Math.max(24, p - 2));
+              if (e.key === "ArrowDown") setEditorPct((p) => Math.min(82, p + 2));
+            }}
+            className="hidden lg:flex h-2 shrink-0 cursor-row-resize items-center justify-center group select-none focus:outline-none"
+          >
+            <span
+              className={`h-1 w-10 rounded-full transition-colors ${
+                dragging === "horizontal"
+                  ? "bg-emerald-500"
+                  : "bg-[var(--border)] group-hover:bg-emerald-500/70 group-focus-visible:bg-emerald-500"
+              }`}
+            />
+          </div>
+
+          {/* BOTTOM-RIGHT: TESTCASE / TEST RESULT DRAWER */}
+          <div
+            className={`flex min-h-[260px] flex-1 flex-col overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface)] lg:min-h-0 ${
+              mobilePane === "editor" ? "hidden lg:flex" : "flex"
             }`}
           >
-            {/* Drawer Tab Header */}
-            <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface-alt)] px-3 py-1.5 shrink-0">
-              <div className="flex items-center gap-1">
+            {/* Drawer Tab Header (Crisp 36px) */}
+            <div className="flex h-9 items-center justify-between border-b border-[var(--border)] bg-[var(--surface-alt)] px-1.5 shrink-0">
+              <div className="flex h-full items-center gap-0.5">
                 <button
                   onClick={() => setDrawerTab("cases")}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold transition cursor-pointer ${
+                  className={`relative inline-flex h-full items-center gap-1.5 px-2.5 text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
                     drawerTab === "cases"
-                      ? "bg-[var(--surface)] text-emerald-600 dark:text-emerald-400 shadow-sm border border-[var(--border)]"
+                      ? "text-emerald-600 dark:text-emerald-400 after:absolute after:inset-x-1.5 after:bottom-0 after:h-[2px] after:rounded-full after:bg-emerald-500"
                       : "text-[var(--text-muted)] hover:text-[var(--text)]"
                   }`}
                 >
-                  <FlaskConical className="h-3.5 w-3.5" />
+                  <FlaskConical className="h-3.5 w-3.5 shrink-0" />
                   <span>
                     {lang === "bn"
-                      ? `টেস্ট কেস (${problem.testCases.length})`
-                      : `Test Cases (${problem.testCases.length})`}
+                      ? `টেস্টকেস (${problem.testCases.length})`
+                      : `Testcase (${problem.testCases.length})`}
                   </span>
                 </button>
                 <button
                   onClick={() => setDrawerTab("result")}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-bold transition cursor-pointer ${
+                  className={`relative inline-flex h-full items-center gap-1.5 px-2.5 text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
                     drawerTab === "result"
-                      ? "bg-[var(--surface)] text-emerald-600 dark:text-emerald-400 shadow-sm border border-[var(--border)]"
+                      ? "text-emerald-600 dark:text-emerald-400 after:absolute after:inset-x-1.5 after:bottom-0 after:h-[2px] after:rounded-full after:bg-emerald-500"
                       : "text-[var(--text-muted)] hover:text-[var(--text)]"
                   }`}
                 >
-                  <Terminal className="h-3.5 w-3.5" />
+                  <Terminal className="h-3.5 w-3.5 shrink-0" />
                   <span>{lang === "bn" ? "ফলাফল" : "Test Result"}</span>
                   {jsResult && (
                     <span
-                      className={`rounded px-1.5 py-0.5 font-mono-code text-[10px] ${
+                      className={`rounded px-1.5 py-0.5 font-mono-code text-[10px] leading-none ${
                         jsResult.ok
                           ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
                           : "bg-rose-500/20 text-rose-700 dark:text-rose-300"
@@ -1327,21 +1524,23 @@ export function ProblemSolverClient({
                 </button>
               </div>
               {running && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                <span className="inline-flex items-center gap-1 pr-1.5 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
                   <Loader2 className="h-3 w-3 animate-spin" />
-                  {editorLang === "js"
-                    ? lang === "bn"
-                      ? "চলছে..."
-                      : "Executing..."
-                    : lang === "bn"
-                    ? "কম্পাইল ও রান হচ্ছে..."
-                    : "Compiling & Running..."}
+                  <span className="hidden sm:inline">
+                    {editorLang === "js"
+                      ? lang === "bn"
+                        ? "চলছে..."
+                        : "Executing..."
+                      : lang === "bn"
+                      ? "কম্পাইল ও রান হচ্ছে..."
+                      : "Compiling..."}
+                  </span>
                 </span>
               )}
             </div>
 
             {/* Drawer Body */}
-            <div className="flex-1 overflow-y-auto p-3.5 space-y-3 text-xs">
+            <div className="flex-1 min-h-0 overflow-y-auto p-3.5 space-y-3 text-xs">
               {drawerTab === "cases" && (
                 <>
                   {editorLang === "js" ? (
@@ -1472,7 +1671,7 @@ export function ProblemSolverClient({
                           role="alert"
                           className="rounded-xl border-2 border-rose-500/60 bg-rose-500/10 dark:bg-rose-950/40 p-3.5 space-y-2.5 shadow-sm"
                         >
-                          <div className="flex items-center gap-2 text-xs font-extrabold text-rose-700 dark:text-rose-300">
+                          <div className="flex items-center gap-2 text-xs font-bold text-rose-700 dark:text-rose-300">
                             <AlertTriangle className="h-4 w-4 shrink-0 text-rose-500" />
                             <span>
                               {lang === "bn"
