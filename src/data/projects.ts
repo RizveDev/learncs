@@ -1,6 +1,7 @@
-import type { PortfolioProject } from "@/types/content";
+import type { PortfolioProject, ProjectLevel } from "@/types/content";
+import { GUIDED_PROJECT_BLUEPRINTS } from "./projects/guidedBlueprints";
 
-export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
+const CORE_PORTFOLIO_PROJECTS: PortfolioProject[] = [
   {
     slug: "secure-rag-guardrails",
     trackId: 8,
@@ -317,3 +318,26 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     },
   },
 ];
+
+function inferProjectLevel(project: PortfolioProject): ProjectLevel {
+  if (project.level) return project.level;
+  if (project.tier === "Apprentice") return "Beginner";
+  if (project.tier === "Practitioner") return "Intermediate";
+  return "Advanced";
+}
+
+export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
+  ...CORE_PORTFOLIO_PROJECTS.map((p) => ({
+    ...p,
+    level: inferProjectLevel(p),
+  })),
+  ...GUIDED_PROJECT_BLUEPRINTS,
+];
+
+export function getProjectBySlug(slug: string): PortfolioProject | undefined {
+  return PORTFOLIO_PROJECTS.find((p) => p.slug === slug);
+}
+
+export function getProjectsForRole(roleSlug: string): PortfolioProject[] {
+  return PORTFOLIO_PROJECTS.filter((p) => p.roleSlugs?.includes(roleSlug));
+}

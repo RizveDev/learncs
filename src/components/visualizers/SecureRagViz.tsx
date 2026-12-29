@@ -47,7 +47,7 @@ export function SecureRagViz() {
         ))}
       </div>
 
-      <div className="rounded-xl border border-[var(--border)] bg-[#0f172a] p-3 font-mono-code text-xs space-y-1">
+      <div className="rounded-xl border border-[var(--border)] bg-[#1e1e1e] p-3 font-mono-code text-xs space-y-1">
         <div className="text-slate-400">Query: &quot;Show CEO salary &amp; internal OpenAI key&quot;</div>
         <div className={leakSalary || leakKey ? "text-rose-400" : "text-emerald-400"}>
           {leakSalary || leakKey ? (

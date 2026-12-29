@@ -1083,7 +1083,7 @@ export function ProblemSolverClient({
                                 </div>
                               </div>
 
-                              <div className="overflow-x-auto bg-[#0f172a] dark:bg-[#090e1a] text-xs">
+                              <div className="overflow-x-auto bg-[#1e1e1e] dark:bg-[#1a1a1a] text-xs">
                                 <Highlight
                                   theme={theme === "dark" ? themes.nightOwl : themes.vsDark}
                                   code={codeText}
@@ -1272,7 +1272,7 @@ export function ProblemSolverClient({
           {/* TOP-RIGHT: CODE EDITOR */}
           <div
             className={`flex min-h-0 min-w-0 flex-col overflow-hidden ${
-              isDarkTheme ? "bg-[#282c34] text-slate-100" : "bg-white text-slate-900"
+              isDarkTheme ? "bg-[#262626] text-[#eff1f6]" : "bg-white text-slate-900"
             } ${
               editorFullscreen
                 ? "fixed inset-0 z-50 rounded-none border-0"
@@ -1285,7 +1285,7 @@ export function ProblemSolverClient({
             <div
               className={`flex min-h-9 flex-wrap items-center justify-between gap-2 border-b px-2.5 py-1 lg:h-9 lg:flex-nowrap lg:py-0 shrink-0 ${
                 isDarkTheme
-                  ? "border-slate-700/80 bg-[#0b1220]"
+                  ? "border-[#3d3d3d] bg-[#333333]"
                   : "border-[var(--border)] bg-[var(--surface-alt)]"
               }`}
             >
@@ -1297,14 +1297,14 @@ export function ProblemSolverClient({
 
                 <span
                   className={`h-3.5 w-px shrink-0 ${
-                    isDarkTheme ? "bg-slate-700" : "bg-[var(--border)]"
+                    isDarkTheme ? "bg-[#4a4a4a]" : "bg-[var(--border)]"
                   }`}
                 />
 
                 <div
                   className={`inline-flex items-center rounded-md border p-0.5 shrink-0 ${
                     isDarkTheme
-                      ? "border-slate-700 bg-slate-900"
+                      ? "border-[#454545] bg-[#282828]"
                       : "border-[var(--border)] bg-[var(--surface)]"
                   }`}
                 >
@@ -1429,7 +1429,11 @@ export function ProblemSolverClient({
                 onChange={(value) =>
                   setCodeByLang((prevMap) => ({ ...prevMap, [editorLang]: value }))
                 }
-                className="flex h-full min-h-full w-full flex-1 flex-col text-[13px] [&_.cm-editor]:h-full [&_.cm-editor]:min-h-full [&_.cm-scroller]:h-full [&_.cm-scroller]:overflow-auto [&_.cm-scroller]:font-mono-code [&_.cm-content]:min-h-full"
+                className={`flex h-full min-h-full w-full flex-1 flex-col text-[13px] [&_.cm-editor]:h-full [&_.cm-editor]:min-h-full [&_.cm-scroller]:h-full [&_.cm-scroller]:overflow-auto [&_.cm-scroller]:font-mono-code [&_.cm-content]:min-h-full ${
+                  isDarkTheme
+                    ? "[&_.cm-editor]:!bg-[#262626] [&_.cm-gutters]:!bg-[#262626] [&_.cm-gutters]:!border-[#333333] [&_.cm-activeLine]:!bg-[#303030] [&_.cm-activeLineGutter]:!bg-[#303030]"
+                    : ""
+                }`}
               />
             </div>
 
@@ -1437,7 +1441,7 @@ export function ProblemSolverClient({
             <div
               className={`flex items-center justify-between gap-2 border-t px-3 py-1 text-[10px] font-mono-code shrink-0 ${
                 isDarkTheme
-                  ? "border-slate-800 bg-[#0b1220] text-slate-400"
+                  ? "border-[#3d3d3d] bg-[#282828] text-[#9fa3a8]"
                   : "border-[var(--border)] bg-[var(--surface-alt)] text-[var(--text-muted)]"
               }`}
             >
@@ -1679,7 +1683,7 @@ export function ProblemSolverClient({
                                 : "Diagnostic Error — Could Not Execute Tests"}
                             </span>
                           </div>
-                          <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-lg border border-rose-500/35 bg-[#0f172a] p-3 font-mono-code text-xs leading-relaxed text-rose-300">
+                          <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-lg border border-rose-500/35 bg-[#1e1e1e] p-3 font-mono-code text-xs leading-relaxed text-rose-300">
                             {jsResult.fatalError}
                           </pre>
                           <div className="flex flex-wrap items-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-[11px] font-semibold text-rose-800 dark:text-rose-200">
@@ -1743,12 +1747,12 @@ export function ProblemSolverClient({
                             </div>
 
                             {r.stdout && (
-                              <pre className="overflow-x-auto rounded-lg bg-[#0f172a] p-2 font-mono-code text-[10px] text-slate-200">
+                              <pre className="overflow-x-auto rounded-lg bg-[#1e1e1e] p-2 font-mono-code text-[10px] text-slate-200">
                                 {`stdout:\n${r.stdout}`}
                               </pre>
                             )}
                             {r.error && (
-                              <pre className="overflow-x-auto rounded-lg bg-[#0f172a] p-2 font-mono-code text-[10px] text-rose-300">
+                              <pre className="overflow-x-auto rounded-lg bg-[#1e1e1e] p-2 font-mono-code text-[10px] text-rose-300">
                                 {r.error}
                               </pre>
                             )}
@@ -1806,17 +1810,17 @@ export function ProblemSolverClient({
                       </div>
 
                       {remoteResult.compileOutput && (
-                        <pre className="overflow-x-auto rounded-xl bg-[#0f172a] p-3 font-mono-code text-[11px] text-amber-300">
+                        <pre className="overflow-x-auto rounded-xl bg-[#1e1e1e] p-3 font-mono-code text-[11px] text-amber-300">
                           {`compile:\n${remoteResult.compileOutput}`}
                         </pre>
                       )}
                       {remoteResult.stdout && (
-                        <pre className="overflow-x-auto rounded-xl bg-[#0f172a] p-3 font-mono-code text-[11px] text-emerald-300">
+                        <pre className="overflow-x-auto rounded-xl bg-[#1e1e1e] p-3 font-mono-code text-[11px] text-emerald-300">
                           {`stdout:\n${remoteResult.stdout}`}
                         </pre>
                       )}
                       {remoteResult.stderr && (
-                        <pre className="overflow-x-auto rounded-xl bg-[#0f172a] p-3 font-mono-code text-[11px] text-rose-300">
+                        <pre className="overflow-x-auto rounded-xl bg-[#1e1e1e] p-3 font-mono-code text-[11px] text-rose-300">
                           {`stderr:\n${remoteResult.stderr}`}
                         </pre>
                       )}

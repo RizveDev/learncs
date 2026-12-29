@@ -366,7 +366,6 @@ export function HomeClient({ data }: { data: HomeViewData }) {
   const { lang, lessonStatus, mounted } = useApp();
   const { roles, courses, counts } = data;
   const liveRoles = counts.liveRoles;
-  const plannedRoles = counts.plannedRoles;
 
   const [activeLang, setActiveLang] = useState<PreviewLangKey>("rust");
   const currentTab =
@@ -500,9 +499,9 @@ export function HomeClient({ data }: { data: HomeViewData }) {
 
               {/* Gradient border wrapper */}
               <div className="relative rounded-2xl bg-gradient-to-br from-emerald-500/45 via-slate-500/25 to-cyan-500/40 p-[1px] shadow-2xl shadow-slate-950/30">
-                <div className="overflow-hidden rounded-[15px] bg-[#0b1220] text-slate-100">
+                <div className="overflow-hidden rounded-[15px] bg-[#1e1e1e] text-[#eff1f6]">
                   {/* Window Chrome */}
-                  <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#0f172a] px-4 py-3">
+                  <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#282828] px-4 py-3">
                     <div className="flex items-center gap-2">
                       <span className="h-2.5 w-2.5 rounded-full bg-rose-400/85" />
                       <span className="h-2.5 w-2.5 rounded-full bg-amber-400/85" />
@@ -522,7 +521,7 @@ export function HomeClient({ data }: { data: HomeViewData }) {
                   <div
                     role="tablist"
                     aria-label="Compare memory models across C, Rust, and C#"
-                    className="flex items-center gap-1 border-b border-white/[0.08] bg-[#0d1526] px-3 pt-2"
+                    className="flex items-center gap-1 border-b border-white/[0.08] bg-[#222222] px-3 pt-2"
                   >
                     {MEMORY_PREVIEW_TABS.map((tab) => {
                       const active = tab.key === activeLang;
@@ -584,7 +583,7 @@ export function HomeClient({ data }: { data: HomeViewData }) {
                   </div>
 
                   {/* Compact Live Memory Cells Strip */}
-                  <div className="border-t border-white/[0.08] bg-[#0d1526]/90 px-4 py-3">
+                  <div className="border-t border-white/[0.08] bg-[#222222] px-4 py-3">
                     <div className="grid grid-cols-4 gap-2">
                       {currentTab.cells.map((cell, i) => (
                         <motion.div
@@ -606,7 +605,7 @@ export function HomeClient({ data }: { data: HomeViewData }) {
                   </div>
 
                   {/* Animated Bottom Status Bar */}
-                  <div className="flex items-center justify-between gap-3 border-t border-white/[0.08] bg-[#090f1b] px-4 py-2.5 text-[12px]">
+                  <div className="flex items-center justify-between gap-3 border-t border-white/[0.08] bg-[#1a1a1a] px-4 py-2.5 text-[12px]">
                     <AnimatePresence mode="wait">
                       <motion.div
                         key={currentTab.key}
@@ -670,7 +669,7 @@ export function HomeClient({ data }: { data: HomeViewData }) {
           </div>
 
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {courses.map((course) => {
+            {courses.slice(0, 12).map((course) => {
               const st = TOPIC_ACCENT[course.accent] ?? TOPIC_ACCENT.emerald;
               const slugs = course.lessonSlugs;
               const doneCount = mounted ? slugs.filter((s) => lessonStatus[s] === "done").length : 0;
@@ -745,13 +744,13 @@ export function HomeClient({ data }: { data: HomeViewData }) {
               </div>
               <h2 className="text-2xl font-bold leading-[1.3] sm:text-3xl">
                 {lang === "bn"
-                  ? `জব রোল রোডম্যাপ (${liveRoles}টি লাইভ + ${plannedRoles}টি আসছে)`
-                  : `Job Role Roadmaps (${liveRoles} Live + ${plannedRoles} Planned)`}
+                  ? `গ্লোবাল ক্যারিয়ার রোডম্যাপ (${liveRoles}টি রোল)`
+                  : `Global Career Roadmaps (${liveRoles} Roles)`}
               </h2>
               <p className="max-w-2xl text-[15px] leading-[1.7] text-[var(--text-muted)]">
                 {lang === "bn"
-                  ? "প্রতিটি রোলে Junior → Mid → Senior → Staff/Architect ধাপ ও লাইভ অগ্রগতি।"
-                  : "Follow structured Junior → Mid → Senior → Staff/Architect progression with live progress."}
+                  ? "Absolute Zero → Junior → Mid → Senior → Staff → Principal → Distinguished/Fellow — সব ৩১টি roadmap.sh রোল ও স্পেশালাইজেশন।"
+                  : "Absolute Zero → Junior → Mid → Senior → Staff → Principal → Distinguished/Fellow across all 31 roadmap.sh roles & specializations."}
               </p>
             </div>
             <Link
@@ -763,7 +762,7 @@ export function HomeClient({ data }: { data: HomeViewData }) {
           </div>
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {roles.map((role) => {
+            {roles.slice(0, 8).map((role) => {
               const st = ROLE_ACCENT[role.accent] ?? ROLE_ACCENT.emerald;
               const Icon = getRoleIcon(role.icon);
               const slugs = role.lessonSlugs;

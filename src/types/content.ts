@@ -265,10 +265,30 @@ export interface ExerciseItem {
   xp: number;
 }
 
+export type ProjectLevel = "Beginner" | "Intermediate" | "Advanced" | "Staff+";
+
+export interface ProjectMilestone {
+  id: string;
+  order: number;
+  title: BiText;
+  goal: BiText;
+  tasks: BiText[];
+  codeSkeleton?: {
+    filename: string;
+    lang: string;
+    code: string;
+  };
+  verification: BiText;
+  hint?: BiText;
+}
+
 export interface PortfolioProject {
   slug: string;
   trackId: number;
   tier: SkillTier;
+  level?: ProjectLevel;
+  roleSlugs?: string[];
+  nativeStack?: string[];
   title: BiText;
   tagline: BiText;
   skills: string[];
@@ -276,6 +296,11 @@ export interface PortfolioProject {
   interviewPitch: BiText;
   owaspTags?: string[];
   estimatedHours: string;
+  architectureDiagram?: string;
+  repoStructure?: string[];
+  milestones?: ProjectMilestone[];
+  hints?: BiText[];
+  rubric?: BiText[];
 }
 
 export interface UserProfile {
@@ -286,17 +311,44 @@ export interface UserProfile {
   isPublic: boolean;
 }
 
+export type RoleLevelId =
+  | "zero"
+  | "junior"
+  | "mid"
+  | "senior"
+  | "staff"
+  | "principal"
+  | "distinguished"
+  | "architect";
+
+export type RoleCategory =
+  | "Software Engineering"
+  | "AI & Data"
+  | "Cloud & Infrastructure"
+  | "Security & Quality"
+  | "Architecture & Leadership"
+  | "Product, Design & Growth"
+  | "Engineering"
+  | "Security"
+  | "Architecture"
+  | "AI & Cloud";
+
 export interface RoleTopicRef {
   lessonSlug?: string;
   projectSlug?: string;
   title: BiText;
+  summary?: BiText;
+  isPlanned?: boolean;
   priority: "core" | "recommended" | "optional";
 }
 
 export interface RoleLevel {
-  id: "junior" | "mid" | "senior" | "architect";
+  id: RoleLevelId;
   label: BiText;
   description: BiText;
+  scope?: BiText;
+  autonomy?: BiText;
+  impactRubric?: BiText[];
   items: RoleTopicRef[];
 }
 
@@ -305,11 +357,15 @@ export interface RoleItem {
   title: BiText;
   shortTitle: BiText;
   status: "live" | "planned";
-  category: "Engineering" | "Security" | "Architecture" | "AI & Cloud";
+  category: RoleCategory;
   icon: string;
   accent: string;
   tagline: BiText;
   whatTopLevelDoes: BiText;
+  nativeStack?: string[];
+  roadmapRef?: string;
+  deepContentStatus?: "live" | "partial" | "blueprint";
+  waveNumber?: number;
   levels: RoleLevel[];
 }
 
@@ -411,7 +467,16 @@ export interface PlannedProblemCard {
 }
 
 export type CourseLevel = "Zero → Top 1%" | "Beginner" | "Intermediate" | "Advanced";
-export type CourseGroup = "languages" | "systems-os" | "architecture-data" | "security-ai";
+export type CourseGroup =
+  | "languages"
+  | "systems-os"
+  | "architecture-data"
+  | "security-ai"
+  | "web-mobile"
+  | "cloud-devops"
+  | "ai-data"
+  | "specialized"
+  | "product-leadership";
 
 export interface CourseModule {
   id: string;
@@ -421,6 +486,7 @@ export interface CourseModule {
   subtitle: BiText;
   books?: string;
   lessonSlugs: string[];
+  plannedLessons?: PlannedLesson[];
 }
 
 export interface CourseDef {
@@ -428,6 +494,9 @@ export interface CourseDef {
   group: CourseGroup;
   level: CourseLevel;
   accent: string;
+  contentStatus?: "complete" | "blueprint";
+  nativeStack?: string[];
+  waveNumber?: number;
   title: BiText;
   shortTitle: string;
   tagline: BiText;

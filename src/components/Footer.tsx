@@ -11,7 +11,7 @@ const CORE_COURSES = [
   { href: "/courses/databases-sql", bn: "ডেটাবেস ও SQL ইঞ্জিন", en: "Databases & SQL" },
   { href: "/courses/csharp-dotnet", bn: "C# ও .NET কমপ্লিট", en: "C# & .NET Track" },
   { href: "/courses/rust", bn: "Rust ও সেফ সিস্টেমস", en: "Rust Systems Track" },
-  { href: "/courses", bn: "সব ১২টি কোর্স দেখো", en: "All 12 Courses" },
+  { href: "/courses", bn: "সব ৩০টি কোর্স দেখো", en: "All 30 Courses" },
 ];
 
 const PLATFORM_LINKS = [

@@ -199,6 +199,11 @@ export function CoursesCatalogClient() {
       "systems-os": 0,
       "architecture-data": 0,
       "security-ai": 0,
+      "web-mobile": 0,
+      "cloud-devops": 0,
+      "ai-data": 0,
+      specialized: 0,
+      "product-leadership": 0,
     };
     for (const c of COURSES) {
       counts[c.group] += 1;
@@ -492,9 +497,17 @@ export function CoursesCatalogClient() {
 
               const durationLabel = formatCourseDuration(stats.totalMinutes, lang);
               const metadataLine =
-                lang === "bn"
-                  ? `${stats.moduleCount} মডিউল · ${stats.lessonCount} লেসন · ${durationLabel}`
-                  : `${stats.moduleCount} ${stats.moduleCount === 1 ? "Module" : "Modules"} · ${stats.lessonCount} ${stats.lessonCount === 1 ? "Lesson" : "Lessons"} · ${durationLabel}`;
+                stats.plannedLessonCount > 0 && stats.lessonCount === 0
+                  ? lang === "bn"
+                    ? `${stats.moduleCount} মডিউল · ${stats.plannedLessonCount} টপিক (ব্লুপ্রিন্ট)`
+                    : `${stats.moduleCount} Modules · ${stats.plannedLessonCount} Planned Topics`
+                  : stats.plannedLessonCount > 0
+                    ? lang === "bn"
+                      ? `${stats.moduleCount} মডিউল · ${stats.lessonCount} লাইভ + ${stats.plannedLessonCount} আসছে`
+                      : `${stats.moduleCount} Modules · ${stats.lessonCount} Live + ${stats.plannedLessonCount} Planned`
+                    : lang === "bn"
+                      ? `${stats.moduleCount} মডিউল · ${stats.lessonCount} লেসন · ${durationLabel}`
+                      : `${stats.moduleCount} ${stats.moduleCount === 1 ? "Module" : "Modules"} · ${stats.lessonCount} ${stats.lessonCount === 1 ? "Lesson" : "Lessons"} · ${durationLabel}`;
 
               return (
                 <Link
@@ -518,9 +531,15 @@ export function CoursesCatalogClient() {
                           {localizeCourseLevel(course.level, lang)}
                         </span>
 
-                        <span className="font-mono-code text-[12px] font-medium text-[var(--text-muted)]">
-                          {lang === "bn" ? `${stats.quizCount}টি কুইজ` : `${stats.quizCount} Quizzes`}
-                        </span>
+                        {course.contentStatus === "blueprint" ? (
+                          <span className="rounded-full bg-amber-500/15 px-2 py-0.5 font-mono-code text-[11px] font-bold text-amber-800 dark:text-amber-300">
+                            {lang === "bn" ? `ব্লুপ্রিন্ট · W${course.waveNumber ?? 1}` : `Blueprint · W${course.waveNumber ?? 1}`}
+                          </span>
+                        ) : (
+                          <span className="font-mono-code text-[12px] font-medium text-[var(--text-muted)]">
+                            {lang === "bn" ? `${stats.quizCount}টি কুইজ` : `${stats.quizCount} Quizzes`}
+                          </span>
+                        )}
                       </div>
 
                       <div className="space-y-2">

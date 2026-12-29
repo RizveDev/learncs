@@ -164,7 +164,8 @@ function runAudit(options = {}) {
     }
     const moduleLessonSlugs = [];
     for (const mod of course.modules) {
-      if (!mod.lessonSlugs.length) addIssue(`Course ${course.slug} module ${mod.id} is empty`);
+      const plannedCount = Array.isArray(mod.plannedLessons) ? mod.plannedLessons.length : 0;
+      if (!mod.lessonSlugs.length && !plannedCount) addIssue(`Course ${course.slug} module ${mod.id} is empty`);
       for (const slug of mod.lessonSlugs) {
         moduleLessonSlugs.push(slug);
         if (!lessonSlugs.has(slug)) addIssue(`Course ${course.slug} references missing lesson: ${slug}`);
@@ -172,7 +173,13 @@ function runAudit(options = {}) {
     }
     const dupLessons = duplicates(moduleLessonSlugs);
     if (dupLessons.length) addIssue(`Course ${course.slug} repeats lessons: ${dupLessons.join(", ")}`);
-    if (getCourseLessonSlugs(course).length === 0) addIssue(`Course ${course.slug} has 0 lessons`);
+    const totalPlanned = course.modules.reduce(
+      (sum, m) => sum + (Array.isArray(m.plannedLessons) ? m.plannedLessons.length : 0),
+      0
+    );
+    if (getCourseLessonSlugs(course).length === 0 && course.contentStatus !== "blueprint" && totalPlanned === 0) {
+      addIssue(`Course ${course.slug} has 0 lessons`);
+    }
     for (const projectSlug of course.relatedProjectSlugs) {
       if (!projectSlugs.has(projectSlug)) addIssue(`Course ${course.slug} references missing project: ${projectSlug}`);
     }
@@ -202,7 +209,7 @@ function runAudit(options = {}) {
         if (item.projectSlug && !projectSlugs.has(item.projectSlug)) {
           addIssue(`Role ${role.slug}/${level.id} references missing project: ${item.projectSlug}`);
         }
-        if (!item.lessonSlug && !item.projectSlug) {
+        if (!item.lessonSlug && !item.projectSlug && !item.isPlanned) {
           addIssue(`Role ${role.slug}/${level.id} item has neither lesson nor project: ${item.title?.en ?? "?"}`);
         }
       }

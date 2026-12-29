@@ -1276,7 +1276,7 @@ export function PracticeClient() {
                 </p>
 
                 {activeEx.codeSnippet && (
-                  <pre className="overflow-x-auto rounded-xl bg-[#0f172a] p-4 font-mono-code text-xs text-slate-200 border border-[var(--border)]">
+                  <pre className="overflow-x-auto rounded-xl bg-[#1e1e1e] p-4 font-mono-code text-xs text-slate-200 border border-[var(--border)]">
                     <code>{activeEx.codeSnippet}</code>
                   </pre>
                 )}

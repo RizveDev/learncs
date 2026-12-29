@@ -1,117 +1,87 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  Briefcase,
-  Cpu,
-  ShieldCheck,
-  Network,
-  Layers,
-  Code2,
+  BarChart3,
+  Blocks,
   Brain,
-  Lock,
-  Sparkles,
+  Briefcase,
   CheckCircle2,
+  Cloud,
+  Code2,
+  Compass,
+  Cpu,
+  Database,
+  FileText,
+  Gamepad2,
+  Globe2,
+  Layers,
+  LineChart,
+  Megaphone,
+  Monitor,
+  Network,
+  PenTool,
+  Search,
   Server,
   ShieldAlert,
-  Compass,
+  Smartphone,
+  Sparkles,
+  Target,
+  Users,
   Workflow,
+  X,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { ROLES } from "@/data/roles";
-import type { RoleItem } from "@/types/content";
+import { ROLE_CATEGORIES } from "@/data/roles/ladderMeta";
+import type { RoleCategory, RoleItem } from "@/types/content";
 import { RichText } from "./RichText";
 
-const ACCENT_STYLES: Record<string, { badge: string; bar: string; borderHover: string; iconBg: string }> = {
-  emerald: {
-    badge: "border border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-200",
-    bar: "bg-emerald-500",
-    borderHover: "hover:border-emerald-500/70",
-    iconBg: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
-  },
-  blue: {
-    badge: "border border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-400/30 dark:bg-blue-500/15 dark:text-blue-200",
-    bar: "bg-blue-500",
-    borderHover: "hover:border-blue-500/70",
-    iconBg: "bg-blue-500/15 text-blue-700 dark:text-blue-300",
-  },
-  cyan: {
-    badge: "border border-cyan-200 bg-cyan-50 text-cyan-800 dark:border-cyan-400/30 dark:bg-cyan-500/15 dark:text-cyan-200",
-    bar: "bg-cyan-500",
-    borderHover: "hover:border-cyan-500/70",
-    iconBg: "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300",
-  },
-  violet: {
-    badge: "border border-violet-200 bg-violet-50 text-violet-800 dark:border-violet-400/30 dark:bg-violet-500/15 dark:text-violet-200",
-    bar: "bg-violet-500",
-    borderHover: "hover:border-violet-500/70",
-    iconBg: "bg-violet-500/15 text-violet-700 dark:text-violet-300",
-  },
-  amber: {
-    badge: "border border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-400/30 dark:bg-amber-500/15 dark:text-amber-200",
-    bar: "bg-amber-500",
-    borderHover: "hover:border-amber-500/70",
-    iconBg: "bg-amber-500/15 text-amber-800 dark:text-amber-300",
-  },
-  rose: {
-    badge: "border border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-400/30 dark:bg-rose-500/15 dark:text-rose-200",
-    bar: "bg-rose-500",
-    borderHover: "hover:border-rose-500/70",
-    iconBg: "bg-rose-500/15 text-rose-700 dark:text-rose-300",
-  },
-  fuchsia: {
-    badge: "border border-fuchsia-200 bg-fuchsia-50 text-fuchsia-800 dark:border-fuchsia-400/30 dark:bg-fuchsia-500/15 dark:text-fuchsia-200",
-    bar: "bg-fuchsia-500",
-    borderHover: "hover:border-fuchsia-500/70",
-    iconBg: "bg-fuchsia-500/15 text-fuchsia-700 dark:text-fuchsia-300",
-  },
-  teal: {
-    badge: "border border-teal-200 bg-teal-50 text-teal-800 dark:border-teal-400/30 dark:bg-teal-500/15 dark:text-teal-200",
-    bar: "bg-teal-500",
-    borderHover: "hover:border-teal-500/70",
-    iconBg: "bg-teal-500/15 text-teal-700 dark:text-teal-300",
-  },
-  indigo: {
-    badge: "border border-indigo-200 bg-indigo-50 text-indigo-800 dark:border-indigo-400/30 dark:bg-indigo-500/15 dark:text-indigo-200",
-    bar: "bg-indigo-500",
-    borderHover: "hover:border-indigo-500/70",
-    iconBg: "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300",
-  },
-  slate: {
-    badge: "border border-slate-300 bg-slate-100 text-slate-800 dark:border-slate-500/40 dark:bg-slate-500/20 dark:text-slate-200",
-    bar: "bg-slate-500",
-    borderHover: "hover:border-slate-500/70",
-    iconBg: "bg-slate-500/15 text-slate-700 dark:text-slate-300",
-  },
-};
-
-const CATEGORY_BADGE_STYLES: Record<string, string> = {
-  Engineering:
-    "border border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-400/30 dark:bg-emerald-500/15 dark:text-emerald-200",
-  Security:
-    "border border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-400/30 dark:bg-rose-500/15 dark:text-rose-200",
-  Architecture:
-    "border border-indigo-200 bg-indigo-50 text-indigo-800 dark:border-indigo-400/30 dark:bg-indigo-500/15 dark:text-indigo-200",
-  "AI & Cloud":
-    "border border-violet-200 bg-violet-50 text-violet-800 dark:border-violet-400/30 dark:bg-violet-500/15 dark:text-violet-200",
+const ACCENT_STYLES: Record<string, { bar: string; borderHover: string; iconBg: string }> = {
+  emerald: { bar: "bg-emerald-500", borderHover: "hover:border-emerald-500/70", iconBg: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" },
+  blue: { bar: "bg-blue-500", borderHover: "hover:border-blue-500/70", iconBg: "bg-blue-500/15 text-blue-700 dark:text-blue-300" },
+  cyan: { bar: "bg-cyan-500", borderHover: "hover:border-cyan-500/70", iconBg: "bg-cyan-500/15 text-cyan-700 dark:text-cyan-300" },
+  violet: { bar: "bg-violet-500", borderHover: "hover:border-violet-500/70", iconBg: "bg-violet-500/15 text-violet-700 dark:text-violet-300" },
+  amber: { bar: "bg-amber-500", borderHover: "hover:border-amber-500/70", iconBg: "bg-amber-500/15 text-amber-800 dark:text-amber-300" },
+  rose: { bar: "bg-rose-500", borderHover: "hover:border-rose-500/70", iconBg: "bg-rose-500/15 text-rose-700 dark:text-rose-300" },
+  fuchsia: { bar: "bg-fuchsia-500", borderHover: "hover:border-fuchsia-500/70", iconBg: "bg-fuchsia-500/15 text-fuchsia-700 dark:text-fuchsia-300" },
+  teal: { bar: "bg-teal-500", borderHover: "hover:border-teal-500/70", iconBg: "bg-teal-500/15 text-teal-700 dark:text-teal-300" },
+  indigo: { bar: "bg-indigo-500", borderHover: "hover:border-indigo-500/70", iconBg: "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300" },
+  slate: { bar: "bg-slate-500", borderHover: "hover:border-slate-500/70", iconBg: "bg-slate-500/15 text-slate-700 dark:text-slate-300" },
 };
 
 function getRoleIcon(icon: string) {
-  const k = icon.toLowerCase();
-  if (k === "shieldalert" || k.includes("sec")) return ShieldAlert;
-  if (k === "compass" || k.includes("arch")) return Compass;
-  if (k === "workflow" || k.includes("devsec")) return Workflow;
-  if (k === "cpu" || k.includes("chip")) return Cpu;
-  if (k === "shield") return ShieldCheck;
-  if (k === "network" || k.includes("cloud") || k.includes("globe")) return Network;
-  if (k === "layers") return Layers;
-  if (k === "brain" || k.includes("ai") || k.includes("ml")) return Brain;
-  if (k === "lock") return Lock;
-  if (k === "server" || k.includes("dotnet") || k.includes("backend")) return Server;
-  if (k === "code2" || k.includes("full")) return Code2;
-  return Briefcase;
+  switch (icon) {
+    case "Server": return Server;
+    case "Cpu": return Cpu;
+    case "ShieldAlert": return ShieldAlert;
+    case "Network": return Network;
+    case "Compass": return Compass;
+    case "Layers": return Layers;
+    case "Brain": return Brain;
+    case "Workflow": return Workflow;
+    case "Monitor": return Monitor;
+    case "Smartphone": return Smartphone;
+    case "Gamepad2": return Gamepad2;
+    case "Blocks": return Blocks;
+    case "Sparkles": return Sparkles;
+    case "LineChart": return LineChart;
+    case "Database": return Database;
+    case "BarChart3": return BarChart3;
+    case "Cloud": return Cloud;
+    case "CheckCircle2": return CheckCircle2;
+    case "Users": return Users;
+    case "Target": return Target;
+    case "PenTool": return PenTool;
+    case "Search": return Search;
+    case "FileText": return FileText;
+    case "Megaphone": return Megaphone;
+    case "Globe2": return Globe2;
+    case "Code2": return Code2;
+    default: return Briefcase;
+  }
 }
 
 function getRoleLessonSlugs(role: RoleItem): string[] {
@@ -124,199 +94,224 @@ function getRoleLessonSlugs(role: RoleItem): string[] {
   return Array.from(set);
 }
 
-const CATEGORIES = ["All", "Engineering", "Security", "Architecture", "AI & Cloud"] as const;
-
 export function RolesClient() {
   const { lang, lessonStatus, mounted } = useApp();
-  const [category, setCategory] = useState<(typeof CATEGORIES)[number]>("All");
-  const [statusFilter, setStatusFilter] = useState<"all" | "live" | "planned">("all");
+  const [category, setCategory] = useState<RoleCategory | "All">("All");
+  const [query, setQuery] = useState("");
 
-  const filtered = ROLES.filter((r) => {
-    if (category !== "All" && r.category !== category) return false;
-    if (statusFilter !== "all" && r.status !== statusFilter) return false;
-    return true;
-  });
+  const categoryCounts = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const r of ROLES) {
+      map[r.category] = (map[r.category] ?? 0) + 1;
+    }
+    return map;
+  }, []);
 
-  const liveCount = ROLES.filter((r) => r.status === "live").length;
-  const plannedCount = ROLES.filter((r) => r.status === "planned").length;
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return ROLES.filter((r) => {
+      if (category !== "All" && r.category !== category) return false;
+      if (q) {
+        const hay = [
+          r.slug,
+          r.title.bn,
+          r.title.en,
+          r.tagline.bn,
+          r.tagline.en,
+          r.category,
+          ...(r.nativeStack ?? []),
+        ]
+          .join(" ")
+          .toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [category, query]);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-8">
-      <header className="space-y-3 border-b border-[var(--border)] pb-6">
-        <span className="inline-flex items-center gap-1.5 font-mono-code text-xs font-bold text-emerald-700 dark:text-emerald-400">
-          <Briefcase className="h-3.5 w-3.5" />
-          {lang === "bn" ? "জব-রোল ভিত্তিক রোডম্যাপ" : "CAREER PATH ROADMAPS"}
-        </span>
-        <h1 className="text-3xl font-extrabold text-[var(--text)] sm:text-4xl">
+    <div className="mx-auto max-w-[1360px] space-y-8 px-4 py-8 sm:px-8">
+      <header className="space-y-4 border-b border-[var(--border)] pb-6">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono-code text-xs font-bold text-emerald-700 dark:text-emerald-300">
+            <Briefcase className="h-3.5 w-3.5" />
+            {lang === "bn" ? "গ্লোবাল CS ক্যারিয়ার রোডম্যাপ" : "GLOBAL CS CAREER ROADMAPS"}
+          </span>
+          <span className="rounded-full bg-[var(--surface-alt)] px-3 py-1 font-mono-code text-xs font-semibold text-[var(--text-muted)]">
+            {lang === "bn" ? "৭-ধাপের ল্যাডার: Zero → Fellow" : "7-Level Ladder: Zero → Fellow"}
+          </span>
+        </div>
+
+        <h1 className="text-3xl font-bold text-[var(--text)] sm:text-4xl">
           {lang === "bn"
-            ? `${liveCount}টি লাইভ + ${plannedCount}টি আসন্ন টেক ক্যারিয়ার রোডম্যাপ`
-            : `${liveCount} Live + ${plannedCount} Planned Tech Career Roadmaps`}
+            ? `${ROLES.length}টি গ্লোবাল টেক ক্যারিয়ার রোডম্যাপ`
+            : `${ROLES.length} Global Tech Career Roadmaps`}
         </h1>
-        <p className="max-w-3xl text-sm text-[var(--text-muted)]">
+        <p className="max-w-3xl text-sm leading-relaxed text-[var(--text-muted)] sm:text-[15.5px]">
           <RichText
             text={
               lang === "bn"
-                ? "যেকোনো একটি জব রোল বেছে নাও — জুনিয়র থেকে স্টাফ/আর্কিটেক্ট লেভেল পর্যন্ত প্রতিটি লেসন, প্রজেক্ট এবং অগ্রগতি ট্র্যাক করো। যেকোনো লেসনের স্ট্যাটাস সব রোলে একসাথে সিঙ্ক হয়!"
-                : "Pick a target career role and follow a structured **Junior → Mid → Senior → Staff/Architect** path. Lesson completion syncs automatically across every role!"
+                ? "সম্পূর্ণ **৩১টি roadmap.sh ক্যারিয়ার রোল** এবং বিশেষায়িত সিস্টেমস/ডটনেট ট্র্যাকসহ — প্রতিটি রোল **Absolute Zero → Junior → Mid → Senior → Staff → Principal → Distinguished/Fellow** এই ৭-ধাপের রুব্রিক, Role-Native টেক-স্ট্যাক ও গাইডেড প্রজেক্টসহ সাজানো।"
+                : "Covers **all 31 roadmap.sh career roles** plus dedicated Systems/.NET tracks — each structured across the **Absolute Zero → Junior → Mid → Senior → Staff → Principal → Distinguished/Fellow** 7-level ladder with Role-Native stacks and guided projects."
             }
           />
         </p>
 
-        {/* Filters */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Role categories">
-            {CATEGORIES.map((cat) => {
-              const selected = category === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => setCategory(cat)}
-                  className={`rounded-full border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
-                    selected
-                      ? "border-emerald-700 bg-emerald-700 text-white shadow-sm dark:border-emerald-400/50 dark:bg-emerald-500/20 dark:text-emerald-200"
-                      : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:border-emerald-500/70 hover:bg-[var(--surface-alt)]"
-                  }`}
-                >
-                  {cat}
-                </button>
-              );
-            })}
-          </div>
+        {/* Search */}
+        <div className="relative max-w-xl">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={
+              lang === "bn"
+                ? "রোল বা স্কিল খুঁজো (Frontend, AI, Rust, Kubernetes, PM, SEO)..."
+                : "Search roles or skills (Frontend, AI, Rust, Kubernetes, PM, SEO)..."
+            }
+            aria-label="Search career roles"
+            className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] py-2.5 pl-10 pr-10 text-sm outline-none transition focus:border-emerald-500"
+          />
+          {query && (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              aria-label="Clear search"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </div>
 
-          <div
-            className="flex items-center gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] p-1"
-            role="group"
-            aria-label="Role status filter"
+        {/* 6 Global Category Filter Tabs */}
+        <div className="flex flex-wrap gap-2 pt-1">
+          <button
+            type="button"
+            onClick={() => setCategory("All")}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+              category === "All"
+                ? "border-emerald-600 bg-emerald-600 text-white"
+                : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:border-emerald-500/60"
+            }`}
           >
-            {(["all", "live", "planned"] as const).map((st) => {
-              const selected = statusFilter === st;
-              return (
-                <button
-                  key={st}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => setStatusFilter(st)}
-                  className={`rounded-lg px-2.5 py-1 text-[11px] font-bold capitalize transition cursor-pointer ${
-                    selected
-                      ? "bg-[var(--surface)] text-emerald-700 shadow-sm ring-1 ring-[var(--border)] dark:text-emerald-300"
-                      : "text-[var(--text-muted)] hover:text-[var(--text)]"
-                  }`}
-                >
-                  {st === "all"
-                    ? lang === "bn" ? "সব" : "All"
-                    : st === "live"
-                    ? lang === "bn" ? "লাইভ" : "Live"
-                    : lang === "bn" ? "শীঘ্রই" : "Planned"}
-                </button>
-              );
-            })}
-          </div>
+            <span>{lang === "bn" ? "সব রোল" : "All Roles"}</span>
+            <span className="font-mono-code opacity-80">{ROLES.length}</span>
+          </button>
+
+          {ROLE_CATEGORIES.map((cat) => {
+            const active = category === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setCategory(cat.id)}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+                  active
+                    ? "border-emerald-600 bg-emerald-600 text-white"
+                    : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:border-emerald-500/60"
+                }`}
+              >
+                <span>{cat.label[lang]}</span>
+                <span className="font-mono-code opacity-80">{categoryCounts[cat.id] ?? 0}</span>
+              </button>
+            );
+          })}
         </div>
       </header>
 
-      <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      {/* Grid */}
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {filtered.map((role) => {
-          const style = ACCENT_STYLES[role.accent] ?? ACCENT_STYLES.emerald;
-          const categoryBadge = CATEGORY_BADGE_STYLES[role.category] ?? style.badge;
+          const st = ACCENT_STYLES[role.accent] ?? ACCENT_STYLES.emerald;
           const Icon = getRoleIcon(role.icon);
           const slugs = getRoleLessonSlugs(role);
           const doneCount = mounted ? slugs.filter((s) => lessonStatus[s] === "done").length : 0;
-          const learningCount = mounted ? slugs.filter((s) => lessonStatus[s] === "learning").length : 0;
           const pct = slugs.length > 0 ? Math.round((doneCount / slugs.length) * 100) : 0;
-          const isLive = role.status === "live";
+          const statusLabel =
+            role.deepContentStatus === "live"
+              ? { bn: "ডিপ লাইভ", en: "Deep Live", cls: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" }
+              : role.deepContentStatus === "partial"
+                ? { bn: `আংশিক লাইভ · W${role.waveNumber ?? 1}`, en: `Partial · W${role.waveNumber ?? 1}`, cls: "bg-sky-500/15 text-sky-700 dark:text-sky-300" }
+                : { bn: `ব্লুপ্রিন্ট · W${role.waveNumber ?? 1}`, en: `Blueprint · W${role.waveNumber ?? 1}`, cls: "bg-amber-500/15 text-amber-800 dark:text-amber-300" };
 
-          const cardBody = (
-            <div
-              className={`group flex h-full flex-col justify-between rounded-2xl border bg-[var(--surface)] p-5 shadow-sm transition ${
-                isLive
-                  ? `border-[var(--border)] hover:-translate-y-0.5 ${style.borderHover}`
-                  : "border-dashed border-[var(--border)] opacity-90"
-              }`}
+          return (
+            <Link
+              key={role.slug}
+              href={`/roles/${role.slug}`}
+              className={`group flex h-full flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition hover:-translate-y-0.5 ${st.borderHover}`}
             >
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-2">
-                  <span className={`inline-flex h-10 w-10 items-center justify-center rounded-xl ${style.iconBg}`}>
+                  <span className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${st.iconBg}`}>
                     <Icon className="h-5 w-5" />
                   </span>
-                  <div className="flex items-center gap-1.5">
-                    <span className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${categoryBadge}`}>
-                      {role.category}
+                  <div className="flex flex-wrap items-center justify-end gap-1.5">
+                    <span className={`rounded-full px-2 py-0.5 font-mono-code text-[10.5px] font-bold ${statusLabel.cls}`}>
+                      {statusLabel[lang]}
                     </span>
-                    {isLive ? (
-                      <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-mono-code text-[10px] font-bold text-emerald-800 dark:border-emerald-400/30 dark:bg-emerald-500/20 dark:text-emerald-200">
-                        LIVE
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-0.5 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-900 dark:border-amber-400/35 dark:bg-amber-500/20 dark:text-amber-200">
-                        <Sparkles className="h-2.5 w-2.5" /> {lang === "bn" ? "শীঘ্রই" : "SOON"}
-                      </span>
-                    )}
+                    <span className="rounded-full bg-[var(--surface-alt)] px-2 py-0.5 font-mono-code text-[10.5px] font-semibold text-[var(--text-muted)]">
+                      {role.levels.length}L
+                    </span>
                   </div>
                 </div>
 
                 <div>
-                  <h2 className="text-lg font-extrabold leading-snug text-[var(--text)] transition group-hover:text-emerald-700 dark:group-hover:text-emerald-400">
+                  <div className="text-[11px] font-semibold text-[var(--text-muted)]">
+                    {role.category}
+                  </div>
+                  <h2 className="mt-0.5 text-base font-bold text-[var(--text)] transition-colors group-hover:text-emerald-600 dark:group-hover:text-emerald-400">
                     {role.title[lang]}
                   </h2>
-                  <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-[var(--text-muted)]">
+                  <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-[var(--text-muted)]">
                     <RichText text={role.tagline[lang]} />
                   </p>
                 </div>
-              </div>
 
-              <div className="mt-5 space-y-2 border-t border-[var(--border)] pt-3">
-                {isLive ? (
-                  <>
-                    <div className="flex items-center justify-between text-[11px] font-semibold">
-                      <span className="inline-flex items-center gap-1 text-[var(--text-muted)]">
-                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                        {doneCount}/{slugs.length} {lang === "bn" ? "লেসন" : "lessons"}
-                        {learningCount > 0 && (
-                          <span className="text-amber-800 dark:text-amber-300">
-                            · {learningCount} {lang === "bn" ? "চলছে" : "active"}
-                          </span>
-                        )}
+                {role.nativeStack && role.nativeStack.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {role.nativeStack.slice(0, 4).map((tech) => (
+                      <span
+                        key={tech}
+                        className="rounded-md border border-[var(--border)] bg-[var(--surface-alt)] px-2 py-0.5 font-mono-code text-[10.5px] font-medium text-[var(--text-muted)]"
+                      >
+                        {tech}
                       </span>
-                      <span className="font-mono-code text-emerald-700 dark:text-emerald-400">{pct}%</span>
-                    </div>
-                    <div className="h-1.5 overflow-hidden rounded-full bg-[var(--surface-alt)] ring-1 ring-inset ring-[var(--border)]">
-                      <div className={`h-full rounded-full ${style.bar} transition-all duration-300`} style={{ width: `${pct}%` }} />
-                    </div>
-                    <div className="flex items-center justify-between pt-1 text-xs font-bold text-emerald-700 dark:text-emerald-400">
-                      <span>{role.levels.length} {lang === "bn" ? "লেভেল" : "levels"}</span>
-                      <span className="inline-flex items-center gap-1 transition-transform group-hover:translate-x-0.5">
-                        {lang === "bn" ? "রোডম্যাপ খোলো" : "Open Roadmap"} <ArrowRight className="h-3.5 w-3.5" />
-                      </span>
-                    </div>
-                  </>
-                ) : (
-                  <div className="text-[11px] font-medium text-[var(--text-muted)]">
-                    {lang === "bn"
-                      ? "পরবর্তী ভার্সনে এই রোলটির পূর্ণাঙ্গ লেসন ও ল্যাব যুক্ত হবে।"
-                      : "Full level-by-level curriculum and labs planned for an upcoming release."}
+                    ))}
                   </div>
                 )}
               </div>
-            </div>
-          );
 
-          return isLive ? (
-            <Link key={role.slug} href={`/roles/${role.slug}`} className="block h-full">
-              {cardBody}
+              <div className="mt-5 space-y-2 border-t border-[var(--border)] pt-3.5">
+                {slugs.length > 0 ? (
+                  <>
+                    <div className="flex items-center justify-between text-xs font-medium">
+                      <span className="text-[var(--text-muted)]">
+                        {doneCount}/{slugs.length} {lang === "bn" ? "লাইভ লেসন" : "live lessons"}
+                      </span>
+                      <span className="font-mono-code font-bold text-emerald-600 dark:text-emerald-400">
+                        {pct}%
+                      </span>
+                    </div>
+                    <div className="h-1.5 overflow-hidden rounded-full bg-[var(--surface-alt)]">
+                      <div className={`h-full rounded-full ${st.bar}`} style={{ width: `${pct}%` }} />
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex items-center justify-between text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                    <span>{lang === "bn" ? "৭-ধাপের রোডম্যাপ ও প্রজেক্ট" : "7-Level Roadmap & Projects"}</span>
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </div>
+                )}
+              </div>
             </Link>
-          ) : (
-            <div key={role.slug} className="h-full">
-              {cardBody}
-            </div>
           );
         })}
       </div>
 
       {filtered.length === 0 && (
-        <div className="rounded-2xl border border-dashed border-[var(--border)] p-10 text-center text-sm text-[var(--text-muted)]">
-          {lang === "bn" ? "এই ফিল্টারে কোনো রোল পাওয়া যায়নি।" : "No roles match the selected filters."}
+        <div className="rounded-2xl border border-dashed border-[var(--border)] p-12 text-center text-sm text-[var(--text-muted)]">
+          {lang === "bn" ? "কোনো রোল পাওয়া যায়নি।" : "No roles match your search."}
         </div>
       )}
     </div>

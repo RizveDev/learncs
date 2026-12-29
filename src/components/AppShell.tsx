@@ -307,9 +307,9 @@ export function AppShell({
                   <div
                     role="menu"
                     aria-label={lang === "bn" ? "সব কোর্স মেনু" : "All Courses Menu"}
-                    className="absolute left-0 top-full mt-2 w-[min(46rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl ring-1 ring-black/5 dark:ring-white/5"
+                    className="absolute left-0 top-full mt-2 max-h-[75vh] w-[min(52rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl ring-1 ring-black/5 dark:ring-white/5"
                   >
-                    <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 lg:grid-cols-3">
                       {courseMenuGroups.map((group) => {
                         const groupCourses = group.courses;
                         return (

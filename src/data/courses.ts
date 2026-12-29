@@ -22,6 +22,7 @@ import {
   SYSTEMS_LEGACY_TIER_MAP,
   SYSTEMS_TIERS,
 } from "./osSystemsSyllabus";
+import { CATALOG_BLUEPRINT_COURSES, EXTRA_COURSE_GROUPS } from "./catalogCourses";
 
 const LESSON_BY_SLUG = new Map<string, LessonData>(
   ALL_LESSONS.map((lesson) => [lesson.slug, lesson]),
@@ -93,6 +94,7 @@ export const COURSE_GROUPS: { id: CourseGroup; label: BiText }[] = [
     id: "security-ai",
     label: { bn: "সিকিউরিটি ও AI ডিফেন্স", en: "Security & AI Defense" },
   },
+  ...EXTRA_COURSE_GROUPS,
 ];
 
 export const COURSES: CourseDef[] = [
@@ -1011,6 +1013,7 @@ export const COURSES: CourseDef[] = [
       "zero-trust-reverse-proxy",
     ],
   },
+  ...CATALOG_BLUEPRINT_COURSES,
 ];
 
 export function getCourseBySlug(slug: string): CourseDef | undefined {
@@ -1087,6 +1090,7 @@ export function resolveCourseContext(
 export interface CourseStats {
   moduleCount: number;
   lessonCount: number;
+  plannedLessonCount: number;
   totalMinutes: number;
   visualizerCount: number;
   quizCount: number;
@@ -1102,7 +1106,12 @@ export function getCourseStats(course: CourseDef): CourseStats {
     if (lesson) lessons.push(lesson);
   }
 
-  const totalMinutes = lessons.reduce((sum, l) => sum + l.readMinutes, 0);
+  const plannedLessonCount = course.modules.reduce(
+    (sum, m) => sum + (m.plannedLessons?.length ?? 0),
+    0,
+  );
+  const totalMinutes =
+    lessons.reduce((sum, l) => sum + l.readMinutes, 0) + plannedLessonCount * 15;
   const visualizerCount = new Set(lessons.map((l) => l.visualizerId)).size;
   const quizCount = lessons.reduce((sum, l) => sum + l.quiz.length, 0);
   const deepCount = lessons.filter((l) => Boolean(l.deepChapter)).length;
@@ -1110,6 +1119,7 @@ export function getCourseStats(course: CourseDef): CourseStats {
   return {
     moduleCount: course.modules.length,
     lessonCount: lessons.length,
+    plannedLessonCount,
     totalMinutes,
     visualizerCount,
     quizCount,

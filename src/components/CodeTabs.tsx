@@ -111,7 +111,7 @@ export function CodeTabs({
       </div>
 
       {/* Code Block */}
-      <div className="overflow-x-auto bg-[#0f172a] dark:bg-[#090e1a] text-xs sm:text-[13px]">
+      <div className="overflow-x-auto bg-[#1e1e1e] dark:bg-[#1a1a1a] text-xs sm:text-[13px]">
         <Highlight
           theme={theme === "dark" ? themes.nightOwl : themes.vsDark}
           code={active.code}

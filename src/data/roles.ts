@@ -1,6 +1,11 @@
-import type { RoleItem } from "@/types/content";
+import type { RoleCategory, RoleItem, RoleLevel } from "@/types/content";
+import { AI_DATA_ROLES } from "./roles/aiDataRoles";
+import { ENGINEERING_ROLES } from "./roles/engineeringRoles";
+import { INFRA_SECURITY_ROLES } from "./roles/infraSecurityRoles";
+import { LADDER_META_BY_ID } from "./roles/ladderMeta";
+import { LEADERSHIP_PRODUCT_ROLES } from "./roles/leadershipProductRoles";
 
-export const ROLES: RoleItem[] = [
+const LEGACY_ROLES: RoleItem[] = [
   {
     slug: "dotnet-backend-developer",
     title: {
@@ -12,7 +17,7 @@ export const ROLES: RoleItem[] = [
       en: ".NET Backend",
     },
     status: "live",
-    category: "Engineering",
+    category: "Software Engineering",
     icon: "Server",
     accent: "violet",
     tagline: {
@@ -322,7 +327,7 @@ export const ROLES: RoleItem[] = [
       en: "Systems",
     },
     status: "live",
-    category: "Engineering",
+    category: "Software Engineering",
     icon: "Cpu",
     accent: "emerald",
     tagline: {
@@ -697,7 +702,7 @@ export const ROLES: RoleItem[] = [
       en: "Security & AI",
     },
     status: "live",
-    category: "Security",
+    category: "Security & Quality",
     icon: "ShieldAlert",
     accent: "rose",
     tagline: {
@@ -837,7 +842,7 @@ export const ROLES: RoleItem[] = [
       en: "Network & Cloud",
     },
     status: "live",
-    category: "AI & Cloud",
+    category: "Cloud & Infrastructure",
     icon: "Network",
     accent: "cyan",
     tagline: {
@@ -967,7 +972,7 @@ export const ROLES: RoleItem[] = [
       en: "Architect",
     },
     status: "live",
-    category: "Architecture",
+    category: "Architecture & Leadership",
     icon: "Compass",
     accent: "amber",
     tagline: {
@@ -1117,7 +1122,7 @@ export const ROLES: RoleItem[] = [
       en: "Full-Stack",
     },
     status: "live",
-    category: "Engineering",
+    category: "Software Engineering",
     icon: "Layers",
     accent: "blue",
     tagline: {
@@ -1236,126 +1241,166 @@ export const ROLES: RoleItem[] = [
       },
     ],
   },
-  {
-    slug: "ml-ai-engineer",
-    title: {
-      bn: "ML ও AI ইঞ্জিনিয়ার",
-      en: "ML & AI Engineer",
-    },
-    shortTitle: {
-      bn: "ML / AI",
-      en: "ML / AI",
-    },
-    status: "planned",
-    category: "AI & Cloud",
-    icon: "Brain",
-    accent: "fuchsia",
-    tagline: {
-      bn: "মডেল ইভ্যালুয়েশন, ভেক্টর ডেটাবেস, RAG পাইপলাইন ও প্রোডাকশন AI ইনফারেন্স অপটিমাইজেশন। (শীঘ্রই আসছে)",
-      en: "Model evaluation, vector indexing, production RAG pipelines, and inference optimization. (Coming soon)",
-    },
-    whatTopLevelDoes: {
-      bn: "একজন **টপ-লেভেল ML/AI ইঞ্জিনিয়ার** শুধু API কল করে প্রম্পট লেখেন না — তিনি ল্যাটেন্সি, টোকেন কস্ট, রিট্রিভাল কোয়ালিটি, ইভ্যালুয়েশন মেট্রিক্স এবং AI সিকিউরিটি (OWASP LLM) একসাথে সামলে প্রোডাকশন-রেডি AI সিস্টেম তৈরি করেন।",
-      en: "A **top-level ML/AI Engineer** goes far beyond calling model APIs — balancing retrieval quality, eval benchmarks, inference latency, token cost, and OWASP LLM security in production.",
-    },
-    levels: [
-      {
-        id: "junior",
-        label: { bn: "প্রাথমিক (Planned)", en: "Planned Foundation" },
-        description: {
-          bn: "এখনই শুরু করতে পারো আমাদের লাইভ AI সিকিউরিটি ও অ্যালগরিদম লেসনগুলো দিয়ে।",
-          en: "Get a head start today with our live algorithms and AI security lessons.",
-        },
-        items: [
-          {
-            lessonSlug: "problem-solving-big-o",
-            title: { bn: "প্রবলেম সলভিং ও Big-O গ্রোথ", en: "Problem Solving & Big-O Growth" },
-            priority: "core",
-          },
-          {
-            lessonSlug: "graphs-bfs-dfs",
-            title: { bn: "গ্রাফ, BFS ও DFS", en: "Graphs, BFS & DFS" },
-            priority: "recommended",
-          },
-        ],
-      },
-      {
-        id: "senior",
-        label: { bn: "AI সিকিউরিটি (Live Preview)", en: "AI Security (Live Preview)" },
-        description: {
-          bn: "নিরাপদ RAG ও LLM প্রোডাকশন ডিফেন্স।",
-          en: "Build safe RAG pipelines and defend LLMs in production.",
-        },
-        items: [
-          {
-            lessonSlug: "owasp-llm-top10",
-            title: { bn: "OWASP LLM Top 10", en: "OWASP LLM Top 10" },
-            priority: "core",
-          },
-          {
-            lessonSlug: "secure-rag-defense",
-            title: { bn: "Secure RAG ডিফেন্স", en: "Secure RAG Defense" },
-            priority: "core",
-          },
-          {
-            projectSlug: "secure-rag-guardrails",
-            title: { bn: "প্রজেক্ট: Secure RAG Pipeline", en: "Project: Secure RAG Pipeline" },
-            priority: "core",
-          },
-        ],
-      },
-    ],
+
+];
+
+const LEGACY_ROLE_META: Record<string, { nativeStack: string[]; roadmapRef?: string }> = {
+  "dotnet-backend-developer": {
+    nativeStack: ["C#", ".NET", "ASP.NET Core", "EF Core", "SQL Server/Postgres", "Docker"],
+    roadmapRef: "https://roadmap.sh/aspnet-core",
   },
-  {
-    slug: "devsecops-engineer",
-    title: {
-      bn: "DevSecOps ও প্ল্যাটফর্ম ইঞ্জিনিয়ার",
-      en: "DevSecOps & Platform Engineer",
-    },
-    shortTitle: {
-      bn: "DevSecOps",
-      en: "DevSecOps",
-    },
-    status: "planned",
-    category: "Security",
-    icon: "Workflow",
-    accent: "slate",
-    tagline: {
-      bn: "CI/CD সিকিউরিটি, কন্টেইনার আইসোলেশন, সিক্রেট ম্যানেজমেন্ট ও অবজারভেবিলিটি। (শীঘ্রই আসছে)",
-      en: "CI/CD hardening, container isolation, secret management, and production observability. (Coming soon)",
-    },
-    whatTopLevelDoes: {
-      bn: "একজন **টপ-লেভেল DevSecOps ইঞ্জিনিয়ার** সিকিউরিটি ও রিলায়েবিলিটিকে অটোমেটেড করে তোলেন — যেন ডেভেলপাররা দ্রুত কোড ডিপ্লয় করলেও ভুল কনফিগারেশন, লিক হওয়া সিক্রেট বা এক্সপোজড পোর্ট কখনোই প্রোডাকশনে না পৌঁছায়।",
-      en: "A **top-level DevSecOps Engineer** automates security and reliability guardrails so teams ship fast without leaking secrets, exposing internal ports, or deploying unverified configs.",
-    },
-    levels: [
-      {
-        id: "junior",
-        label: { bn: "ভিত্তি (Live Preview)", en: "Foundation (Live Preview)" },
-        description: {
-          bn: "Zero Trust, নেটওয়ার্কিং ও হার্ডেনড রিভার্স প্রক্সি দিয়ে শুরু করো।",
-          en: "Start with Zero Trust, transport security, and reverse proxy hardening.",
-        },
-        items: [
-          {
-            lessonSlug: "zero-trust-iam-firewall",
-            title: { bn: "Zero Trust, IAM ও ফায়ারওয়াল", en: "Zero Trust, IAM & Firewall" },
-            priority: "core",
-          },
-          {
-            lessonSlug: "ipv4-tcp-tls-handshake",
-            title: { bn: "TCP ও TLS 1.3 হ্যান্ডশেক", en: "TCP & TLS 1.3 Handshake" },
-            priority: "core",
-          },
-          {
-            projectSlug: "zero-trust-reverse-proxy",
-            title: { bn: "প্রজেক্ট: Zero-Trust Reverse Proxy Lab", en: "Project: Zero-Trust Reverse Proxy Lab" },
-            priority: "core",
-          },
-        ],
-      },
-    ],
+  "systems-engineer": {
+    nativeStack: ["C", "Rust", "Linux/POSIX", "epoll", "pthreads", "GDB/ASan"],
+    roadmapRef: "https://roadmap.sh/cpp",
   },
+  "cybersecurity-ai-security": {
+    nativeStack: ["OWASP", "AppSec", "LLM Security", "Zero Trust", "Threat Modeling", "TLS"],
+    roadmapRef: "https://roadmap.sh/cyber-security",
+  },
+  "network-cloud-engineer": {
+    nativeStack: ["TCP/IP", "DNS", "TLS 1.3", "Zero Trust", "Reverse Proxy", "Docker"],
+    roadmapRef: "https://roadmap.sh/cloud-computing",
+  },
+  "system-architect": {
+    nativeStack: ["DDIA", "DDD", "ADRs", "Distributed Systems", "Raft", "Event-Driven"],
+    roadmapRef: "https://roadmap.sh/software-architect",
+  },
+  "fullstack-developer": {
+    nativeStack: ["TypeScript", "React/Next.js", "APIs", "SQL", "Auth", "Docker"],
+    roadmapRef: "https://roadmap.sh/full-stack",
+  },
+};
+
+function enrichLegacyRoleToSevenLevels(role: RoleItem): RoleItem {
+  const byId = new Map<string, RoleLevel>(role.levels.map((l) => [l.id, l]));
+  const zeroMeta = LADDER_META_BY_ID.zero;
+  const juniorMeta = LADDER_META_BY_ID.junior;
+  const midMeta = LADDER_META_BY_ID.mid;
+  const seniorMeta = LADDER_META_BY_ID.senior;
+  const staffMeta = LADDER_META_BY_ID.staff;
+  const principalMeta = LADDER_META_BY_ID.principal;
+  const distMeta = LADDER_META_BY_ID.distinguished;
+
+  const junior = byId.get("junior");
+  const mid = byId.get("mid");
+  const senior = byId.get("senior");
+  const arch = byId.get("architect");
+
+  const zeroItems = junior ? junior.items.slice(0, 3) : [];
+  const remainingJuniorItems = junior && junior.items.length > 3 ? junior.items.slice(3) : junior?.items ?? [];
+  const seniorAll = senior?.items ?? [];
+  const seniorHalf = Math.ceil(seniorAll.length * 0.65);
+  const seniorItems = seniorAll.slice(0, seniorHalf);
+  const staffItems = seniorAll.length > seniorHalf ? seniorAll.slice(seniorHalf) : [
+    {
+      title: { bn: "মাল্টি-টিম RFC/ADR ও আর্কিটেকচারাল ট্রেড-অফ রিভিউ", en: "Cross-Team RFC/ADR & Architecture Trade-Off Reviews" },
+      isPlanned: true,
+      priority: "core" as const,
+    },
+  ];
+
+  const meta = LEGACY_ROLE_META[role.slug];
+  const levels: RoleLevel[] = [
+    {
+      id: "zero",
+      label: zeroMeta.label,
+      description: {
+        bn: `${role.shortTitle.bn} ট্র্যাকের প্রথম ধাপ — মূল টার্মিনোলজি, টুলিং ও ফাউন্ডেশন।`,
+        en: `Absolute zero entry into ${role.shortTitle.en} — core vocabulary, tooling & mental models.`,
+      },
+      scope: zeroMeta.scope,
+      autonomy: zeroMeta.autonomy,
+      impactRubric: zeroMeta.impactRubric,
+      items: zeroItems,
+    },
+    {
+      id: "junior",
+      label: juniorMeta.label,
+      description: junior?.description ?? { bn: "মূল ভিত্তি ও প্র্যাকটিক্যাল স্কোপড কাজ।", en: "Core foundation and scoped delivery." },
+      scope: juniorMeta.scope,
+      autonomy: juniorMeta.autonomy,
+      impactRubric: juniorMeta.impactRubric,
+      items: remainingJuniorItems,
+    },
+    {
+      id: "mid",
+      label: midMeta.label,
+      description: mid?.description ?? { bn: "স্বাধীন ফিচার ওনারশিপ ও টেস্টিং।", en: "Independent feature ownership & testing." },
+      scope: midMeta.scope,
+      autonomy: midMeta.autonomy,
+      impactRubric: midMeta.impactRubric,
+      items: mid?.items ?? [],
+    },
+    {
+      id: "senior",
+      label: seniorMeta.label,
+      description: senior?.description ?? { bn: "টিম-লেভেল সিস্টেম ডিজাইন ও ইন্টারনালস।", en: "Team-level systems, internals & reliability." },
+      scope: seniorMeta.scope,
+      autonomy: seniorMeta.autonomy,
+      impactRubric: seniorMeta.impactRubric,
+      items: seniorItems,
+    },
+    {
+      id: "staff",
+      label: staffMeta.label,
+      description: {
+        bn: "মাল্টি-টিম মাইগ্রেশন, ADR/RFC ও ক্রস-টিম টেকনিক্যাল স্ট্যান্ডার্ড।",
+        en: "Multi-team migrations, RFC/ADR governance & cross-team standards.",
+      },
+      scope: staffMeta.scope,
+      autonomy: staffMeta.autonomy,
+      impactRubric: staffMeta.impactRubric,
+      items: staffItems,
+    },
+    {
+      id: "principal",
+      label: principalMeta.label,
+      description: arch?.description ?? { bn: "কোম্পানি-ওয়াইড আর্কিটেকচার ও রেজিলিয়েন্স।", en: "Company-wide architecture & resilience." },
+      scope: principalMeta.scope,
+      autonomy: principalMeta.autonomy,
+      impactRubric: principalMeta.impactRubric,
+      items: arch?.items ?? [],
+    },
+    {
+      id: "distinguished",
+      label: distMeta.label,
+      description: {
+        bn: "ইন্ডাস্ট্রি-লেভেল ইনোভেশন, ওপেন-সোর্স RFC ও দীর্ঘমেয়াদি রিসার্চ।",
+        en: "Industry-defining RFCs, open-source innovation & research-grade architecture.",
+      },
+      scope: distMeta.scope,
+      autonomy: distMeta.autonomy,
+      impactRubric: distMeta.impactRubric,
+      items: [
+        {
+          title: { bn: "ওপেন-সোর্স / ইন্ডাস্ট্রি RFC ও বেঞ্চমার্ক পাবলিকেশন", en: "Author Open-Source / Industry RFCs & Benchmarks" },
+          isPlanned: true,
+          priority: "core",
+        },
+        {
+          title: { bn: "Principal মেন্টরশিপ ও মাল্টি-ইয়ার টেকনোলজি ভিশন", en: "Principal Mentorship & Multi-Year Technical Vision" },
+          isPlanned: true,
+          priority: "recommended",
+        },
+      ],
+    },
+  ];
+
+  return {
+    ...role,
+    nativeStack: meta?.nativeStack,
+    roadmapRef: meta?.roadmapRef,
+    deepContentStatus: "live",
+    levels,
+  };
+}
+
+export const ROLES: RoleItem[] = [
+  ...LEGACY_ROLES.map(enrichLegacyRoleToSevenLevels),
+  ...ENGINEERING_ROLES,
+  ...AI_DATA_ROLES,
+  ...INFRA_SECURITY_ROLES,
+  ...LEADERSHIP_PRODUCT_ROLES,
 ];
 
 export function getRoleBySlug(slug: string): RoleItem | undefined {
@@ -1368,4 +1413,16 @@ export function getRolesForLesson(lessonSlug: string): RoleItem[] {
       level.items.some((item) => item.lessonSlug === lessonSlug),
     ),
   );
+}
+
+export function getRolesForProject(projectSlug: string): RoleItem[] {
+  return ROLES.filter((role) =>
+    role.levels.some((level) =>
+      level.items.some((item) => item.projectSlug === projectSlug),
+    ),
+  );
+}
+
+export function getRolesByCategory(category: RoleCategory): RoleItem[] {
+  return ROLES.filter((role) => role.category === category);
 }

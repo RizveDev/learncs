@@ -58,7 +58,7 @@ function CodeWithOutput({
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[#0f172a] dark:bg-[#090e1a] text-xs sm:text-[13px]">
+    <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[#1e1e1e] dark:bg-[#1a1a1a] text-xs sm:text-[13px]">
       <div className="flex items-center justify-between gap-2 border-b border-slate-800 bg-slate-900/90 px-3 py-1.5 font-mono-code text-[10px] font-bold uppercase tracking-wider text-slate-400">
         <span className="truncate">{label ?? langKey.toUpperCase()}</span>
         <div className="flex shrink-0 items-center gap-2">

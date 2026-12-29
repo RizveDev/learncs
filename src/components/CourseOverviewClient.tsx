@@ -637,6 +637,23 @@ export function CourseOverviewClient({ course }: CourseOverviewClientProps) {
                           </Link>
                         );
                       })}
+
+                      {mod.plannedLessons?.map((pl, pIdx) => (
+                        <div
+                          key={`${mod.id}-planned-${pIdx}`}
+                          className="flex items-center justify-between gap-4 rounded-md border border-dashed border-[var(--border)]/70 px-2.5 py-2.5 sm:px-3 opacity-85"
+                        >
+                          <div className="flex min-w-0 items-center gap-3">
+                            <Circle className="h-3.5 w-3.5 shrink-0 text-amber-500/70" />
+                            <span className="truncate text-[14px] font-medium text-[var(--text)]">
+                              <RichText text={pl.title[lang]} />
+                            </span>
+                          </div>
+                          <span className="shrink-0 rounded bg-amber-500/12 px-2 py-0.5 font-mono-code text-[10.5px] font-bold text-amber-800 dark:text-amber-300">
+                            {lang === "bn" ? `ওয়েভ ${course.waveNumber ?? 1}` : `Wave ${course.waveNumber ?? 1}`}
+                          </span>
+                        </div>
+                      ))}
                     </div>
                   )}
                 </div>

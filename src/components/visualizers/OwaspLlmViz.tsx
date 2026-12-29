@@ -46,7 +46,7 @@ export function OwaspLlmViz() {
         </button>
       </div>
 
-      <div className="rounded-xl border border-[var(--border)] bg-[#0f172a] p-3 font-mono-code text-xs text-fuchsia-300">
+      <div className="rounded-xl border border-[var(--border)] bg-[#1e1e1e] p-3 font-mono-code text-xs text-fuchsia-300">
         {s.input}
       </div>
 
