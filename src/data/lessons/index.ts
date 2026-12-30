@@ -15,6 +15,7 @@ import { CSHARP_TIER4_B_LESSONS } from "./csharp/tier4PartB";
 import { CSHARP_NEW_UPGRADE_LESSONS } from "./csharp/tierNewUpgrades";
 import { CSHARP_PHASE2_WEB_DATA_LESSONS } from "./csharp/tierPhase2WebData";
 import { CSHARP_PHASE2_CLOUD_AI_LESSONS } from "./csharp/tierPhase2CloudAi";
+import { CSHARP_GAP_WAVE_B_LESSONS } from "./csharp/csharpGapWaveB";
 import { applyCsharpEnrichment } from "./csharp/upgradesEnrichment";
 import { C_TIER0_LESSONS } from "./c/cTier0Basics";
 import { C_TIER1_LESSONS } from "./c/cTier1Core";
@@ -35,6 +36,10 @@ import { OS_TIER1_LESSONS } from "./os/osTier1VmBasics";
 import { OS_TIER2_LESSONS } from "./os/osTier2VmDeep";
 import { OS_TIER3_LESSONS } from "./os/osTier3Concurrency";
 import { OS_TIER4_LESSONS } from "./os/osTier4PersistenceDist";
+import { OS_CONTAINERS_EBPF_LESSONS } from "./os/osContainersEbpf";
+import { COMPILER_INTERPRETER_LESSONS } from "./systems/compilerInterpreter";
+import { C_GAP_WAVE_B_LESSONS } from "./c/cGapWaveB";
+import { RUST_GAP_WAVE_B_LESSONS } from "./rust/rustGapWaveB";
 import { APUE_FILES_ENV_LESSONS } from "./apue/apueFilesEnv";
 import { APUE_DAEMONS_IO_LESSONS } from "./apue/apueDaemonsIo";
 import { APUE_IPC_TERMINALS_LESSONS } from "./apue/apueIpcTerminals";
@@ -46,26 +51,33 @@ import { SYSTEM_DESIGN_CASES_LESSONS } from "./data/systemDesignCases";
 import { DDD_SIMPLICITY_LESSONS } from "./arch/dddSimplicity";
 import { POLYGLOT_API_AUTH_LESSONS } from "./web/polyglotApiAuth";
 import { POLYGLOT_CACHE_OTEL_LESSONS } from "./web/polyglotCacheOtel";
+import { POLYGLOT_LANG_TRACKS_LESSONS } from "./web/polyglotLangTracks";
 import { DEVOPS_CORE_LESSONS } from "./devops/devopsCore";
 import { DEVOPS_GITOPS_SRE_LESSONS } from "./devops/devopsGitopsSre";
 import { PG_TUNING_EXPLAIN_LESSONS } from "./postgres/pgTuningExplain";
 import { PG_VACUUM_HA_LESSONS } from "./postgres/pgVacuumHa";
+import { PG_GAP_WAVE_B_LESSONS } from "./postgres/pgGapWaveB";
 import { SYSDESIGN_LAYERS_1_TO_3 } from "./sysdesign/sysdesignLayers1to3";
 import { SYSDESIGN_LAYERS_4_TO_7 } from "./sysdesign/sysdesignLayers4to7";
 import { SYSDESIGN_CASE_STUDIES_2027 } from "./sysdesign/sysdesignCaseStudies2027";
 import { SYSDESIGN_FLAGSHIP_UPGRADES } from "./sysdesign/flagshipUpgrades";
+import { SYSDESIGN_GAP_WAVE_B1 } from "./sysdesign/sysdesignGapWaveB1";
+import { SYSDESIGN_GAP_WAVE_B2 } from "./sysdesign/sysdesignGapWaveB2";
+import { DB_GAP_WAVE_B_LESSONS } from "./data/dbGapWaveB";
 import { applyFlagshipEnrichment } from "./sysdesign/flagshipEnrichment";
 import { DSA_PART1_LESSONS } from "./dsa/dsaPart1Basics";
 import { DSA_PART2_LESSONS } from "./dsa/dsaPart2TreesGraphs";
 import { DSA_PART3_LESSONS } from "./dsa/dsaPart3DpAdv";
 import { DSA_PART4_LESSONS } from "./dsa/dsaPart4BitsMatrixLca";
 import { DSA_PART5_LESSONS } from "./dsa/dsaPart5GraphDpAdv";
+import { DSA_GAP_WAVE_B_LESSONS } from "./dsa/dsaGapWaveB";
 import { applyDsaEnrichment } from "./dsa/dsaEnrichment";
 import { CPP_PART1_LESSONS } from "./cpp/cppPart1Core";
 import { CPP_PART2_LESSONS } from "./cpp/cppPart2Modern";
 import { CPP_PART3_LESSONS } from "./cpp/cppPart3Systems";
 import { CPP_PART4_LESSONS } from "./cpp/cppPart4BasicsStlTest";
 import { CPP_PART5_LESSONS } from "./cpp/cppPart5NetCpp26Perf";
+import { CPP_GAP_WAVE_B_LESSONS } from "./cpp/cppGapWaveB";
 import { NET_WAVE_A_LESSONS } from "./net/netWaveALessons";
 import { SEC_WAVE_A_LESSONS } from "./sec/secWaveALessons";
 import { DEVOPS_WAVE_A_LESSONS } from "./devops/devopsWaveALessons";
@@ -176,6 +188,18 @@ export const ALL_LESSONS: LessonData[] = [
   ...NET_WAVE_A_LESSONS,
   ...SEC_WAVE_A_LESSONS,
   ...DEVOPS_WAVE_A_LESSONS,
+  ...POLYGLOT_LANG_TRACKS_LESSONS,
+  ...SYSDESIGN_GAP_WAVE_B1,
+  ...SYSDESIGN_GAP_WAVE_B2,
+  ...PG_GAP_WAVE_B_LESSONS,
+  ...DB_GAP_WAVE_B_LESSONS,
+  ...OS_CONTAINERS_EBPF_LESSONS,
+  ...COMPILER_INTERPRETER_LESSONS,
+  ...C_GAP_WAVE_B_LESSONS,
+  ...RUST_GAP_WAVE_B_LESSONS,
+  ...CSHARP_GAP_WAVE_B_LESSONS,
+  ...CPP_GAP_WAVE_B_LESSONS,
+  ...DSA_GAP_WAVE_B_LESSONS,
 ].map(attachDeepChapter);
 
 export function getLessonBySlug(slug: string): LessonData | undefined {

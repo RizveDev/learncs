@@ -19,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
+import { DSA_LESSON_PRACTICE_MAP } from "@/data/dsaPracticeMap";
 import {
   formatCourseDuration,
   getCourseLessonSlugs,
@@ -765,6 +766,57 @@ export function CourseOverviewClient({ course }: CourseOverviewClientProps) {
       </section>
 
       <hr className="border-[var(--border)]" />
+
+      {course.slug === "dsa-problem-solving" && (
+        <section className="space-y-4">
+          <div className="space-y-1">
+            <h2 className="flex items-center gap-2 text-[22px] sm:text-[24px] font-bold leading-snug text-[var(--text)]">
+              <Code2 className="h-5 w-5 text-emerald-500 shrink-0" />
+              {lang === "bn"
+                ? "টপিক-ভিত্তিক প্র্যাকটিস প্রবলেম লিস্ট (LeetCode স্টাইল)"
+                : "Topic-Wise Practice Problem List (LeetCode Style)"}
+            </h2>
+            <p className="text-[14px] text-[var(--text-muted)]">
+              {lang === "bn"
+                ? "প্রতিটি DSA লেসনের সাথে ম্যাপ করা লাইভ অ্যারেনা প্যাটার্ন — ক্লিক করে সরাসরি প্রবলেম সমাধান করো।"
+                : "Jump straight from any DSA lesson to its matched Practice Arena problem pattern."}
+            </p>
+          </div>
+          <div className="grid gap-3 md:grid-cols-2">
+            {course.modules
+              .flatMap((m) => m.lessonSlugs)
+              .filter((slug) => DSA_LESSON_PRACTICE_MAP[slug])
+              .map((slug) => {
+                const lesson = LESSON_MAP.get(slug);
+                const links = DSA_LESSON_PRACTICE_MAP[slug];
+                return (
+                  <div
+                    key={`dsa-prac-${slug}`}
+                    className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-2.5"
+                  >
+                    <Link
+                      href={`/lessons/${slug}?course=${course.slug}`}
+                      className="block text-[14.5px] font-semibold text-[var(--text)] hover:text-emerald-600 dark:hover:text-emerald-400"
+                    >
+                      {lesson ? lesson.shortTitle[lang] : slug}
+                    </Link>
+                    <div className="flex flex-wrap gap-1.5">
+                      {links.map((lk) => (
+                        <Link
+                          key={`${slug}-${lk.patternId}`}
+                          href={`/practice?pattern=${lk.patternId}`}
+                          className="rounded-md border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1 text-[12px] font-semibold text-emerald-700 transition hover:bg-emerald-500/20 dark:text-emerald-300"
+                        >
+                          {lk.label[lang]} →
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+          </div>
+        </section>
+      )}
 
       {/* Related Hands-On Projects & Practice */}
       <section className="space-y-5">

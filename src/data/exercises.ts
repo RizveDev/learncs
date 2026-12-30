@@ -11,10 +11,12 @@ import { SYSTEMS_FLAGSHIP_EXERCISES } from "./exercisesSystemsFlagship";
 import { DSA_EXERCISES } from "./exercisesDsa";
 import { CPP_EXERCISES } from "./exercisesCpp";
 import { WAVE_A_EXERCISES } from "./exercisesWaveA";
+import { WAVE_B_EXERCISES } from "./exercisesWaveB";
 
 export const EXERCISES: ExerciseItem[] = [
   ...WEB_BACKEND_EXERCISES,
   ...WAVE_A_EXERCISES,
+  ...WAVE_B_EXERCISES,
   ...WAVE2_EXERCISES,
   ...SYSDESIGN_EXERCISES,
   {

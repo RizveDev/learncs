@@ -393,6 +393,9 @@ export const COURSES: CourseDef[] = [
         lessonSlugs: [
           "cpp-ub-allocators-cache-abi-internals",
           "cpp-lockfree-profiling-warroom",
+          "cpp-embedded-freestanding-inplace-vector",
+          "cpp-pybind11-python-interop",
+          "cpp-webassembly-emscripten",
         ],
       },
     ],
@@ -677,6 +680,9 @@ export const COURSES: CourseDef[] = [
         lessonSlugs: [
           "dsa-segment-fenwick-kmp-strings",
           "dsa-adv-strings-range-flow-probabilistic",
+          "dsa-heap-sort-priority-internals",
+          "dsa-reservoir-sampling-randomized",
+          "dsa-computational-geometry-basics",
           "btree-vs-lsm-wal",
           "consistent-hashing-ring",
         ],
@@ -877,6 +883,25 @@ export const COURSES: CourseDef[] = [
           "ddia-batch-stream-processing",
         ],
       },
+      {
+        id: "databases-sql-ops",
+        order: 4,
+        badge: "OPS",
+        title: {
+          bn: "NoSQL মডেলিং, জিরো-ডাউনটাইম মাইগ্রেশন ও PITR ব্যাকআপ",
+          en: "NoSQL Modeling, Migrations & PITR Backups",
+        },
+        subtitle: {
+          bn: "MongoDB বনাম Cassandra, Expand-Contract (Flyway/EF Core), এবং 3-2-1-1-0 রিস্টোর ড্রিল।",
+          en: "Document/wide-column modeling, lock-safe schema evolution, and tested disaster recovery.",
+        },
+        books: "MongoDB Docs · Apache Cassandra Docs · Flyway Docs · PostgreSQL Backup Docs",
+        lessonSlugs: [
+          "db-nosql-mongodb-cassandra-modeling",
+          "db-schema-migrations-flyway-ef",
+          "db-backup-restore-pitr-drills",
+        ],
+      },
     ],
     relatedProjectSlugs: [
       "mini-kv-wal-engine",
@@ -1075,6 +1100,32 @@ export const COURSES: CourseDef[] = [
           "sysdesign-feed-chat-drive-patterns",
           "sysdesign-cases-uber-youtube-notify-booking",
           "sysdesign-finops-postmortems-ai-2027",
+        ],
+      },
+      {
+        id: "system-design-tier-7",
+        order: 8,
+        badge: "L8–L9+",
+        title: {
+          bn: "অ্যাডভান্সড প্যাটার্ন: AI/LLM Serving, LLD, Mesh, Resilience ও Payments",
+          en: "Advanced Patterns: AI Serving, LLD, Mesh, Resilience & Payments",
+        },
+        subtitle: {
+          bn: "LLM Serving/RAG, LLD প্যাটার্ন, Istio Ambient Mesh, Search, Idempotency/Jitter, Rate Limiter ভ্যারিয়েন্ট, Redlock, Multi-Region, HLS/DASH ও Chaos + Payment Ledger।",
+          en: "Production deep dives closing every Staff+ system design gap across AI, LLD, mesh, resilience, streaming, and ledgers.",
+        },
+        books: "Stripe Blog · AWS Builders' Library · Istio Ambient Docs · RFC 8216 · vLLM Docs · principlesofchaos.org",
+        lessonSlugs: [
+          "sysdesign-ai-ml-llm-rag-serving",
+          "sysdesign-lld-oop-design-patterns",
+          "sysdesign-service-discovery-mesh",
+          "sysdesign-search-inverted-index",
+          "sysdesign-idempotency-retry-backoff",
+          "sysdesign-rate-limiter-variants",
+          "sysdesign-distributed-locks-redlock",
+          "sysdesign-multi-region-geo-routing",
+          "sysdesign-video-streaming-hls-dash",
+          "sysdesign-chaos-payment-ledger",
         ],
       },
     ],

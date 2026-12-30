@@ -17,6 +17,11 @@ const nextConfig: NextConfig = {
         destination: "/courses/system-design#system-design-tier-1",
         permanent: true,
       },
+      {
+        source: "/courses/backend-polyglot",
+        destination: "/courses/backend-engineering-polyglot",
+        permanent: true,
+      },
     ];
   },
 };

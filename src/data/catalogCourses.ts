@@ -129,6 +129,9 @@ export const CATALOG_BLUEPRINT_COURSES: CourseDef[] = [
     modules: [
       mod("be-m1", 1, "API", { bn: "API প্রোটোকল ও অথেনটিকেশন", en: "API Protocols & Auth" }, { bn: "REST/gRPC/GraphQL ও OAuth 2.1/DPoP/JWT", en: "Protocols & modern identity" }, [], ["backend-rest-grpc-graphql", "backend-oauth2-oidc-jwt-sessions", "ipv4-tcp-tls-handshake", "web-api-security-owasp"]),
       mod("be-m2", 2, "SCALE", { bn: "ক্যাশিং, অবজারভেবিলিটি ও স্কেলিং", en: "Caching, Observability & Scaling" }, { bn: "হাই-থ্রুপুট সার্ভার অপারেশন", en: "High-throughput operations" }, [], ["backend-redis-caching-stampede", "backend-opentelemetry-structured-logs", "api-rate-limiter", "ddia-batch-stream-processing"]),
+      mod("be-m3", 3, "PYTHON", { bn: "Python (FastAPI) ট্র্যাক", en: "Python (FastAPI) Track" }, { bn: "Async/Lifespan DI, Pydantic v2 ও Worker টিউনিং", en: "Async DI, testing & prod workers" }, [], ["backend-python-fastapi-async-di", "backend-python-fastapi-testing-prod"]),
+      mod("be-m4", 4, "GO", { bn: "Go (net/http ও Concurrency) ট্র্যাক", en: "Go (net/http & Concurrency) Track" }, { bn: "ServeMux, Middleware, errgroup ও Graceful Shutdown", en: "Stdlib servers, pools & drains" }, [], ["backend-go-nethttp-servemux-middleware", "backend-go-goroutines-graceful-prod"]),
+      mod("be-m5", 5, "NODE", { bn: "Node.js (Express 5 ও NestJS) ট্র্যাক", en: "Node.js (Express 5 & NestJS) Track" }, { bn: "Event Loop, Streams, DI Scopes ও Fastify", en: "Async errors, streams & NestJS DI" }, [], ["backend-node-express5-eventloop", "backend-node-nestjs-di-microservices"]),
     ],
     relatedProjectSlugs: ["cli-task-tracker-api", "distributed-job-queue", "gateway-rate-limiter"],
   },
@@ -222,6 +225,7 @@ export const CATALOG_BLUEPRINT_COURSES: CourseDef[] = [
     modules: [
       mod("pg-m1", 1, "TUNING", { bn: "ইনডেক্স ও কোয়েরি অপ্টিমাইজার", en: "Indexes & Query Planner" }, { bn: "পারফরম্যান্স টিউনিং", en: "Performance diagnostics" }, [], ["pg-indexes-gin-gist-brin-skipscan", "pg-explain-analyze-buffers-io", "db-slotted-pages-btree-splits", "efcore-sql-query-tuning"]),
       mod("pg-m2", 2, "OPS", { bn: "VACUUM, PITR ও HA ফেইলওভার", en: "VACUUM, PITR & HA Failover" }, { bn: "প্রোডাকশন রিলায়েবিলিটি", en: "Production resilience" }, [], ["pg-autovacuum-bloat-xid-mxid", "pg-pgbouncer-patroni-pitr-zero-downtime", "ddia-transactions-mvcc-isolation", "db-wal-recovery-aries-compaction"]),
+      mod("pg-m3", 3, "SCALE", { bn: "pgvector, Partitioning ও Logical Replication", en: "pgvector, Partitioning & Logical Repl" }, { bn: "মাল্টি-টেরাবাইট ও AI-রেডি Postgres", en: "Multi-TB & vector-ready Postgres" }, [], ["pg-pgvector-hnsw-ivfflat-rag", "pg-declarative-partitioning-pruning", "pg-logical-replication-failover-slots"]),
     ],
     relatedProjectSlugs: ["pg-ha-tuning-lab", "mvcc-transactional-store"],
   },

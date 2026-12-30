@@ -868,6 +868,15 @@ export function HomeClient({ data }: { data: HomeViewData }) {
                 <span className="mt-3 text-[13.5px] font-semibold leading-snug text-[var(--text)]">
                   {course.shortTitle}
                 </span>
+                <span className="mt-1 font-mono-code text-[11px] font-medium text-[var(--text-muted)]">
+                  {course.contentStatus === "blueprint"
+                    ? lang === "bn"
+                      ? "প্ল্যানড"
+                      : "Planned"
+                    : lang === "bn"
+                      ? `${course.lessonCount} লেসন`
+                      : `${course.lessonCount} lessons`}
+                </span>
               </Link>
             ))}
           </div>

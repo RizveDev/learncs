@@ -23,6 +23,7 @@ import { useApp } from "@/context/AppContext";
 import { resolveCourseContext } from "@/data/courses";
 import { getLessonBySlug } from "@/data/lessons";
 import { getRolesForLesson } from "@/data/roles";
+import { DSA_LESSON_PRACTICE_MAP } from "@/data/dsaPracticeMap";
 import type { LessonData, LessonStatus } from "@/types/content";
 import { VisualizerRegistry } from "./visualizers/VisualizerRegistry";
 import { CodeTabs } from "./CodeTabs";
@@ -655,6 +656,35 @@ export function LessonClient({
             practiceKey={lesson.slug}
             contextTitle={lesson.title[lang]}
           />
+        )}
+
+        {DSA_LESSON_PRACTICE_MAP[lesson.slug] && (
+          <section className="rounded-xl border border-emerald-500/35 bg-emerald-500/5 p-5 space-y-3">
+            <h3 className="text-[17px] font-bold text-[var(--text)]">
+              {lang === "bn"
+                ? "এই টপিকের প্র্যাকটিস প্রবলেম (LeetCode স্টাইল)"
+                : "Topic-Wise Practice Problems (LeetCode Style)"}
+            </h3>
+            <p className="text-[13.5px] text-[var(--text-muted)]">
+              {lang === "bn"
+                ? "পড়া শেষ? এবার নিচের প্যাটার্নগুলোতে ক্লিক করে `/practice` অ্যারেনায় লাইভ কোড ও টেস্ট চালাও:"
+                : "Turn understanding into skill — solve curated problems in the live Practice Arena:"}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {DSA_LESSON_PRACTICE_MAP[lesson.slug].map((item) => (
+                <Link
+                  key={item.patternId}
+                  href={`/practice?pattern=${item.patternId}`}
+                  className="inline-flex items-center gap-2 rounded-lg border border-emerald-500/40 bg-[var(--surface)] px-3 py-2 text-[13px] font-semibold text-emerald-700 transition hover:bg-emerald-500/15 dark:text-emerald-300"
+                >
+                  <span>{item.label[lang]}</span>
+                  <span className="text-[11.5px] font-normal text-[var(--text-muted)]">
+                    · {item.hint[lang]}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
         )}
 
         <hr className="border-[var(--border)]/70" />
