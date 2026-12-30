@@ -11,6 +11,10 @@ import { BATCH2_GROUP_F_PROBLEMS } from "./batch2GroupF";
 import { BATCH3_GROUP_A_PROBLEMS } from "./batch3GroupA";
 import { BATCH3_GROUP_B_PROBLEMS } from "./batch3GroupB";
 import { BATCH3_GROUP_C_PROBLEMS } from "./batch3GroupC";
+import { BATCH4_ARRAYS_WINDOW_PROBLEMS } from "./batch4ArraysWindow";
+import { BATCH4_STACK_SEARCH_LIST_PROBLEMS } from "./batch4StackSearchList";
+import { BATCH4_TREES_DP_MATH_PROBLEMS } from "./batch4TreesDpMath";
+import { applyProblemMetadata } from "./metadata";
 
 export const ALL_PROBLEMS: DsaProblem[] = [
   ...BATCH1_LINEAR_PROBLEMS,
@@ -25,7 +29,12 @@ export const ALL_PROBLEMS: DsaProblem[] = [
   ...BATCH3_GROUP_A_PROBLEMS,
   ...BATCH3_GROUP_B_PROBLEMS,
   ...BATCH3_GROUP_C_PROBLEMS,
-].sort((a, b) => a.number - b.number);
+  ...BATCH4_ARRAYS_WINDOW_PROBLEMS,
+  ...BATCH4_STACK_SEARCH_LIST_PROBLEMS,
+  ...BATCH4_TREES_DP_MATH_PROBLEMS,
+]
+  .map(applyProblemMetadata)
+  .sort((a, b) => a.number - b.number);
 
 export function getProblemBySlug(slug: string): DsaProblem | undefined {
   return ALL_PROBLEMS.find((problem) => problem.slug === slug);

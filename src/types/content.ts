@@ -1,6 +1,16 @@
 export type Lang = "bn" | "en";
 export type Theme = "light" | "dark";
-export type CodeLang = "c" | "rust" | "csharp";
+export type CodeLang =
+  | "c"
+  | "rust"
+  | "csharp"
+  | "python"
+  | "go"
+  | "typescript"
+  | "bash"
+  | "yaml"
+  | "hcl"
+  | "sql";
 export type LessonStatus = "learning" | "done" | "skip";
 export type SkillTier = "Apprentice" | "Practitioner" | "Expert";
 
@@ -9,24 +19,25 @@ export interface BiText {
   en: string;
 }
 
+export interface CodeSnippet {
+  code: string;
+  note: BiText;
+  runCmd: string;
+}
+
 export interface CodeExample {
   title: BiText;
   description: BiText;
-  c: {
-    code: string;
-    note: BiText;
-    runCmd: string;
-  };
-  rust: {
-    code: string;
-    note: BiText;
-    runCmd: string;
-  };
-  csharp: {
-    code: string;
-    note: BiText;
-    runCmd: string;
-  };
+  c?: CodeSnippet;
+  rust?: CodeSnippet;
+  csharp?: CodeSnippet;
+  python?: CodeSnippet;
+  go?: CodeSnippet;
+  typescript?: CodeSnippet;
+  bash?: CodeSnippet;
+  yaml?: CodeSnippet;
+  hcl?: CodeSnippet;
+  sql?: CodeSnippet;
 }
 
 export interface QuizQuestion {
@@ -104,9 +115,24 @@ export type VisualizerId =
   | "mvcc-isolation"
   | "replication-quorum"
   | "raft-consensus"
-  | "stream-pipeline";
+  | "stream-pipeline"
+  | "api-cache-stampede"
+  | "auth-trace-flow"
+  | "k8s-rollout-probes"
+  | "pg-explain-vacuum"
+  | "realtime-protocols"
+  | "cache-storage-policies"
+  | "geo-prob-scale"
+  | "deploy-rollout-strategies";
 
-export type CodeMode = "tri-lang" | "csharp-only" | "c-only" | "rust-only";
+export type CodeMode =
+  | "tri-lang"
+  | "csharp-only"
+  | "c-only"
+  | "rust-only"
+  | "polyglot-backend"
+  | "devops-sre"
+  | "postgres-dba";
 
 export interface DeepPrimer {
   title: BiText;
@@ -167,6 +193,40 @@ export interface DeepPracticePrompt {
   hint: BiText;
   lang: CodeLang;
   sampleSolution: string;
+  variationTwists?: { title: BiText; prompt: BiText }[];
+}
+
+export type PracticeLoopStep =
+  | "build"
+  | "stuck"
+  | "investigate"
+  | "fix"
+  | "rebuild"
+  | "vary";
+
+export type DailyMinGoal = "1-bug" | "1-function" | "10-min";
+
+export interface ActiveDayReps {
+  builds: number;
+  errorsDiagnosed: number;
+  rebuilds: number;
+  variations: number;
+}
+
+export interface MicroBuildSpec {
+  id: string;
+  slug: string;
+  track: "c" | "rust" | "csharp" | "js" | "python" | "sql" | "backend";
+  courseSlug: string;
+  estimatedMinutes: number;
+  level: "Boring Starter" | "Core Rep" | "Twist Rep";
+  title: BiText;
+  boringGoal: BiText;
+  constraints: BiText[];
+  stuckScenarios: BiText[];
+  aiTeacherPrompt: BiText;
+  variations: { title: BiText; twist: BiText }[];
+  verificationChecklist: BiText[];
 }
 
 export interface DeepChapterContent {
@@ -194,9 +254,9 @@ export interface LessonData {
   stageId: number;
   order: number;
   codeMode?: CodeMode;
-  csharpCurriculumTier?: 0 | 1 | 2 | 3 | 4;
-  cCurriculumTier?: 0 | 1 | 2 | 3 | 4;
-  rustCurriculumTier?: 0 | 1 | 2 | 3 | 4;
+  csharpCurriculumTier?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  cCurriculumTier?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  rustCurriculumTier?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
   osCurriculumTier?: 0 | 1 | 2 | 3 | 4;
   systemsCurriculumTier?: 0 | 1 | 2 | 3 | 4;
   title: BiText;
@@ -219,6 +279,7 @@ export interface LessonData {
   visualizerIntro: BiText;
   codeExample: CodeExample;
   keyTakeaways: KeyTakeaway[];
+  tradeoffColumns?: [string, string, string];
   tradeoffs: {
     label: BiText;
     c: BiText;
@@ -391,6 +452,13 @@ export interface TopicCategory {
 
 export type ProblemLang = "js" | "csharp" | "c" | "rust";
 export type ProblemDifficulty = "Easy" | "Medium" | "Hard";
+export type ProblemFrequency = "Very High" | "High" | "Medium";
+export type ProblemSheetId =
+  | "Blind 75"
+  | "NeetCode 150"
+  | "Grind 169"
+  | "Top Interview 150"
+  | "TutorialsPoint";
 export type ProblemPatternId =
   | "arrays-hashing" | "two-pointers" | "sliding-window" | "stack"
   | "binary-search" | "linked-list" | "trees" | "tries"
@@ -444,6 +512,26 @@ export interface DsaProblem {
   starterCode: Record<ProblemLang, string>;
   testCases: ProblemTestCase[];
   relatedLessonSlug?: string;
+  variationTwists?: { title: BiText; prompt: BiText }[];
+  companyTags?: string[];
+  sheets?: ProblemSheetId[];
+  topics?: string[];
+  frequency?: ProblemFrequency;
+  tpNumber?: string;
+}
+
+export interface CompanyCatalogItem {
+  id: string;
+  title: string;
+  difficulty: ProblemDifficulty;
+  patternId: ProblemPatternId;
+  topics: string[];
+  companyTags: string[];
+  sheets: ProblemSheetId[];
+  frequency: ProblemFrequency;
+  note?: BiText;
+  liveSlug?: string;
+  tpCategory?: string;
 }
 
 export interface DsaPatternMeta {

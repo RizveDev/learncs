@@ -17,9 +17,12 @@ const STAGE_COURSE_SLUG: Record<number, string> = {
   3: "networking",
   4: "databases-sql",
   5: "system-design",
-  6: "system-architecture",
+  6: "system-design",
   7: "cybersecurity-ai",
   8: "cybersecurity-ai",
+  9: "backend-engineering-polyglot",
+  10: "devops-cloud-kubernetes",
+  11: "postgresql-internals-dba",
 };
 
 export function RoadmapClient() {
@@ -120,8 +123,8 @@ export function RoadmapClient() {
           </span>
           <h1 className="text-3xl font-extrabold sm:text-4xl text-[var(--text)]">
             {lang === "bn"
-              ? "৮-ট্র্যাকের মাস্টার রোডম্যাপ (Zero → Top 1%)"
-              : "8-Track Master Roadmap (Zero → Top 1%)"}
+              ? "১১-ট্র্যাকের মাস্টার রোডম্যাপ (Zero → Top 1%)"
+              : "11-Track Master Roadmap (Zero → Top 1%)"}
           </h1>
           <p className="max-w-3xl text-sm text-[var(--text-muted)]">
             <RichText
@@ -162,6 +165,19 @@ export function RoadmapClient() {
             {renderNode(STAGES[7])}
             {renderNode(STAGES[5])}
           </div>
+          {STAGES[8] && (
+            <>
+              <div className="text-center font-mono-code text-xs text-emerald-500">
+                ↙ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ↓ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ↘
+              </div>
+              {/* Layer 4: Tracks 10, 9, 11 */}
+              <div className="grid gap-4 md:grid-cols-3">
+                {STAGES[9] ? renderNode(STAGES[9]) : <div />}
+                {renderNode(STAGES[8])}
+                {STAGES[10] ? renderNode(STAGES[10]) : <div />}
+              </div>
+            </>
+          )}
         </div>
       </div>
 

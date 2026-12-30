@@ -2,18 +2,22 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   Clock,
   FolderGit2,
+  Hammer,
   Search,
   Shield,
   X,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { PORTFOLIO_PROJECTS } from "@/data/projects";
+import { MICRO_BUILDS } from "@/data/microBuilds";
 import type { ProjectLevel } from "@/types/content";
 import { RichText } from "./RichText";
+import { MicroBuildsClient } from "./MicroBuildsClient";
 
 const LEVELS: (ProjectLevel | "All")[] = ["All", "Beginner", "Intermediate", "Advanced", "Staff+"];
 
@@ -26,6 +30,9 @@ const LEVEL_BADGE_CLS: Record<string, string> = {
 
 export function ProjectsClient() {
   const { lang, projectChecklist, projectLinks, mounted } = useApp();
+  const searchParams = useSearchParams();
+  const initialView = searchParams.get("view") === "micro" ? "micro" : "full";
+  const [viewMode, setViewMode] = useState<"micro" | "full">(initialView);
   const [levelFilter, setLevelFilter] = useState<ProjectLevel | "All">("All");
   const [query, setQuery] = useState("");
 
@@ -45,70 +52,119 @@ export function ProjectsClient() {
   }, [levelFilter, query]);
 
   return (
-    <div className="mx-auto max-w-[1360px] space-y-8 px-4 py-8 sm:px-8">
-      <header className="space-y-4 border-b border-[var(--border)] pb-6">
-        <span className="inline-flex items-center gap-1.5 font-mono-code text-xs font-bold text-violet-600 dark:text-violet-400">
-          <FolderGit2 className="h-3.5 w-3.5" />
-          GUIDED REAL-WORLD PROJECT WORKSPACES
-        </span>
-        <h1 className="text-3xl font-bold sm:text-4xl">
-          {lang === "bn"
-            ? `${PORTFOLIO_PROJECTS.length}টি গাইডেড রিয়েল-ওয়ার্ল্ড প্রজেক্ট`
-            : `${PORTFOLIO_PROJECTS.length} Guided Real-World Projects`}
-        </h1>
-        <p className="max-w-3xl text-sm leading-relaxed text-[var(--text-muted)] sm:text-[15.5px]">
-          <RichText
-            text={
-              lang === "bn"
-                ? "প্রতিটি প্রজেক্টে আছে আলাদা **Interactive Workspace** — মাইলস্টোন-বাই-মাইলস্টোন গাইড, আর্কিটেকচার ব্লুপ্রিন্ট, কোড স্কেলেটন, হিন্ট ও ইন্টারভিউ ডিফেন্স রুব্রিক। বানিয়ে GitHub লিংক যুক্ত করো!"
-                : "Every project opens a full **Interactive Guided Workspace** with milestone checklists, architecture blueprints, code skeletons, progressive hints & interview defense rubrics."
-            }
-          />
-        </p>
-
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="relative w-full max-w-md">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={lang === "bn" ? "প্রজেক্ট বা স্কিল খুঁজো..." : "Search projects or tech..."}
-              className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] py-2 pl-10 pr-9 text-sm outline-none focus:border-emerald-500"
+    <div className="w-full pb-14">
+      <header
+        className="w-full border-b border-[var(--tp-sage-border)] px-4 py-10 text-center sm:px-6"
+        style={{
+          background:
+            "linear-gradient(135deg, var(--tp-mint-from) 0%, var(--tp-mint-via) 45%, var(--tp-mint-to) 100%)",
+        }}
+      >
+        <div className="mx-auto max-w-[1400px] space-y-4">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#40a944]/15 px-3 py-1 font-mono-code text-xs font-bold text-[#2f8a33] dark:text-[#6fcf73]">
+            <FolderGit2 className="h-3.5 w-3.5" />
+            GUIDED REAL-WORLD PROJECT WORKSPACES
+          </span>
+          <h1 className="text-3xl font-extrabold text-[var(--text)] sm:text-[36px]">
+            {lang === "bn"
+              ? `${PORTFOLIO_PROJECTS.length}টি গাইডেড রিয়েল-ওয়ার্ল্ড প্রজেক্ট`
+              : `${PORTFOLIO_PROJECTS.length} Guided Real-World Projects`}
+          </h1>
+          <p className="mx-auto max-w-3xl text-sm leading-relaxed text-[var(--text-muted)] sm:text-[15.5px]">
+            <RichText
+              text={
+                lang === "bn"
+                  ? "প্রতিটি প্রজেক্টে আছে আলাদা **Interactive Workspace** — মাইলস্টোন-বাই-মাইলস্টোন গাইড, আর্কিটেকচার ব্লুপ্রিন্ট, কোড স্কেলেটন, হিন্ট ও ইন্টারভিউ ডিফেন্স রুব্রিক। বানিয়ে GitHub লিংক যুক্ত করো!"
+                  : "Every project opens a full **Interactive Guided Workspace** with milestone checklists, architecture blueprints, code skeletons, progressive hints & interview defense rubrics."
+              }
             />
-            {query && (
+          </p>
+
+          <div className="flex flex-col items-center gap-3 pt-1">
+            <div className="relative w-full max-w-[600px]">
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={lang === "bn" ? "প্রজেক্ট বা স্কিল খুঁজো..." : "Search projects or tech..."}
+                className="h-[48px] w-full rounded-[24px] border border-[#dfe1e5] bg-[var(--surface)] pl-11 pr-10 text-sm text-[var(--text)] shadow-[0_1px_6px_rgba(32,33,36,0.08)] outline-none focus:border-[#40a944] dark:border-[var(--border)]"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+
+            <div className="flex flex-wrap justify-center gap-2 pt-1">
               <button
                 type="button"
-                onClick={() => setQuery("")}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+                onClick={() => setViewMode("micro")}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-bold transition cursor-pointer ${
+                  viewMode === "micro"
+                    ? "border-[#40a944] bg-[#40a944] text-white"
+                    : "border-[var(--tp-sage-border)] bg-[var(--surface)] text-[var(--text)] hover:border-[#40a944]"
+                }`}
               >
-                <X className="h-4 w-4" />
+                <Hammer className="h-3.5 w-3.5" />
+                <span>
+                  {lang === "bn"
+                    ? `Boring Starters (১৫–৪৫মি.) · ${MICRO_BUILDS.length}`
+                    : `Boring Starters (15–45m) · ${MICRO_BUILDS.length}`}
+                </span>
               </button>
-            )}
-          </div>
+              <button
+                type="button"
+                onClick={() => setViewMode("full")}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-bold transition cursor-pointer ${
+                  viewMode === "full"
+                    ? "border-[#40a944] bg-[#40a944] text-white"
+                    : "border-[var(--tp-sage-border)] bg-[var(--surface)] text-[var(--text)] hover:border-[#40a944]"
+                }`}
+              >
+                <FolderGit2 className="h-3.5 w-3.5" />
+                <span>
+                  {lang === "bn"
+                    ? `ফুল প্রজেক্ট ওয়ার্কস্পেস · ${PORTFOLIO_PROJECTS.length}`
+                    : `Full Guided Projects · ${PORTFOLIO_PROJECTS.length}`}
+                </span>
+              </button>
+            </div>
 
-          <div className="flex flex-wrap gap-1.5">
-            {LEVELS.map((lvl) => {
-              const active = levelFilter === lvl;
-              return (
-                <button
-                  key={lvl}
-                  type="button"
-                  onClick={() => setLevelFilter(lvl)}
-                  className={`rounded-full border px-3.5 py-1 text-xs font-bold transition cursor-pointer ${
-                    active
-                      ? "border-emerald-600 bg-emerald-600 text-white"
-                      : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-emerald-500/60"
-                  }`}
-                >
-                  {lvl}
-                </button>
-              );
-            })}
+            {viewMode === "full" && (
+              <div className="flex flex-wrap justify-center gap-2">
+                {LEVELS.map((lvl) => {
+                  const active = levelFilter === lvl;
+                  return (
+                    <button
+                      key={lvl}
+                      type="button"
+                      onClick={() => setLevelFilter(lvl)}
+                      className={`rounded-full border px-4 py-1.5 text-xs font-bold transition cursor-pointer ${
+                        active
+                          ? "border-[#40a944] bg-[#40a944] text-white"
+                          : "border-[var(--tp-sage-border)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-[#40a944]"
+                      }`}
+                    >
+                      {lvl}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
       </header>
 
+      <div className="mx-auto max-w-[1400px] px-4 pt-9 sm:px-5">
+      {viewMode === "micro" ? (
+        <MicroBuildsClient />
+      ) : (
       <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {filtered.map((proj) => {
           const doneList = mounted ? projectChecklist[proj.slug] ?? [] : [];
@@ -182,12 +238,14 @@ export function ProjectsClient() {
                   </span>
                 </div>
                 <div className="h-1.5 overflow-hidden rounded-full bg-[var(--surface-alt)]">
-                  <div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${pct}%` }} />
+                  <div className="h-full rounded-full bg-[#40a944] transition-all" style={{ width: `${pct}%` }} />
                 </div>
               </div>
             </Link>
           );
         })}
+      </div>
+      )}
       </div>
     </div>
   );

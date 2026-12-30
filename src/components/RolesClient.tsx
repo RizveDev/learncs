@@ -130,97 +130,106 @@ export function RolesClient() {
   }, [category, query]);
 
   return (
-    <div className="mx-auto max-w-[1360px] space-y-8 px-4 py-8 sm:px-8">
-      <header className="space-y-4 border-b border-[var(--border)] pb-6">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono-code text-xs font-bold text-emerald-700 dark:text-emerald-300">
-            <Briefcase className="h-3.5 w-3.5" />
-            {lang === "bn" ? "গ্লোবাল CS ক্যারিয়ার রোডম্যাপ" : "GLOBAL CS CAREER ROADMAPS"}
-          </span>
-          <span className="rounded-full bg-[var(--surface-alt)] px-3 py-1 font-mono-code text-xs font-semibold text-[var(--text-muted)]">
-            {lang === "bn" ? "৭-ধাপের ল্যাডার: Zero → Fellow" : "7-Level Ladder: Zero → Fellow"}
-          </span>
-        </div>
+    <div className="w-full pb-14">
+      <header
+        className="w-full border-b border-[var(--tp-sage-border)] px-4 py-10 text-center sm:px-6"
+        style={{
+          background:
+            "linear-gradient(135deg, var(--tp-mint-from) 0%, var(--tp-mint-via) 45%, var(--tp-mint-to) 100%)",
+        }}
+      >
+        <div className="mx-auto max-w-[1400px] space-y-4">
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#40a944]/15 px-3 py-1 font-mono-code text-xs font-bold text-[#2f8a33] dark:text-[#6fcf73]">
+              <Briefcase className="h-3.5 w-3.5" />
+              {lang === "bn" ? "গ্লোবাল CS ক্যারিয়ার রোডম্যাপ" : "GLOBAL CS CAREER ROADMAPS"}
+            </span>
+            <span className="rounded-full border border-[var(--tp-sage-border)] bg-[var(--surface)] px-3 py-1 font-mono-code text-xs font-semibold text-[var(--text-muted)]">
+              {lang === "bn" ? "৭-ধাপের ল্যাডার: Zero → Fellow" : "7-Level Ladder: Zero → Fellow"}
+            </span>
+          </div>
 
-        <h1 className="text-3xl font-bold text-[var(--text)] sm:text-4xl">
-          {lang === "bn"
-            ? `${ROLES.length}টি গ্লোবাল টেক ক্যারিয়ার রোডম্যাপ`
-            : `${ROLES.length} Global Tech Career Roadmaps`}
-        </h1>
-        <p className="max-w-3xl text-sm leading-relaxed text-[var(--text-muted)] sm:text-[15.5px]">
-          <RichText
-            text={
-              lang === "bn"
-                ? "সম্পূর্ণ **৩১টি roadmap.sh ক্যারিয়ার রোল** এবং বিশেষায়িত সিস্টেমস/ডটনেট ট্র্যাকসহ — প্রতিটি রোল **Absolute Zero → Junior → Mid → Senior → Staff → Principal → Distinguished/Fellow** এই ৭-ধাপের রুব্রিক, Role-Native টেক-স্ট্যাক ও গাইডেড প্রজেক্টসহ সাজানো।"
-                : "Covers **all 31 roadmap.sh career roles** plus dedicated Systems/.NET tracks — each structured across the **Absolute Zero → Junior → Mid → Senior → Staff → Principal → Distinguished/Fellow** 7-level ladder with Role-Native stacks and guided projects."
-            }
-          />
-        </p>
+          <h1 className="text-3xl font-extrabold text-[var(--text)] sm:text-[36px]">
+            {lang === "bn"
+              ? `${ROLES.length}টি গ্লোবাল টেক ক্যারিয়ার রোডম্যাপ`
+              : `${ROLES.length} Global Tech Career Roadmaps`}
+          </h1>
+          <p className="mx-auto max-w-3xl text-sm leading-relaxed text-[var(--text-muted)] sm:text-[15.5px]">
+            <RichText
+              text={
+                lang === "bn"
+                  ? "সম্পূর্ণ **৩১টি roadmap.sh ক্যারিয়ার রোল** এবং বিশেষায়িত সিস্টেমস/ডটনেট ট্র্যাকসহ — প্রতিটি রোল **Absolute Zero → Junior → Mid → Senior → Staff → Principal → Distinguished/Fellow** এই ৭-ধাপের রুব্রিক, Role-Native টেক-স্ট্যাক ও গাইডেড প্রজেক্টসহ সাজানো।"
+                  : "Covers **all 31 roadmap.sh career roles** plus dedicated Systems/.NET tracks — each structured across the **Absolute Zero → Junior → Mid → Senior → Staff → Principal → Distinguished/Fellow** 7-level ladder with Role-Native stacks and guided projects."
+              }
+            />
+          </p>
 
-        {/* Search */}
-        <div className="relative max-w-xl">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={
-              lang === "bn"
-                ? "রোল বা স্কিল খুঁজো (Frontend, AI, Rust, Kubernetes, PM, SEO)..."
-                : "Search roles or skills (Frontend, AI, Rust, Kubernetes, PM, SEO)..."
-            }
-            aria-label="Search career roles"
-            className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] py-2.5 pl-10 pr-10 text-sm outline-none transition focus:border-emerald-500"
-          />
-          {query && (
+          {/* Rounded-24px Pill Search */}
+          <div className="relative mx-auto max-w-[640px]">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={
+                lang === "bn"
+                  ? "রোল বা স্কিল খুঁজো (Frontend, AI, Rust, Kubernetes, PM, SEO)..."
+                  : "Search roles or skills (Frontend, AI, Rust, Kubernetes, PM, SEO)..."
+              }
+              aria-label="Search career roles"
+              className="h-[48px] w-full rounded-[24px] border border-[#dfe1e5] bg-[var(--surface)] pl-11 pr-10 text-sm text-[var(--text)] shadow-[0_1px_6px_rgba(32,33,36,0.08)] outline-none transition focus:border-[#40a944] dark:border-[var(--border)]"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label="Clear search"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 rounded p-1 text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+
+          {/* 6 Global Category Filter Tabs */}
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
             <button
               type="button"
-              onClick={() => setQuery("")}
-              aria-label="Clear search"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+              onClick={() => setCategory("All")}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+                category === "All"
+                  ? "border-[#40a944] bg-[#40a944] text-white"
+                  : "border-[var(--tp-sage-border)] bg-[var(--surface)] text-[var(--text)] hover:border-[#40a944]"
+              }`}
             >
-              <X className="h-4 w-4" />
+              <span>{lang === "bn" ? "সব রোল" : "All Roles"}</span>
+              <span className="font-mono-code opacity-80">{ROLES.length}</span>
             </button>
-          )}
-        </div>
 
-        {/* 6 Global Category Filter Tabs */}
-        <div className="flex flex-wrap gap-2 pt-1">
-          <button
-            type="button"
-            onClick={() => setCategory("All")}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
-              category === "All"
-                ? "border-emerald-600 bg-emerald-600 text-white"
-                : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:border-emerald-500/60"
-            }`}
-          >
-            <span>{lang === "bn" ? "সব রোল" : "All Roles"}</span>
-            <span className="font-mono-code opacity-80">{ROLES.length}</span>
-          </button>
-
-          {ROLE_CATEGORIES.map((cat) => {
-            const active = category === cat.id;
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => setCategory(cat.id)}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
-                  active
-                    ? "border-emerald-600 bg-emerald-600 text-white"
-                    : "border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:border-emerald-500/60"
-                }`}
-              >
-                <span>{cat.label[lang]}</span>
-                <span className="font-mono-code opacity-80">{categoryCounts[cat.id] ?? 0}</span>
-              </button>
-            );
-          })}
+            {ROLE_CATEGORIES.map((cat) => {
+              const active = category === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => setCategory(cat.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+                    active
+                      ? "border-[#40a944] bg-[#40a944] text-white"
+                      : "border-[var(--tp-sage-border)] bg-[var(--surface)] text-[var(--text)] hover:border-[#40a944]"
+                  }`}
+                >
+                  <span>{cat.label[lang]}</span>
+                  <span className="font-mono-code opacity-80">{categoryCounts[cat.id] ?? 0}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </header>
 
       {/* Grid */}
+      <div className="mx-auto max-w-[1400px] px-4 pt-9 sm:px-5">
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {filtered.map((role) => {
           const st = ACCENT_STYLES[role.accent] ?? ACCENT_STYLES.emerald;
@@ -314,6 +323,7 @@ export function RolesClient() {
           {lang === "bn" ? "কোনো রোল পাওয়া যায়নি।" : "No roles match your search."}
         </div>
       )}
+      </div>
     </div>
   );
 }

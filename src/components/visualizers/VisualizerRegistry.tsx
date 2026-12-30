@@ -124,6 +124,38 @@ const VISUALIZERS: Record<VisualizerId, React.ComponentType> = {
   ),
   "raft-consensus": lazyVisualizer(() => import("./RaftConsensusViz"), "RaftConsensusViz"),
   "stream-pipeline": lazyVisualizer(() => import("./StreamPipelineViz"), "StreamPipelineViz"),
+  "api-cache-stampede": lazyVisualizer(
+    () => import("./ApiCacheStampedeViz"),
+    "ApiCacheStampedeViz"
+  ),
+  "auth-trace-flow": lazyVisualizer(
+    () => import("./AuthTraceFlowViz"),
+    "AuthTraceFlowViz"
+  ),
+  "k8s-rollout-probes": lazyVisualizer(
+    () => import("./K8sRolloutProbeViz"),
+    "K8sRolloutProbeViz"
+  ),
+  "pg-explain-vacuum": lazyVisualizer(
+    () => import("./PgExplainVacuumViz"),
+    "PgExplainVacuumViz"
+  ),
+  "realtime-protocols": lazyVisualizer(
+    () => import("./RealtimeProtocolsViz"),
+    "RealtimeProtocolsViz"
+  ),
+  "cache-storage-policies": lazyVisualizer(
+    () => import("./CacheStoragePoliciesViz"),
+    "CacheStoragePoliciesViz"
+  ),
+  "geo-prob-scale": lazyVisualizer(
+    () => import("./GeoProbScaleViz"),
+    "GeoProbScaleViz"
+  ),
+  "deploy-rollout-strategies": lazyVisualizer(
+    () => import("./DeployRolloutStrategiesViz"),
+    "DeployRolloutStrategiesViz"
+  ),
 };
 
 export function VisualizerRegistry({ id }: { id: VisualizerId }) {

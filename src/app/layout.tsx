@@ -92,7 +92,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f8fafc" },
+    { media: "(prefers-color-scheme: light)", color: "#f5f5f5" },
     { media: "(prefers-color-scheme: dark)", color: "#1a1a1a" },
   ],
 };
@@ -109,7 +109,7 @@ const COURSE_MENU_GROUPS: CourseMenuGroup[] = COURSE_GROUPS.map((group) => ({
   })),
 }));
 
-const THEME_INIT_SCRIPT = `(function(){var r=document.documentElement;try{var s=localStorage.getItem("syslearn_theme");var t=s==="light"||s==="dark"?s:"dark";r.classList.toggle("dark",t==="dark");r.style.colorScheme=t;var l=localStorage.getItem("syslearn_lang");if(l==="bn"||l==="en")r.lang=l;var f=localStorage.getItem("syslearn_bn_font");r.dataset.bnFont=f==="anek"||f==="hind"||f==="noto"?f:"noto";var sc=localStorage.getItem("syslearn_reader_scale");if(sc==="0.95"||sc==="1"||sc==="1.1"||sc==="1.2")r.style.setProperty("--reader-scale",sc);else r.style.setProperty("--reader-scale","1");}catch(e){r.classList.add("dark");r.style.colorScheme="dark";r.dataset.bnFont="noto";r.style.setProperty("--reader-scale","1");}})();`;
+const THEME_INIT_SCRIPT = `(function(){var r=document.documentElement;try{var s=localStorage.getItem("syslearn_theme");var t=s==="light"||s==="dark"?s:"light";r.classList.toggle("dark",t==="dark");r.style.colorScheme=t;var l=localStorage.getItem("syslearn_lang");if(l==="bn"||l==="en")r.lang=l;var f=localStorage.getItem("syslearn_bn_font");r.dataset.bnFont=f==="anek"||f==="hind"||f==="noto"?f:"noto";var sc=localStorage.getItem("syslearn_reader_scale");if(sc==="0.95"||sc==="1"||sc==="1.1"||sc==="1.2")r.style.setProperty("--reader-scale",sc);else r.style.setProperty("--reader-scale","1");}catch(e){r.classList.remove("dark");r.style.colorScheme="light";r.dataset.bnFont="noto";r.style.setProperty("--reader-scale","1");}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

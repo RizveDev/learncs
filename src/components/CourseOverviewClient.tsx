@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -27,6 +27,7 @@ import {
 } from "@/data/courses";
 import { ALL_LESSONS } from "@/data/lessons";
 import { PORTFOLIO_PROJECTS } from "@/data/projects";
+import { getMicroBuildsForCourse, MICRO_BUILDS } from "@/data/microBuilds";
 import type {
   CourseDef,
   CourseLevel,
@@ -86,6 +87,19 @@ function localizeProjectTier(tier: string, lang: Lang): string {
 
 function localizeModuleBadge(mod: CourseModule, lang: Lang): string {
   if (lang === "en") return mod.badge;
+  if (/^L\d/i.test(mod.badge)) {
+    const levelLabelMap: Record<string, string> = {
+      "L0–L1": "শুরু",
+      "L2": "মূল ভিত্তি",
+      "L3": "বিল্ডার / জুনিয়র",
+      "L4": "প্র্যাকটিক্যাল / মিড",
+      "L5": "প্রোডাকশন / সিনিয়র",
+      "L6–L7": "স্কেল / স্টাফ",
+      "L8–L9+": "প্রিন্সিপাল / ফেলো",
+    };
+    const [lvl] = mod.badge.split("·").map((s) => s.trim());
+    return levelLabelMap[lvl] ? `${lvl} · ${levelLabelMap[lvl]}` : mod.badge;
+  }
   const tierMatch = mod.badge.match(/TIER\s+(\d+)/i);
   if (tierMatch) {
     const tierNum = Number(tierMatch[1]);
@@ -143,14 +157,47 @@ export function CourseOverviewClient({ course }: CourseOverviewClientProps) {
   );
   const resumeLesson = LESSON_MAP.get(resumeSlug);
 
-  // Track user-toggled module expansion; null means all modules expanded cleanly by default
+  // Track user-toggled module expansion; null means ONLY active/first unfinished module expanded by default (reduces overwhelm!)
   const [expandedIds, setExpandedIds] = useState<Set<string> | null>(null);
   const [syllabusQuery, setSyllabusQuery] = useState("");
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const applyHashTarget = () => {
+      const hash = window.location.hash.replace(/^#/, "");
+      if (!hash) return;
+      const targetMod = course.modules.find((m) => m.id === hash);
+      if (!targetMod) return;
+      setExpandedIds(new Set([targetMod.id]));
+      const el = document.getElementById(hash);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    };
+    const timerId = window.setTimeout(applyHashTarget, 60);
+    window.addEventListener("hashchange", applyHashTarget);
+    return () => {
+      if (timerId !== undefined) window.clearTimeout(timerId);
+      window.removeEventListener("hashchange", applyHashTarget);
+    };
+  }, [course.modules]);
+
+  const defaultExpandedId = useMemo(() => {
+    const activeMod = course.modules.find((m) =>
+      m.lessonSlugs.includes(resumeSlug),
+    );
+    return activeMod?.id ?? course.modules[0]?.id ?? "";
+  }, [course.modules, resumeSlug]);
+
   const activeExpandedIds = useMemo(() => {
     if (expandedIds !== null) return expandedIds;
-    return new Set(course.modules.map((m) => m.id));
-  }, [expandedIds, course.modules]);
+    return defaultExpandedId ? new Set([defaultExpandedId]) : new Set<string>();
+  }, [expandedIds, defaultExpandedId]);
+
+  const courseMicroBuilds = useMemo(
+    () => getMicroBuildsForCourse(course.slug),
+    [course.slug],
+  );
 
   const allExpanded =
     course.modules.length > 0 &&
@@ -158,7 +205,7 @@ export function CourseOverviewClient({ course }: CourseOverviewClientProps) {
 
   const toggleModule = (modId: string) => {
     setExpandedIds((prev) => {
-      const next = new Set(prev ?? course.modules.map((m) => m.id));
+      const next = new Set(prev ?? (defaultExpandedId ? [defaultExpandedId] : []));
       if (next.has(modId)) next.delete(modId);
       else next.add(modId);
       return next;
@@ -440,6 +487,54 @@ export function CourseOverviewClient({ course }: CourseOverviewClientProps) {
 
       <hr className="border-[var(--border)]" />
 
+      {/* Build-First Micro-Build Strip (Anti-Tutorial-Hell Entry) */}
+      {courseMicroBuilds.length > 0 && (
+        <section className="rounded-2xl border border-[#40a944]/35 bg-[var(--tp-cream)] p-5 sm:p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="text-[11.5px] font-extrabold uppercase tracking-wider text-[#2f8a33] dark:text-[#6fcf73]">
+                {lang === "bn"
+                  ? "টিউটোরিয়াল দেখার আগে — ছোট কিছু বানাও!"
+                  : "START BUILDING FIRST · 15–45 MIN REPS"}
+              </div>
+              <h2 className="mt-0.5 text-[18px] font-bold text-[var(--text)]">
+                {lang === "bn"
+                  ? "এই কোর্সের Boring Starter Micro-Builds"
+                  : "Recommended Boring Starter Builds for This Track"}
+              </h2>
+            </div>
+            <Link
+              href="/projects?view=micro"
+              className="rounded-full bg-[#40a944] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#369b3d]"
+            >
+              {lang === "bn" ? `সব ${MICRO_BUILDS.length}টি দেখো →` : `See all ${MICRO_BUILDS.length} →`}
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {courseMicroBuilds.map((mb) => (
+              <Link
+                key={mb.slug}
+                href="/projects?view=micro"
+                className="group rounded-xl border border-[var(--tp-table-border)] bg-[var(--surface)] p-4 transition hover:-translate-y-0.5 hover:border-[#40a944]"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono-code text-[10.5px] font-bold uppercase text-[#40a944]">
+                    {mb.estimatedMinutes} {lang === "bn" ? "মিনিট" : "min"} · {mb.level}
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5 text-[var(--text-muted)] group-hover:text-[#40a944]" />
+                </div>
+                <div className="mt-1.5 text-[14.5px] font-bold text-[var(--text)]">
+                  <RichText text={mb.title[lang]} />
+                </div>
+                <p className="mt-1 line-clamp-2 text-[12.5px] text-[var(--text-muted)]">
+                  <RichText text={mb.boringGoal[lang]} />
+                </p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Flat W3Schools-Style Organized Curriculum List */}
       <section className="space-y-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -508,7 +603,7 @@ export function CourseOverviewClient({ course }: CourseOverviewClientProps) {
               const modNum = String(mod.order).padStart(2, "0");
 
               return (
-                <div key={mod.id} className="space-y-0">
+                <div key={mod.id} id={mod.id} className="space-y-0 scroll-mt-24">
                   {/* Flat border-bottom module header */}
                   <button
                     type="button"

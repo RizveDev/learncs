@@ -28,6 +28,7 @@ import type { DashboardViewData } from "@/lib/dashboard-view";
 import { RichText } from "./RichText";
 import { SyncStatusBadge } from "./SyncStatusBadge";
 import { useToast } from "./ToastProvider";
+import { BuilderMindsetCard } from "./BuilderMindsetCard";
 
 const BN_DIGITS = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
 
@@ -355,6 +356,9 @@ export function DashboardClient({ data }: { data: DashboardViewData }) {
           </Link>
         </div>
       </div>
+
+      {/* 100-Day Builder Identity, Tiny Daily Minimum & Active Reps Cockpit */}
+      <BuilderMindsetCard />
 
       {/* Recommended Next 15-Min Step Card */}
       <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-sm">

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Highlight, themes } from "prism-react-renderer";
 import {
@@ -33,6 +33,8 @@ import type {
   DeepTrapItem,
 } from "@/types/content";
 import { RichText } from "./RichText";
+import { PracticeLoopBar } from "./PracticeLoopBar";
+import { AiTeacherPromptCard } from "./AiTeacherPromptCard";
 
 function CodeWithOutput({
   code,
@@ -47,7 +49,24 @@ function CodeWithOutput({
 }) {
   const { lang, theme } = useApp();
   const [copied, setCopied] = useState(false);
-  const prismLang = langKey === "csharp" ? "csharp" : langKey === "rust" ? "rust" : "c";
+  const prismLang =
+    langKey === "csharp"
+      ? "csharp"
+      : langKey === "rust"
+        ? "rust"
+        : langKey === "python"
+          ? "python"
+          : langKey === "go"
+            ? "go"
+            : langKey === "typescript"
+              ? "typescript"
+              : langKey === "yaml"
+                ? "yaml"
+                : langKey === "sql"
+                  ? "sql"
+                  : langKey === "bash" || langKey === "hcl"
+                    ? "bash"
+                    : "c";
 
   const handleCopy = async () => {
     try {
@@ -316,8 +335,10 @@ export function ExpressionInspector({ items }: { items: DeepExpressionItem[] }) 
 }
 
 export function TrapsSection({ traps }: { traps: DeepTrapItem[] }) {
-  const { lang } = useApp();
+  const { lang, recordActiveRep } = useApp();
   const [expanded, setExpanded] = useState<Set<number>>(() => new Set([0]));
+  const [revealedFixes, setRevealedFixes] = useState<Set<number>>(() => new Set());
+  const [guessedCause, setGuessedCause] = useState<Record<number, DeepTrapItem["severity"]>>({});
 
   const allExpanded = traps.length > 0 && expanded.size >= traps.length;
 
@@ -331,6 +352,18 @@ export function TrapsSection({ traps }: { traps: DeepTrapItem[] }) {
       }
       return next;
     });
+  };
+
+  const revealFix = (idx: number) => {
+    if (!revealedFixes.has(idx)) {
+      recordActiveRep("error");
+    }
+    setRevealedFixes((prev) => new Set(prev).add(idx));
+  };
+
+  const handleGuessCause = (idx: number, choice: DeepTrapItem["severity"]) => {
+    setGuessedCause((prev) => ({ ...prev, [idx]: choice }));
+    revealFix(idx);
   };
 
   const toggleAll = () => {
@@ -409,13 +442,71 @@ export function TrapsSection({ traps }: { traps: DeepTrapItem[] }) {
 
               {isOpen && (
                 <div className="border-t border-[var(--border)] p-4 sm:p-5 space-y-3.5">
-                  <div className="grid gap-3 lg:grid-cols-2">
-                    <CodeWithOutput code={t.incorrectCode} langKey={t.lang} output={t.errorOutput} label="✗ Incorrect" />
-                    <CodeWithOutput code={t.correctCode} langKey={t.lang} label="✓ Correct" />
-                  </div>
-                  <p className="rounded-lg bg-[var(--surface-alt)] px-4 py-3 text-[calc(14.5px*var(--reader-scale))] leading-[1.78] text-[var(--text-muted)]">
-                    <RichText text={t.explanation[lang]} />
-                  </p>
+                  {!revealedFixes.has(i) ? (
+                    <div className="space-y-3">
+                      <CodeWithOutput code={t.incorrectCode} langKey={t.lang} output={t.errorOutput} label="✗ Broken Code — Diagnose First!" />
+                      <div className="rounded-xl border border-[#40a944]/30 bg-[var(--tp-cream)] p-4 space-y-2.5">
+                        <p className="text-[13px] font-bold text-[var(--text)]">
+                          {lang === "bn"
+                            ? "সমাধান দেখার আগে অনুমান করো — এটা কোন ধরনের এরর / ফাঁদ?"
+                            : "Before peeking — what failure pattern is this?"}
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {(
+                            [
+                              { id: "compile-error", bn: "কম্পাইল / সিনট্যাক্স", en: "Compile / Syntax" },
+                              { id: "crash", bn: "ক্র্যাশ / রানটাইম", en: "Crash / Runtime" },
+                              { id: "security", bn: "সিকিউরিটি", en: "Security" },
+                              { id: "perf", bn: "পারফরম্যান্স / স্কেল", en: "Performance / Scale" },
+                            ] as const
+                          ).map((opt) => (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() => handleGuessCause(i, opt.id)}
+                              className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-[12px] font-semibold text-[var(--text)] transition hover:border-[#40a944] hover:bg-[#eef8ef] cursor-pointer"
+                            >
+                              {opt[lang]}
+                            </button>
+                          ))}
+                          <button
+                            type="button"
+                            onClick={() => revealFix(i)}
+                            className="rounded-lg px-2.5 py-1.5 text-[12px] font-semibold text-[var(--text-muted)] underline hover:text-[var(--text)] cursor-pointer"
+                          >
+                            {lang === "bn" ? "সরাসরি ফিক্স দেখাও" : "Skip & reveal fix"}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-3.5">
+                      {guessedCause[i] && (
+                        <div
+                          className={`rounded-lg px-3.5 py-2 text-[12.5px] font-semibold ${
+                            guessedCause[i] === t.severity
+                              ? "bg-[#eef8ef] text-[#2f8a33] dark:bg-[#1d311f] dark:text-[#6fcf73]"
+                              : "bg-amber-500/12 text-amber-800 dark:text-amber-300"
+                          }`}
+                        >
+                          {guessedCause[i] === t.severity
+                            ? lang === "bn"
+                              ? "দারুণ! ঠিক ধরেছো — Error Pattern Recognition +1 রেপ।"
+                              : "Spot on! You recognized the pattern — Error Pattern Rep +1."
+                            : lang === "bn"
+                              ? `আসল ক্যাটাগরি: ${t.severity} — ঠিক আছে, এভাবে ৫০ বার দেখলেই ২ সেকেন্ডে ধরবে!`
+                              : `Actual pattern: ${t.severity} — spotting it once trains instant recognition next time!`}
+                        </div>
+                      )}
+                      <div className="grid gap-3 lg:grid-cols-2">
+                        <CodeWithOutput code={t.incorrectCode} langKey={t.lang} output={t.errorOutput} label="✗ Incorrect" />
+                        <CodeWithOutput code={t.correctCode} langKey={t.lang} label="✓ Correct" />
+                      </div>
+                      <p className="rounded-lg bg-[var(--surface-alt)] px-4 py-3 text-[calc(14.5px*var(--reader-scale))] leading-[1.78] text-[var(--text-muted)]">
+                        <RichText text={t.explanation[lang]} />
+                      </p>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -490,42 +581,139 @@ export function AdvancedDiveSection({ dive }: { dive: DeepAdvancedDive }) {
   );
 }
 
-export function PracticePromptBox({ prompt }: { prompt: DeepPracticePrompt }) {
+export function PracticePromptBox({
+  prompt,
+  practiceKey,
+  contextTitle,
+}: {
+  prompt: DeepPracticePrompt;
+  practiceKey?: string;
+  contextTitle?: string;
+}) {
   const { lang } = useApp();
   const [showSol, setShowSol] = useState(false);
+  const [struggleSec, setStruggleSec] = useState(0);
+  const [timerActive, setTimerActive] = useState(false);
+
+  useEffect(() => {
+    if (!timerActive || struggleSec <= 0) return;
+    const id = window.setInterval(() => {
+      setStruggleSec((s) => (s > 1 ? s - 1 : 0));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [timerActive, struggleSec]);
+
+  const handleRevealClick = () => {
+    if (showSol) {
+      setShowSol(false);
+      return;
+    }
+    if (!timerActive && struggleSec === 0) {
+      setTimerActive(true);
+      setStruggleSec(30);
+      return;
+    }
+    setShowSol(true);
+  };
+
+  const loopKey = practiceKey ? `lesson:${practiceKey}` : `prompt:${prompt.title.en}`;
 
   return (
-    <section className="rounded-xl border border-emerald-500/30 bg-emerald-500/[0.04] p-5 sm:p-6 space-y-4">
-      <div className="flex items-center gap-2 text-[13px] font-semibold text-emerald-700 dark:text-emerald-400">
-        <Wrench className="h-4 w-4" />
-        {lang === "bn" ? "নিজে চেষ্টা করো · মিনি কোডিং চ্যালেঞ্জ" : "Try It Yourself · Mini Challenge"}
+    <section className="rounded-xl border border-[#40a944]/35 bg-[#eef8ef]/35 dark:bg-[#1d311f]/20 p-5 sm:p-6 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 text-[13px] font-semibold text-[#2f8a33] dark:text-[#6fcf73]">
+          <Wrench className="h-4 w-4" />
+          {lang === "bn" ? "নিজে চেষ্টা করো · মিনি কোডিং চ্যালেঞ্জ" : "Try It Yourself · Mini Challenge"}
+        </div>
+        <span className="rounded-full bg-[var(--surface)] border border-[var(--border)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--text-muted)]">
+          {lang === "bn" ? "প্যাসিভ রিডিং নয় — প্রোডিউস করো" : "Produce > Recognize"}
+        </span>
       </div>
-      <h3 className="text-[17px] sm:text-[18px] font-semibold leading-snug text-[var(--text)]"><RichText text={prompt.title[lang]} /></h3>
+
+      <h3 className="text-[17px] sm:text-[18px] font-semibold leading-snug text-[var(--text)]">
+        <RichText text={prompt.title[lang]} />
+      </h3>
       <p className="text-[calc(15.5px*var(--reader-scale))] sm:text-[calc(16px*var(--reader-scale))] leading-[1.8] text-[var(--text-muted)]">
         <RichText text={prompt.prompt[lang]} />
       </p>
+
+      <PracticeLoopBar itemKey={loopKey} compact />
+
       <p className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-[calc(14.5px*var(--reader-scale))] leading-[1.75]">
         <strong>{lang === "bn" ? "ইঙ্গিত:" : "Hint:"}</strong> <RichText text={prompt.hint[lang]} />
       </p>
-      <button
-        type="button"
-        aria-expanded={showSol}
-        onClick={() => setShowSol((s) => !s)}
-        className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-[13.5px] font-semibold text-white transition hover:bg-emerald-500 cursor-pointer"
-      >
-        <Eye className="h-4 w-4" />
-        <span>
-          {showSol
-            ? lang === "bn"
-              ? "সমাধান লুকাও"
-              : "Hide Solution"
-            : lang === "bn"
-              ? "নমুনা সমাধান দেখো"
-              : "Show Sample Solution"}
-        </span>
-        {showSol ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-      </button>
-      {showSol && <CodeWithOutput code={prompt.sampleSolution} langKey={prompt.lang} label={lang === "bn" ? "নমুনা সমাধান" : "Sample Solution"} />}
+
+      <AiTeacherPromptCard
+        topicTitle={contextTitle ?? prompt.title[lang]}
+        langLabel={prompt.lang.toUpperCase()}
+        customSeedPrompt={prompt.prompt.en}
+      />
+
+      {timerActive && struggleSec > 0 && !showSol && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500/35 bg-amber-500/10 px-4 py-2.5 text-[12.5px] font-medium text-amber-900 dark:text-amber-200">
+          <span>
+            {lang === "bn"
+              ? `আগে নিজে চেষ্টা করো (${struggleSec} সেকেন্ড) — এই স্ট্রাগলটাই তোমার ব্রেইন শার্প করে!`
+              : `Try thinking for ${struggleSec}s first — this struggle wires real memory!`}
+          </span>
+          <button
+            type="button"
+            onClick={() => setShowSol(true)}
+            className="font-bold underline hover:opacity-80 cursor-pointer"
+          >
+            {lang === "bn" ? "চেষ্টা করেছি, তবু দেখাও" : "I tried, reveal anyway"}
+          </button>
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          aria-expanded={showSol}
+          onClick={handleRevealClick}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#40a944] px-3.5 py-2 text-[13.5px] font-semibold text-white transition hover:bg-[#369b3d] cursor-pointer"
+        >
+          <Eye className="h-4 w-4" />
+          <span>
+            {showSol
+              ? lang === "bn"
+                ? "সমাধান লুকাও"
+                : "Hide Solution"
+              : timerActive && struggleSec > 0
+                ? lang === "bn"
+                  ? "এখনই সমাধান দেখো"
+                  : "Show Solution Now"
+                : lang === "bn"
+                  ? "নমুনা সমাধান দেখো"
+                  : "Show Sample Solution"}
+          </span>
+          {showSol ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+        </button>
+      </div>
+
+      {showSol && (
+        <CodeWithOutput
+          code={prompt.sampleSolution}
+          langKey={prompt.lang}
+          label={lang === "bn" ? "নমুনা সমাধান — পড়ে বন্ধ করে না দেখে লিখো!" : "Sample Solution — Close & Rebuild from Memory!"}
+        />
+      )}
+
+      {prompt.variationTwists && prompt.variationTwists.length > 0 && (
+        <div className="rounded-lg border border-[var(--tp-table-border)] bg-[var(--tp-cream)] p-3.5 space-y-2">
+          <div className="text-[12px] font-bold text-[var(--text)]">
+            {lang === "bn" ? "৬. Change & Vary টুইস্ট:" : "6. Change & Vary Twists:"}
+          </div>
+          <ul className="space-y-1 text-[13px] text-[var(--text-muted)]">
+            {prompt.variationTwists.map((tw, idx) => (
+              <li key={idx}>
+                <strong className="text-[var(--text)]"><RichText text={tw.title[lang]} />:</strong>{" "}
+                <RichText text={tw.prompt[lang]} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   );
 }
@@ -572,6 +760,12 @@ export function OnThisPageToc({
       ? { bn: "C কোড", en: "C Code" }
       : codeMode === "rust-only"
       ? { bn: "Rust কোড", en: "Rust Code" }
+      : codeMode === "polyglot-backend"
+      ? { bn: "কোড (Python / Go / Node)", en: "Code (Python / Go / Node)" }
+      : codeMode === "devops-sre"
+      ? { bn: "কোড (Bash / YAML / IaC)", en: "Code (Bash / YAML / IaC)" }
+      : codeMode === "postgres-dba"
+      ? { bn: "PostgreSQL SQL", en: "PostgreSQL SQL" }
       : { bn: "কোড (C / Rust / C#)", en: "Code (C / Rust / C#)" };
   const items = [
     { id: "sec-primer", bn: "প্রাথমিক পরিভাষা", en: "Pre-Flight Primer" },
@@ -584,7 +778,7 @@ export function OnThisPageToc({
     { id: "sec-quiz", bn: "কুইজ ও সারসংক্ষেপ", en: "Quiz & Summary" },
   ];
   return (
-    <aside className="sticky top-20 hidden w-48 shrink-0 self-start xl:block">
+    <aside className="sticky top-[78px] hidden w-48 shrink-0 self-start xl:block">
       <div className="border-l border-[var(--border)] pl-3.5 space-y-2">
         <div className="text-[12px] font-semibold text-[var(--text-muted)]">
           {lang === "bn" ? "এই চ্যাপ্টারে" : "On This Page"}

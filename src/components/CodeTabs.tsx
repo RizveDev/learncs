@@ -11,12 +11,33 @@ const TAB_META: { id: CodeLang; label: string; prismLang: string; badge: string 
   { id: "c", label: "C", prismLang: "c", badge: "Manual" },
   { id: "rust", label: "Rust", prismLang: "rust", badge: "Ownership" },
   { id: "csharp", label: "C#", prismLang: "csharp", badge: "Managed GC" },
+  { id: "python", label: "Python", prismLang: "python", badge: "FastAPI" },
+  { id: "go", label: "Go", prismLang: "go", badge: "Concurrency" },
+  { id: "typescript", label: "Node.js", prismLang: "typescript", badge: "TypeScript" },
+  { id: "bash", label: "Bash", prismLang: "bash", badge: "Linux · CLI" },
+  { id: "yaml", label: "YAML", prismLang: "yaml", badge: "K8s · GitOps" },
+  { id: "hcl", label: "Docker / HCL", prismLang: "bash", badge: "IaC · Build" },
+  { id: "sql", label: "PostgreSQL", prismLang: "sql", badge: "PG 18/19" },
 ];
 
+const TRI_LANG_TABS = TAB_META.filter((t) => t.id === "c" || t.id === "rust" || t.id === "csharp");
+const POLYGLOT_BACKEND_TABS = TAB_META.filter(
+  (t) => t.id === "python" || t.id === "go" || t.id === "typescript",
+);
+const DEVOPS_SRE_TABS = TAB_META.filter(
+  (t) => t.id === "bash" || t.id === "yaml" || t.id === "hcl",
+);
+
 const SINGLE_MODE_CONFIG: Record<
-  Exclude<CodeMode, "tri-lang">,
+  Exclude<CodeMode, "tri-lang" | "polyglot-backend" | "devops-sre">,
   { lang: CodeLang; label: string; badge: string; pillCls: string }
 > = {
+  "postgres-dba": {
+    lang: "sql",
+    label: "PostgreSQL 18/19",
+    badge: "SQL · Internals",
+    pillCls: "bg-indigo-600",
+  },
   "csharp-only": {
     lang: "csharp",
     label: "C# / .NET",
@@ -46,11 +67,40 @@ export function CodeTabs({
 }) {
   const { lang, theme, codeLang, setCodeLang } = useApp();
   const [copied, setCopied] = useState(false);
+  const [polyglotLang, setPolyglotLang] = useState<"python" | "go" | "typescript">("python");
+  const [devopsLang, setDevopsLang] = useState<"bash" | "yaml" | "hcl">("bash");
 
-  const singleConfig = mode === "tri-lang" ? null : SINGLE_MODE_CONFIG[mode];
-  const effectiveLang: CodeLang = singleConfig ? singleConfig.lang : codeLang;
-  const active = example[effectiveLang];
-  const meta = TAB_META.find((t) => t.id === effectiveLang)!;
+  const isPolyglot = mode === "polyglot-backend";
+  const isDevops = mode === "devops-sre";
+  const singleConfig =
+    mode === "tri-lang" || isPolyglot || isDevops ? null : SINGLE_MODE_CONFIG[mode];
+  const effectiveLang: CodeLang = singleConfig
+    ? singleConfig.lang
+    : isPolyglot
+      ? polyglotLang
+      : isDevops
+        ? devopsLang
+        : codeLang;
+  const active =
+    example[effectiveLang] ??
+    example.sql ??
+    example.bash ??
+    example.yaml ??
+    example.hcl ??
+    example.python ??
+    example.go ??
+    example.typescript ??
+    example.c ??
+    example.rust ??
+    example.csharp;
+  const meta = TAB_META.find((t) => t.id === effectiveLang) ?? TAB_META[0];
+  const tabList = isPolyglot
+    ? POLYGLOT_BACKEND_TABS
+    : isDevops
+      ? DEVOPS_SRE_TABS
+      : TRI_LANG_TABS;
+
+  if (!active) return null;
 
   const copyCode = async () => {
     try {
@@ -75,12 +125,20 @@ export function CodeTabs({
               </span>
             </div>
           ) : (
-            TAB_META.map((tab) => {
-              const isSelected = tab.id === codeLang;
+            tabList.map((tab) => {
+              const isSelected = tab.id === effectiveLang;
               return (
                 <button
                   key={tab.id}
-                  onClick={() => setCodeLang(tab.id)}
+                  onClick={() => {
+                    if (isPolyglot) {
+                      setPolyglotLang(tab.id as "python" | "go" | "typescript");
+                    } else if (isDevops) {
+                      setDevopsLang(tab.id as "bash" | "yaml" | "hcl");
+                    } else {
+                      setCodeLang(tab.id);
+                    }
+                  }}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                     isSelected
                       ? "bg-emerald-600 text-white shadow-sm"

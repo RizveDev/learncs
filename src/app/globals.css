@@ -5,15 +5,31 @@
 :root {
   --font-bn-active: var(--font-noto-bn);
   --reader-scale: 1;
-  --bg: #f8fafc;
+  --bg: #f5f5f5;
   --surface: #ffffff;
-  --surface-alt: #f1f5f9;
-  --border: #e2e8f0;
-  --text: #0f172a;
-  --text-muted: #475569;
-  --brand: #059669;
-  --brand-hover: #047857;
-  --brand-soft: #d1fae5;
+  --surface-alt: #f8f9fa;
+  --border: #e5e5e5;
+  --text: #1a1a1a;
+  --text-muted: #5a6675;
+  --brand: #40a944;
+  --brand-hover: #369b3d;
+  --brand-deep: #00a651;
+  --brand-soft: #eef8ef;
+  --tp-topbar: #000000;
+  --tp-cream: #fffef8;
+  --tp-cream-border: #f0eedf;
+  --tp-yellow-cream: #fffade;
+  --tp-table-border: #e8e4d9;
+  --tp-mint-from: #f0faf1;
+  --tp-mint-via: #e8f5e9;
+  --tp-mint-to: #f5faf5;
+  --tp-sage-border: #e2e8e2;
+  --tp-promo-navy: #1b1a3e;
+  --tp-pill-strip: #e9f1ff;
+  --tp-note-bg: #fefad8;
+  --tp-note-bar: #ffe529;
+  --tp-footer: #f8f9fa;
+  --tp-footer-legal: #eeeeee;
   --accent-blue: #2563eb;
   --accent-amber: #d97706;
   --accent-rose: #e11d48;
@@ -29,16 +45,32 @@ html[data-bn-font="hind"] {
 }
 
 .dark {
-  /* LeetCode-authentic neutral charcoal dark palette */
+  /* TutorialsPoint-matched dark palette */
   --bg: #1a1a1a;
-  --surface: #282828;
+  --surface: #2d2d2d;
   --surface-alt: #333333;
-  --border: #3d3d3d;
-  --text: #eff1f6;
-  --text-muted: #9fa3a8;
-  --brand: #10b981;
-  --brand-hover: #34d399;
-  --brand-soft: #1a3829;
+  --border: #444444;
+  --text: #e5e5e5;
+  --text-muted: #aaaaaa;
+  --brand: #40a944;
+  --brand-hover: #369b3d;
+  --brand-deep: #00a651;
+  --brand-soft: #1d311f;
+  --tp-topbar: #000000;
+  --tp-cream: #24231d;
+  --tp-cream-border: #3d3a2c;
+  --tp-yellow-cream: #2a271c;
+  --tp-table-border: #3d3a2c;
+  --tp-mint-from: #18241a;
+  --tp-mint-via: #1c2c1f;
+  --tp-mint-to: #171e18;
+  --tp-sage-border: #354236;
+  --tp-promo-navy: #14132e;
+  --tp-pill-strip: #1f2836;
+  --tp-note-bg: #2c2814;
+  --tp-note-bar: #d4b817;
+  --tp-footer: #242424;
+  --tp-footer-legal: #1a1a1a;
   --accent-blue: #60a5fa;
   --accent-amber: #ffc01e;
   --accent-rose: #ff375f;

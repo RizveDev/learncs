@@ -12,7 +12,7 @@ export const INFRA_SECURITY_ROLES: RoleItem[] = [
     accent: "cyan",
     nativeStack: ["Linux", "Bash", "Docker", "Kubernetes", "Terraform", "CI/CD", "OpenTelemetry"],
     roadmapRef: "https://roadmap.sh/devops",
-    deepContentStatus: "partial",
+    deepContentStatus: "live",
     waveNumber: 2,
     tagline: {
       bn: "Linux, Docker, Kubernetes, Terraform IaC, CI/CD অটোমেশন ও প্রোডাকশন রিলায়েবিলিটি (SRE)।",
@@ -24,22 +24,21 @@ export const INFRA_SECURITY_ROLES: RoleItem[] = [
     },
     levels: [
       buildLadderLevel("zero", { bn: "Linux কমান্ড লাইন, ফাইল পারমিশন, Bash ও Git।", en: "Linux CLI, permissions, Bash scripting & Git." }, [
-        planned("Linux FHS, Processes, systemd, SSH ও Bash Scripting", "Linux FHS, systemd, SSH & Bash Scripting"),
+        lessonRef("devops-linux-systemd-diagnostics", "Linux, systemd, journalctl, SSH ও Bash", "Linux, systemd, journalctl, SSH & Bash"),
         lessonRef("ipv4-tcp-tls-handshake", "নেটওয়ার্কিং বেসিক: IP, DNS, HTTP ও TLS", "Networking Basics: IP, DNS, HTTP & TLS"),
       ]),
       buildLadderLevel("junior", { bn: "Docker, রিভার্স প্রক্সি ও বেসিক CI/CD পাইপলাইন।", en: "Docker, reverse proxies & CI/CD automation." }, [
-        planned("Dockerfile মাল্টি-স্টেজ বিল্ড, Compose ও Nginx/Caddy", "Docker Multi-Stage, Compose & Reverse Proxies"),
+        lessonRef("devops-docker-buildkit-supply-chain", "Docker, BuildKit, Distroless, SBOM ও SLSA", "Docker, BuildKit, Distroless, SBOM & SLSA"),
         planned("GitHub Actions / GitLab CI: Lint, Test ও Build", "CI/CD Pipelines: Test, Build & Artifact Push"),
         projectRef("zero-trust-reverse-proxy", "প্রজেক্ট: Zero-Trust Reverse Proxy & Docker Lab", "Project: Zero-Trust Reverse Proxy & Docker Lab"),
       ]),
       buildLadderLevel("mid", { bn: "Kubernetes, Terraform (IaC) ও অবজারভেবিলিটি।", en: "Kubernetes, Terraform IaC & monitoring stacks." }, [
-        planned("Kubernetes Core: Pods, Deployments, Services, Ingress ও Helm", "Kubernetes Core Objects, Networking & Helm"),
-        planned("Terraform Modules, Remote State ও Drift Detection", "Terraform IaC, Remote State & Modules"),
-        planned("Prometheus, Grafana, Logs ও Alerting (OpenTelemetry)", "OpenTelemetry, Prometheus, Grafana & Logs"),
+        lessonRef("devops-kubernetes-pods-gateway-pss", "Kubernetes, Gateway API, PSS ও Cilium eBPF", "Kubernetes, Gateway API, PSS & Cilium eBPF"),
+        lessonRef("devops-terraform-gitops-secrets", "Terraform Remote State, Argo CD ও Secrets", "Terraform Remote State, Argo CD & Secrets"),
+        lessonRef("backend-opentelemetry-structured-logs", "OpenTelemetry (Profiles/Baggage) ও Structured Logs", "OpenTelemetry (Profiles/Baggage) & Structured Logs"),
       ]),
       buildLadderLevel("senior", { bn: "GitOps, SLO/Error Budgets, ইনসিডেন্ট রেসপন্স ও ক্লাউড ফিনঅপস।", en: "GitOps, SLOs, incident response & cloud FinOps." }, [
-        planned("ArgoCD GitOps, Canary/Blue-Green ডিপ্লয়মেন্ট ও রোলব্যাক", "ArgoCD GitOps & Progressive Delivery"),
-        planned("SLI/SLO/Error Budgets, Blameless Postmortems ও On-Call", "SLOs, Error Budgets & Incident Response"),
+        lessonRef("devops-sre-reliability-incidents", "Google SRE Golden Signals, Error Budgets ও Incidents", "Google SRE Golden Signals, Error Budgets & Incidents"),
         projectRef("gitops-k8s-observability", "প্রজেক্ট: GitOps Kubernetes & OpenTelemetry Stack", "Project: GitOps Kubernetes & OpenTelemetry Stack"),
       ]),
       buildLadderLevel("staff", { bn: "ইন্টারনাল ডেভেলপার প্ল্যাটফর্ম (IDP) ও মাল্টি-রিজিয়ন DR।", en: "Internal Developer Platforms (IDP) & multi-region DR." }, [
@@ -111,7 +110,7 @@ export const INFRA_SECURITY_ROLES: RoleItem[] = [
     accent: "indigo",
     nativeStack: ["PostgreSQL", "SQL", "MVCC", "WAL", "Patroni", "PgBouncer", "EXPLAIN"],
     roadmapRef: "https://roadmap.sh/postgresql-dba",
-    deepContentStatus: "partial",
+    deepContentStatus: "live",
     waveNumber: 2,
     tagline: {
       bn: "PostgreSQL ইন্টারনালস, B-Tree/GIN/GiST ইনডেক্স, MVCC, VACUUM, WAL ও হাই-অ্যাভেইলেবিলিটি।",
@@ -132,16 +131,18 @@ export const INFRA_SECURITY_ROLES: RoleItem[] = [
       ]),
       buildLadderLevel("mid", { bn: "EXPLAIN ANALYZE, জটিল ইনডেক্স (GIN/GiST/BRIN) ও পুলিং।", en: "EXPLAIN ANALYZE, GIN/GiST/BRIN indexes & PgBouncer." }, [
         lessonRef("db-slotted-pages-btree-splits", "পেজ লেআউট ও B-Tree স্প্লিট ইন্টারনালস", "Slotted Pages & B-Tree Internals"),
-        planned("EXPLAIN (ANALYZE, BUFFERS) ও PgBouncer কানেকশন পুলিং", "EXPLAIN BUFFERS & PgBouncer Pooling"),
+        lessonRef("pg-indexes-gin-gist-brin-skipscan", "B-Tree/GIN/GiST/BRIN, `uuidv7()` ও Skip Scan", "B-Tree/GIN/GiST/BRIN, `uuidv7()` & Skip Scan"),
+        lessonRef("pg-explain-analyze-buffers-io", "EXPLAIN (ANALYZE, BUFFERS, IO, WAL, SERIALIZE)", "EXPLAIN (ANALYZE, BUFFERS, IO, WAL, SERIALIZE)"),
         projectRef("pg-ha-tuning-lab", "প্রজেক্ট: Postgres HA + PgBouncer + Load Bench", "Project: Postgres HA + PgBouncer + Load Bench"),
       ]),
       buildLadderLevel("senior", { bn: "MVCC, VACUUM, লকিং, WAL ও PITR রিকভারি।", en: "MVCC, Autovacuum, locking, WAL & PITR." }, [
         lessonRef("ddia-transactions-mvcc-isolation", "MVCC, Snapshot ও Isolation Anomalies", "MVCC, Snapshots & Isolation Levels"),
         lessonRef("db-wal-recovery-aries-compaction", "WAL, Checkpoints ও ক্র্যাশ রিকভারি", "WAL, Checkpoints & Crash Recovery"),
+        lessonRef("pg-autovacuum-bloat-xid-mxid", "Autovacuum, XID/MXID Wraparound ও `REPACK`", "Autovacuum, XID/MXID Wraparound & `REPACK`"),
       ]),
       buildLadderLevel("staff", { bn: "Patroni HA, লজিক্যাল রেপ্লিকেশন, পার্টিশনিং ও জিরো-ডাউনটাইম DDL।", en: "Patroni HA, logical replication, partitioning & zero-downtime DDL." }, [
         lessonRef("ddia-replication-partitioning-sharding", "স্ট্রিমিং রেপ্লিকেশন ও পার্টিশনিং স্ট্র্যাটেজি", "Streaming Replication & Partitioning"),
-        planned("Expand/Contract জিরো-ডাউনটাইম মাইগ্রেশন ও লক-ফ্রি ইনডেক্স", "Zero-Downtime DDL & Expand/Contract"),
+        lessonRef("pg-pgbouncer-patroni-pitr-zero-downtime", "PgBouncer, Patroni 5.0 HA, PITR ও Zero-Downtime DDL", "PgBouncer, Patroni 5.0 HA, PITR & Zero-Downtime DDL"),
       ]),
       buildLadderLevel("principal", { bn: "মাল্টি-টেরাবাইট ফ্লিট আর্কিটেকচার, শার্টিং (Citus) ও DR।", en: "Multi-TB fleet architecture, sharding & disaster recovery." }, [
         planned("XID Wraparound প্রতিরোধ, RPO/RTO ড্রিল ও Citus/Sharding", "Wraparound Defense, RPO/RTO & Sharding"),

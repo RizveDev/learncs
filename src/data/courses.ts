@@ -39,7 +39,7 @@ function buildTierModules(
   courseSlug: string,
   tiers: CurriculumTierMeta[],
   tierKey: CurriculumTierKey,
-  legacyTierMap: Record<string, 0 | 1 | 2 | 3 | 4>,
+  legacyTierMap: Record<string, 0 | 1 | 2 | 3 | 4 | 5 | 6>,
 ): CourseModule[] {
   const category = TOPIC_CATEGORIES.find((c) => c.id === courseSlug);
   const categorySlugs = category ? category.lessonSlugs : [];
@@ -107,33 +107,33 @@ export const COURSES: CourseDef[] = [
     title: { bn: "C# ও .NET কমপ্লিট ট্র্যাক", en: "C# & .NET Complete Track" },
     shortTitle: "C# & .NET",
     tagline: {
-      bn: "প্রথম `dotnet new` থেকে শুরু করে ASP.NET Core, EF Core, CLR/GC ও প্রোডাকশন পারফরম্যান্স পর্যন্ত।",
-      en: "From your first `dotnet new` to ASP.NET Core, EF Core tuning, CLR/GC internals, and production engineering.",
+      bn: "প্রথম `dotnet run app.cs` থেকে শুরু করে C# 13/14, ASP.NET Core 9/10, EF Core, Modular Monolith, CLR/GC ও ওয়ার-রুম ডিবাগিং পর্যন্ত।",
+      en: "From your first `dotnet run app.cs` to C# 13/14, ASP.NET Core 9/10, EF Core tuning, Modular Monolith, CLR/GC internals, and war-room debugging.",
     },
     description: {
-      bn: "একদম শূন্য থেকে টপ ১% .NET ব্যাকএন্ড ইঞ্জিনিয়ার হওয়ার পূর্ণাঙ্গ কোর্স। C# সিনট্যাক্স, OOP, LINQ, `async`/`await`, ASP.NET Core মিডলওয়্যার ও DI লাইফটাইম থেকে শুরু করে GC জেনারেশন, `Span<T>`, ThreadPool এবং Native AOT পর্যন্ত হাতে-কলমে শিখবে।",
-      en: "A complete zero-to-top-1% C# and .NET curriculum. Progress from syntax, OOP, LINQ, and async/await through ASP.NET Core middleware, DI lifetimes, and EF Core optimization all the way to CLR/JIT internals, GC generations, `Span<T>`, and Native AOT.",
+      bn: "একদম শূন্য (L0–L1) থেকে টপ ১% প্রিন্সিপাল (L8–L9+) .NET ইঞ্জিনিয়ার হওয়ার পূর্ণাঙ্গ ৭-লেভেল কোর্স। C# 13/14 সিনট্যাক্স, OOP, LINQ, `async`/`await`, ASP.NET Core 9/10 (`HybridCache`, Keyed Services, DI), EF Core 9/10 টিউনিং, Vertical Slice ও Modular Monolith/Outbox থেকে শুরু করে GC DATAS, `Span<T>`, ThreadPool এবং প্রোডাকশন ওয়ার-রুম ডিবাগিং পর্যন্ত হাতে-কলমে শিখবে।",
+      en: "A complete 7-level (L0–L1 → L8–L9+) C# and .NET curriculum. Progress from C# 13/14 syntax, OOP, LINQ, and async/await through ASP.NET Core 9/10 (`HybridCache`, Keyed Services), EF Core 9/10 tuning, Vertical Slice & Modular Monolith/Outbox, all the way to CLR/JIT Dynamic PGO, GC DATAS, `Span<T>`, and production war-room debugging.",
     },
     outcomes: [
       {
-        bn: "পরিষ্কার, টাইপ-সেফ মডার্ন C# (Generics, Records, Pattern Matching, LINQ ও `async`/`await`) লেখা।",
-        en: "Write idiomatic modern C# using generics, nullability, records, pattern matching, LINQ, and async/await.",
+        bn: "পরিষ্কার, টাইপ-সেফ মডার্ন C# 13/14 (Generics, `allows ref struct`, Extension Members, `field`, Records, LINQ `CountBy`/`AggregateBy` ও `async`/`await`) লেখা।",
+        en: "Write idiomatic modern C# 13/14 using generics, `allows ref struct`, extension members, `field`, records, LINQ `CountBy`/`AggregateBy`, and async/await.",
       },
       {
-        bn: "ASP.NET Core, DI লাইফটাইম, JWT Auth, রেজিলিয়েন্স ও Docker দিয়ে প্রোডাকশন API তৈরি করা।",
-        en: "Build production ASP.NET Core services with proper DI lifetimes, JWT auth, resilience, testing, and Docker.",
+        bn: "ASP.NET Core 9/10, DI লাইফটাইম (Captive Dependency মুক্ত), `HybridCache`, JWT Auth, রেজিলিয়েন্স ও Testcontainers/Docker দিয়ে প্রোডাকশন API তৈরি করা।",
+        en: "Build production ASP.NET Core 9/10 services with safe DI lifetimes, `HybridCache`, JWT auth, resilience, Testcontainers, and Docker.",
       },
       {
-        bn: "EF Core-এর N+1 ও স্লো SQL কোয়েরি শনাক্ত করে ইনডেক্স ও প্রজেকশন দিয়ে টিউন করা।",
-        en: "Diagnose EF Core N+1 queries and tune SQL execution plans, indexes, and projections.",
+        bn: "EF Core 9/10-এর N+1, Cartesian explosion ও নন-SARGable SQL কোয়েরি শনাক্ত করে ইনডেক্স, `AsSplitQuery` ও `LeftJoin`/প্রজেকশন দিয়ে টিউন করা।",
+        en: "Diagnose EF Core 9/10 N+1 queries and tune SQL execution plans, covering indexes, `AsSplitQuery`, `LeftJoin`, and projections.",
       },
       {
-        bn: "CLR, RyuJIT, GC জেনারেশন ও `Span<T>` ব্যবহার করে জিরো-অ্যালোকেশন হাই-থ্রুপুট কোড অপ্টিমাইজ করা।",
-        en: "Optimize high-throughput .NET workloads using CLR/RyuJIT insight, GC generations, `Span<T>`, and profiling tools.",
+        bn: "SOLID, DDD, Vertical Slice Architecture, Modular Monolith ও Transactional Outbox মেনে মেইনটেইনেবল ব্যাকএন্ড ডিজাইন করা।",
+        en: "Design maintainable backends using SOLID, DDD boundaries, Vertical Slice Architecture, Modular Monoliths, and the Transactional Outbox pattern.",
       },
       {
-        bn: "SOLID ও DDD বাউন্ডারি মেনে মেইনটেইনেবল এন্টারপ্রাইজ ব্যাকএন্ড আর্কিটেকচার ডিজাইন করা।",
-        en: "Design maintainable backend architectures with SOLID principles, DDD boundaries, and OpenTelemetry observability.",
+        bn: "CLR, RyuJIT Dynamic PGO, GC Gen2/LOH/DATAS, `System.Threading.Lock`, ThreadPool starvation ও `Span<T>` দিয়ে প্রোডাকশন আউটেজ ডিবাগ ও অপ্টিমাইজ করা।",
+        en: "Diagnose outages and optimize hot paths with RyuJIT Dynamic PGO, GC Gen2/LOH/DATAS, `System.Threading.Lock`, ThreadPool diagnostics, and `Span<T>`.",
       },
     ],
     prerequisites: {
@@ -162,33 +162,33 @@ export const COURSES: CourseDef[] = [
     title: { bn: "C ল্যাঙ্গুয়েজ ও POSIX সিস্টেমস", en: "C & POSIX Systems Programming" },
     shortTitle: "C",
     tagline: {
-      bn: "বাইট, পয়েন্টার ও `malloc` থেকে POSIX সকেট, `epoll`, APUE ইন্টারনালস ও C ABI পর্যন্ত।",
-      en: "From raw bytes, pointers, and `malloc` to POSIX sockets, `epoll`, APUE internals, and System V ABI.",
+      bn: "বাইট, পয়েন্টার ও ISO C23 থেকে POSIX.1-2024, `epoll`, APUE ইন্টারনালস, স্যানিটাইজার ও ওয়ার-রুম ডিবাগিং পর্যন্ত।",
+      en: "From raw bytes, pointers, and ISO C23 to POSIX.1-2024, `epoll`, APUE internals, sanitizers, and war-room debugging.",
     },
     description: {
-      bn: "কম্পিউটার হার্ডওয়্যার ও অপারেটিং সিস্টেম আসলেই কীভাবে কাজ করে তা বোঝার সবচেয়ে শক্তিশালী ট্র্যাক। GCC/Clang কম্পাইলেশন, পয়েন্টার অ্যারিথমেটিক, স্ট্যাক/হিপ মেমোরি, POSIX প্রসেস/IPC/নেটওয়ার্কিং এবং ASan/UBSan/GDB দিয়ে প্রোডাকশন-মানের C কোড লেখা শিখবে।",
-      en: "Master how software actually talks to hardware and the OS kernel. Move from GCC/Clang basics, pointers, and heap ownership into POSIX file descriptors, `fork`/`exec`, IPC, `epoll` servers, APUE system idioms, sanitizers, strict aliasing, and C ABI/FFI.",
+      bn: "একদম শূন্য (L0–L1) থেকে টপ ১% প্রিন্সিপাল (L8–L9+) সিস্টেমস ইঞ্জিনিয়ার হওয়ার পূর্ণাঙ্গ ৭-লেভেল C ও POSIX কোর্স। GCC 15 (`-std=gnu23`), ISO C23 (`nullptr`, `#embed`, `ckd_add`), POSIX.1-2024 (`pipe2`, `dup3`, `SOCK_CLOEXEC`, `reallocarray`, `strlcpy`), `epoll`, `signal-safety(7)`, ASan/UBSan/TSan, GDB, `strace`, `perf` ও Flame Graphs দিয়ে প্রোডাকশন-মানের সিস্টেম প্রোগ্রামিং শেখো।",
+      en: "A complete 7-level (L0–L1 → L8–L9+) C and POSIX systems curriculum. Progress from GCC/Clang basics, pointers, and ISO C23 through POSIX.1-2024 safe APIs, `epoll`, `signal-safety(7)`, APUE internals, sanitizers, strict aliasing, System V ABI, and live outage triage with `strace` and `perf`.",
     },
     outcomes: [
       {
-        bn: "পয়েন্টার অ্যারিথমেটিক, Struct প্যাডিং, বাইট অর্ডারিং এবং স্ট্যাক বনাম হিপ মেমোরি আত্মবিশ্বাসের সাথে নিয়ন্ত্রণ করা।",
-        en: "Reason precisely about pointer arithmetic, struct padding, byte layout, and manual stack/heap lifetimes.",
+        bn: "পয়েন্টার অ্যারিথমেটিক, Struct প্যাডিং, বাইট অর্ডারিং, স্ট্যাক/হিপ ও ISO C23 (`nullptr`, `constexpr`, `#embed`, `ckd_add`, `typeof`) আয়ত্ত করা।",
+        en: "Master pointer arithmetic, struct padding, manual memory lifetimes, and ISO C23 (`nullptr`, `constexpr`, `#embed`, `ckd_add`, `typeof`).",
       },
       {
-        bn: "মাল্টি-ফাইল C প্রজেক্ট, হেডার গার্ড, লিংকার, Make/CMake ও প্রিপ্রসেসর ম্যাক্রো পরিচালনা করা।",
+        bn: "মাল্টি-ফাইল C প্রজেক্ট, হেডার গার্ড, লিংকার, Make/CMake ও নিরাপদ প্রিপ্রসেসর/ম্যাক্রো পরিচালনা করা।",
         en: "Structure multi-file C projects with clean headers, Make/CMake builds, and safe preprocessor patterns.",
       },
       {
-        bn: "POSIX API (`fork`, `exec`, signals, pipes, `mmap`, `epoll`, `pthreads`, C11 atomics) দিয়ে সিস্টেম প্রোগ্রাম বানানো।",
-        en: "Build real POSIX systems software using `fork`/`exec`, signals, pipes, `mmap`, `epoll`, `pthreads`, and C11 atomics.",
+        bn: "POSIX.1-2024 (`pipe2`, `dup3`, `SOCK_CLOEXEC`, `reallocarray`, `strlcpy`), `fork`/`exec`, `signal-safety(7)`, `mmap`, `epoll` ও C11 atomics দিয়ে নিরাপদ সিস্টেম কোড বানানো।",
+        en: "Build race-free POSIX.1-2024 systems software using `pipe2`, `dup3`, `SOCK_CLOEXEC`, `reallocarray`, `epoll`, `signal-safety`, and C11 atomics.",
       },
       {
-        bn: "APUE-মানের ডেমন, ফাইল লকিং, টার্মিনাল/PTY ও Unix Domain Socket FD-passing বোঝা।",
-        en: "Apply APUE engineering patterns for daemons, I/O multiplexing, record locking, PTYs, and Unix domain sockets.",
+        bn: "APUE-মানের ডেমন, রেকর্ড লকিং, টার্মিনাল/PTY, Unix Domain Socket FD-passing ও DB লাইব্রেরি ক্যাপস্টোন বোঝা।",
+        en: "Apply APUE engineering patterns for daemons, I/O multiplexing, record locking, PTYs, UDS FD-passing, and storage libraries.",
       },
       {
-        bn: "ASan/UBSan/TSan, Valgrind, GDB/LLDB ও স্ট্রিক্ট অ্যালায়াসিং নিয়ম দিয়ে মেমোরি বাগ ও UB নির্মূল করা।",
-        en: "Eliminate undefined behavior and memory bugs using ASan/UBSan/TSan, Valgrind, GDB/LLDB, and strict-aliasing discipline.",
+        bn: "ASan/UBSan/TSan, Valgrind, GDB/LLDB, `strace`, `perf`/Flame Graphs ও স্ট্রিক্ট অ্যালায়াসিং নিয়ম দিয়ে বাস্তব UB ও প্রোডাকশন আউটেজ নির্মূল করা।",
+        en: "Eliminate UB and triage real outages with ASan/UBSan/TSan, Valgrind, GDB, `strace`, `perf`/Flame Graphs, and strict-aliasing discipline.",
       },
     ],
     prerequisites: {
@@ -219,33 +219,33 @@ export const COURSES: CourseDef[] = [
     title: { bn: "Rust জিরো টু টপ ১%", en: "Rust Zero to Top 1%" },
     shortTitle: "Rust",
     tagline: {
-      bn: "Ownership ও Borrow Checker থেকে Async Tokio, `axum` ব্যাকএন্ড, Unsafe ও Atomics পর্যন্ত।",
-      en: "From Ownership and the Borrow Checker to Async Tokio, `axum` backends, Unsafe soundness, and Atomics.",
+      bn: "Ownership ও Rust 2024 Edition থেকে Async Tokio (`Pin`/Cancel Safety), `axum`, Miri ও প্রোডাকশন ওয়ার-রুম পর্যন্ত।",
+      en: "From Ownership and Rust 2024 Edition to Async Tokio (`Pin`/cancel safety), `axum`, Miri Tree Borrows, and war-room soundness.",
     },
     description: {
-      bn: "Garbage Collector ছাড়াই কীভাবে জিরো-কস্ট মেমোরি সেফটি ও ডেটা-রেস-ফ্রি কনকারেন্সি পাওয়া যায় তা ধাপে ধাপে শিখবে। Cargo ও Move সিম্যান্টিকস থেকে Traits, Lifetimes, Async Tokio, প্রোডাকশন Web API এবং Rustonomicon-লেভেল Unsafe/Miri পর্যন্ত পূর্ণাঙ্গ রোডম্যাপ।",
-      en: "Learn how Rust delivers memory safety and data-race-free concurrency without a garbage collector. Progress from Cargo and ownership through traits, lifetimes, Tokio async services, `axum`/`sqlx` backends, and Rustonomicon-grade unsafe, atomics, macros, and FFI.",
+      bn: "একদম শূন্য (L0–L1) থেকে টপ ১% প্রিন্সিপাল (L8–L9+) Rust ইঞ্জিনিয়ার হওয়ার পূর্ণাঙ্গ ৭-লেভেল রোডম্যাপ। Cargo, Ownership, Traits, Lifetimes ও Rust 2024 Edition (`unsafe extern`, RPIT `use<..>`, `let` chains) থেকে শুরু করে `Arc`/`Weak`, Tokio `Pin`/`Unpin` ও cancel safety, `axum`/`sqlx`, Macros/FFI এবং Miri (Stacked/Tree Borrows) ও প্রোডাকশন সাউন্ডনেস ওয়ার-রুম পর্যন্ত।",
+      en: "A complete 7-level (L0–L1 → L8–L9+) Rust curriculum. Progress from Cargo, ownership, traits, lifetimes, and Rust 2024 Edition through `Arc`/`Weak`, Tokio `Pin`/`Unpin` and cancel safety, `axum`/`sqlx`, macros/FFI, and Miri-verified unsafe soundness war-rooms.",
     },
     outcomes: [
       {
-        bn: "Ownership, Borrowing, Lifetimes ও Borrow Checker-এর মানসিক মডেল আয়ত্ত করে কম্পাইল-টাইম সেফটি অর্জন করা।",
-        en: "Master ownership, borrowing, and lifetimes so the compiler guarantees memory safety without a GC.",
+        bn: "Ownership, Borrowing, Lifetimes ও **Rust 2024 Edition** (`use<..>`, `let` chains, `unsafe extern`, `env::set_var` unsafe) আয়ত্ত করা।",
+        en: "Master ownership, borrowing, lifetimes, and **Rust 2024 Edition** (`use<..>`, `let` chains, `unsafe extern`).",
       },
       {
-        bn: "Generics, Traits, `dyn Trait`, ইটারেটর ও Newtype/Typestate দিয়ে ইডিওম্যাটিক Rust API ডিজাইন করা।",
+        bn: "Generics, Traits, `dyn Trait`, ইটারেটর ও Newtype/Typestate দিয়ে ইডিওম্যাটিক ও zero-cost API ডিজাইন করা।",
         en: "Design idiomatic Rust APIs with monomorphized generics, trait objects, iterators, and typestate patterns.",
       },
       {
-        bn: "`Arc<Mutex<T>>`, `Send`/`Sync`, Async Tokio ও `axum` + `sqlx` দিয়ে প্রোডাকশন ব্যাকএন্ড তৈরি করা।",
-        en: "Build concurrent and async production web services with Tokio, `axum`, `sqlx`, and structured `tracing`.",
+        bn: "`Arc`/`Weak`, `Send`/`Sync`, Tokio `Pin`/`Unpin`, `tokio::select!` cancel safety ও `axum`/`sqlx` দিয়ে প্রোডাকশন ব্যাকএন্ড বানানো।",
+        en: "Build safe async services mastering `Pin`/`Unpin`, cancel safety, `Mutex` scoping, `axum`, `sqlx`, and `tracing`.",
       },
       {
-        bn: "Unsafe কোডের সাউন্ডনেস, Miri ভেরিফিকেশন, `#[repr(C)]` ডেটা লেআউট ও `MaybeUninit` সঠিকভাবে ব্যবহার করা।",
-        en: "Write sound `unsafe` abstractions verified with Miri, understanding `#[repr(C)]`, variance, and `MaybeUninit`.",
+        bn: "Unsafe কোডের সাউন্ডনেস, Miri (Stacked বনাম Tree Borrows), `#[repr(C)]` ও `MaybeUninit` সঠিকভাবে ভেরিফাই করা।",
+        en: "Write sound `unsafe` abstractions verified with Miri (Stacked & Tree Borrows), `#[repr(C)]`, and `MaybeUninit`.",
       },
       {
-        bn: "অ্যাটমিক্স, ডিক্লারেটিভ/প্রসিডিউরাল ম্যাক্রো, C FFI ও `no_std` পারফরম্যান্স টিউনিং আয়ত্ত করা।",
-        en: "Build lock-free primitives with atomics, author macros, integrate C FFI, and profile for top-1% performance.",
+        bn: "অ্যাটমিক্স, ম্যাক্রো, C FFI, `no_std` ও প্রোডাকশন সাউন্ডনেস ওয়ার-রুম ডিবাগিং আয়ত্ত করা।",
+        en: "Build lock-free atomics, macros, safe C FFI, `no_std` crates, and diagnose real async/unsafe production outages.",
       },
     ],
     prerequisites: {
@@ -263,6 +263,140 @@ export const COURSES: CourseDef[] = [
       "gateway-rate-limiter",
       "deadlock-free-worker-pool",
     ],
+  },
+
+  // 3b. Modern C++20 / C++23 / C++26 Complete Track (7-Level Ladder: L0–L1 → L8–L9+)
+  {
+    slug: "cpp",
+    group: "languages",
+    level: "Zero → Top 1%",
+    accent: "indigo",
+    title: { bn: "Modern C++20 / C++23 / C++26 কমপ্লিট ট্র্যাক", en: "Modern C++20 / C++23 / C++26 Complete Track" },
+    shortTitle: "Modern C++",
+    tagline: {
+      bn: "Hello World/`cout`/`cin`/`fstream` থেকে RAII, STL, GoogleTest/vcpkg, Boost.Asio/SQLite, C++23 `std::generator`, C++26 (Reflection/Contracts/`std::execution`), Lock-Free ও Profiling/War-Room।",
+      en: "From Hello World, `fstream` & `gdb` through RAII, STL, GoogleTest/vcpkg, Boost.Asio/SQLite, C++23 `std::generator`, C++26 (Reflection, Contracts, `std::execution`), Lock-Free DS & Profiling.",
+    },
+    description: {
+      bn: "cppreference (C++20/23), C++26 (লন্ডন মার্চ ২০২৬ — Reflection P2996, Contracts P2900, std::execution P2300), C++ Core Guidelines ও LearnCpp অনুসারে ৭-স্তরের আধুনিক C++ ট্র্যাক। ৪টি শেয়ার্ড মেমোরি লেসন + ১৭টি গভীর C++ লেসন = মোট ২১টি লেসন।",
+      en: "A complete 7-level C++20/23/26 track grounded in cppreference, WG21 C++26 (Reflection P2996, Contracts P2900, `std::execution` P2300), C++ Core Guidelines, and LearnCpp — 4 shared memory foundations + 17 deep C++ chapters (21 total).",
+    },
+    outcomes: [
+      {
+        bn: "Hello World, `cout`/`cin`, loops, `fstream`, `gdb`/`lldb`, CMake/Ninja ও RAII Rule of Zero/Five দিয়ে মেমরি-লিকমুক্ত C++23 লেখা।",
+        en: "Start from zero with `cout`/`cin`, `fstream`, `gdb`/`lldb`, CMake/Ninja, and RAII Rule of Zero/Five.",
+      },
+      {
+        bn: "Smart Pointers, STL (`vector`/`map`/`unordered_map`/`<algorithm>`), `GoogleTest`/`Catch2`, `vcpkg`/`Conan`, `std::span` ও `std::expected` আয়ত্ত করা।",
+        en: "Master ownership, STL algorithms/associative containers, unit testing, `vcpkg`/`Conan`, zero-copy views & `std::expected`.",
+      },
+      {
+        bn: "Boost.Asio/SQLite/cpp-httplib, Hexagonal Architecture, Retry/Backoff/Jitter/Idempotency, gRPC/OTel, Canary Rollout ও C++23 `std::generator` প্রয়োগ করা।",
+        en: "Build resilient services with `Boost.Asio`, `SQLite`, Hexagonal ports, retry/idempotency, gRPC/OTel, canaries & `std::generator`.",
+      },
+      {
+        bn: "C++26 (Reflection, Contracts, `std::execution`), Lock-Free ABA, `perf`/`Valgrind`/`Google Benchmark` ও প্রিন্সিপাল ADR/War-Room আয়ত্ত করা।",
+        en: "Adopt C++26 (`P2996`/`P2900`/`P2300`), analyze lock-free ABA, profile honestly with `perf`/`Valgrind`/GBench & write ADRs.",
+      },
+    ],
+    prerequisites: {
+      bn: "কোনো পূর্ব অভিজ্ঞতা লাগবে না — Tier 0 একদম প্রথম Hello World, `cout`/`cin` ও লুপ থেকেই শুরু করে।",
+      en: "No prior C++ experience required — Tier 0 starts cleanly from Hello World, `cout`/`cin`, loops, and functions.",
+    },
+    modules: [
+      {
+        id: "cpp-tier-0",
+        order: 1,
+        badge: "L0–L1 · ZERO, I/O & MEMORY",
+        title: { bn: "Hello World, `cout`/`cin`, `fstream`, `gdb` ও CMake/মেমোরি", en: "Hello World, I/O, fstream, gdb & CMake/Memory" },
+        subtitle: { bn: "প্রথম প্রোগ্রাম, লুপ/ফাংশন, `fstream`, Segfault/`gdb` ডিবাগিং, GCC/Clang -std=c++23, -Werror ও বাইট/পয়েন্টার।", en: "Beginner I/O, loops, functions, `fstream`, `gdb`/`lldb`, CMake toolchain, bytes & pointers." },
+        books: "learncpp.com · cppreference (fstream) · C++ Core Guidelines",
+        lessonSlugs: [
+          "cpp-beginner-io-loops-functions-fstream",
+          "cpp-setup-cmake-types-references",
+          "bytes-and-addresses",
+          "pointers-and-references",
+        ],
+      },
+      {
+        id: "cpp-tier-1",
+        order: 2,
+        badge: "L2 · RAII, OWNERSHIP & STL",
+        title: { bn: "Stack/Heap, RAII, Smart Pointers, `unordered_map` ও Fold", en: "Stack/Heap, RAII, Smart Pointers, Assoc STL & Variadics" },
+        subtitle: { bn: "Rule of Zero/Five, `unique_ptr`/`shared_ptr`, Move Semantics, `map`/`unordered_map`, `<algorithm>` ও Variadic Fold।", en: "Deterministic lifetimes, smart pointer cycles, associative STL traps, algorithms & fold expressions." },
+        books: "isocpp.github.io/CppCoreGuidelines · cppreference (unordered_map, algorithm)",
+        lessonSlugs: [
+          "stack-vs-heap",
+          "cpp-raii-rule-of-zero-five",
+          "cpp-smart-pointers-move-semantics",
+          "cpp-stl-assoc-algorithms-variadics",
+        ],
+      },
+      {
+        id: "cpp-tier-2",
+        order: 3,
+        badge: "L3 · CLASSES, TESTING & PACKAGES",
+        title: { bn: "STL `span`/`expected`, Class Basics, `GoogleTest` ও `vcpkg`/`Conan`", en: "STL Views, Expected, Classes, GoogleTest & vcpkg/Conan" },
+        subtitle: { bn: "vector invalidation, `std::span`, `std::expected`, `explicit`, `<=>`, Inheritance, `GoogleTest`/`Catch2` ও `vcpkg`/`Conan`।", en: "Contiguous views, value errors, class invariants, operator overloading, unit tests & manifests." },
+        books: "cppreference.com (C++20/23) · C++ Core Guidelines · learncpp.com",
+        lessonSlugs: [
+          "cpp-stl-vector-span-string-view",
+          "cpp-errors-optional-expected-exceptions",
+          "cpp-classes-operators-testing-vcpkg",
+        ],
+      },
+      {
+        id: "cpp-tier-3",
+        order: 4,
+        badge: "L4 · OOP, NETWORKING & DB",
+        title: { bn: "Vtables/Pimpl, `Boost.Asio`, `SQLite`, Hexagonal ও Retry/Idempotency", en: "Vtables/Pimpl, Boost.Asio, SQLite, Hexagonal & Resilience" },
+        subtitle: { bn: "Safety models, virtual destructor, Pimpl, `cpp-httplib`, `Boost.Asio`, SQLite WAL, Ports & Adapters এবং Full-Jitter Retry।", en: "Cross-language safety, polymorphism, async networking, parameterized SQLite, Hexagonal & retries." },
+        books: "isocpp.github.io/CppCoreGuidelines · cppreference.com",
+        lessonSlugs: [
+          "memory-safety-models",
+          "cpp-oop-vtables-slicing-pimpl",
+          "cpp-networking-db-resilience-hexagonal",
+        ],
+      },
+      {
+        id: "cpp-tier-4",
+        order: 5,
+        badge: "L5 · CONCEPTS, CONCURRENCY & DIST",
+        title: { bn: "Concepts/Ranges, `jthread`/Atomics, `std::generator`, gRPC ও Rollouts", en: "Concepts, Atomics, std::generator, gRPC & Canary Rollouts" },
+        subtitle: { bn: "Concepts, lazy Ranges, `consteval`, `stop_token`, false sharing, C++23 `std::generator`, gRPC/OTel ও Feature Flags।", en: "Generic contracts, RAII threads, memory ordering, lazy generators, gRPC deadlines & canaries." },
+        books: "cppreference.com (C++20/23 coroutines) · C++ Core Guidelines",
+        lessonSlugs: [
+          "cpp-templates-concepts-ranges-constexpr",
+          "cpp-concurrency-jthread-atomics-memory-order",
+          "cpp-distributed-generator-rollouts",
+        ],
+      },
+      {
+        id: "cpp-tier-5",
+        order: 6,
+        badge: "L6–L7 · C++26, MODULES & SANITIZERS",
+        title: { bn: "Modules, Coroutines, Sanitizers ও C++26 (Reflection/Contracts/Exec)", en: "Modules, Coros, Sanitizers & C++26 Trio + C++29" },
+        subtitle: { bn: "`import std;`, ASan/UBSan/TSan, C++26 Reflection (`P2996`), Contracts (`P2900`), `std::execution` (`P2300`) ও C++29।", en: "Header-free modules, CI sanitizers, C++26 reflection/contracts/senders lab & C++29 direction." },
+        books: "isocpp.org · cppreference.com (C++23/26)",
+        lessonSlugs: [
+          "cpp-modules-coroutines-sanitizers",
+          "cpp-26-reflection-contracts-execution",
+        ],
+      },
+      {
+        id: "cpp-tier-6",
+        order: 7,
+        badge: "L8–L9+ · UB, LOCK-FREE & PROFILING",
+        title: { bn: "UB/Arenas/ABI, Lock-Free (ABA), `perf`/`Valgrind`/GBench ও War-Room", en: "UB/ABI, Lock-Free DS, Profiling & Principal ADR/War-Room" },
+        subtitle: { bn: "Strict aliasing, `std::bit_cast`, PMR arenas, AoS/SoA, ABI, Lock-Free ABA, `perf`, `Valgrind`, `Google Benchmark` ও ADR।", en: "Optimizers, safe punning, arenas, lock-free reclamation, honest benchmarking & ADRs." },
+        books: "isocpp.github.io/CppCoreGuidelines · isocpp.org",
+        lessonSlugs: [
+          "cpp-ub-allocators-cache-abi-internals",
+          "cpp-lockfree-profiling-warroom",
+        ],
+      },
+    ],
+    relatedProjectSlugs: ["deadlock-free-worker-pool", "mini-kv-wal-engine"],
   },
 
   // 4. OS & Memory
@@ -377,72 +511,175 @@ export const COURSES: CourseDef[] = [
     ],
   },
 
-  // 6. DSA & Problem Solving
+  // 6. DSA & Algorithms (7-Level Ladder: L0–L1 → L8–L9+)
   {
     slug: "dsa-problem-solving",
     group: "architecture-data",
-    level: "Intermediate",
+    level: "Zero → Top 1%",
     accent: "blue",
-    title: { bn: "DSA ও প্রবলেম সলভিং", en: "DSA & Problem Solving" },
-    shortTitle: "DSA & Problem Solving",
+    title: { bn: "DSA ও অ্যালগরিদম", en: "DSA & Algorithms" },
+    shortTitle: "DSA & Algorithms",
     tagline: {
-      bn: "Big-O কমপ্লেক্সিটি, BFS/DFS গ্রাফ ট্রাভার্সাল থেকে রিয়েল-ওয়ার্ল্ড B-Tree, LSM ও Consistent Hashing।",
-      en: "From Big-O complexity and BFS/DFS graph traversal to real-world B-Trees, LSM-Trees, and Consistent Hashing.",
+      bn: "Big-O ও ম্যাথ থেকে Arrays/Hashing, Monotonic Stack, Trees/Heaps/Tries, DSU/Dijkstra/MST, DP/Greedy ও Segment Tree/KMP/B-Tree/LSM।",
+      en: "From Big-O & math through Hashing/Windows, Monotonic Stacks, Trees/Heaps/Tries, DSU/Dijkstra/MST, DP/Greedy, and Segment Trees/KMP/B-Tree/LSM.",
     },
     description: {
-      bn: "শুধু ইন্টারভিউ মুখস্থ নয় — কনস্ট্রেইন্ট দেখে সঠিক ডেটা স্ট্রাকচার ও অ্যালগরিদম বেছে নেওয়ার মানসিক মডেল তৈরি করো। অ্যাসেম্পটোটিক গ্রোথ ও গ্রাফ ট্রাভার্সাল থেকে সরাসরি প্রোডাকশন ডেটাবেস ও ডিস্ট্রিবিউটেড হ্যাশ রিংয়ের ডেটা স্ট্রাকচারে সেতুবন্ধন গড়বে।",
-      en: "Go beyond rote memorization to build a constraint-driven problem-solving model. Master Big-O growth and BFS/DFS graph traversal, then connect those algorithmic foundations directly to production storage trees (B-Tree/LSM) and consistent hashing rings.",
+      bn: "roadmap.sh, Princeton Algorithms 4e ও CP-Algorithms-এর সমন্বয়ে ৭-স্তরের সম্পূর্ণ DSA ও Algorithms কোর্স। প্রতিটি লেসনে সহজ বাংলা উপমা, C/Rust/C# কোড, Predict Puzzle, Diagnose-First ফাঁদ, Mid→Staff+ ফলো-আপ প্রশ্ন এবং আমাদের /practice অ্যারেনার ৯০টি লাইভ রানএবল প্রবলেমের সাথে সরাসরি ক্রস-লিংক!",
+      en: "A complete 7-level DSA & Algorithms track synthesized from roadmap.sh, Princeton Algorithms 4e, and CP-Algorithms. Pair every deep bilingual chapter (with C/Rust/C# code, prediction traps, and Mid→Staff+ probes) directly with 90 live runnable problems inside /practice.",
     },
     outcomes: [
       {
-        bn: "ইনপুট কনস্ট্রেইন্ট দেখেই টাইম ও স্পেস কমপ্লেক্সিটি (Big-O) অনুমান করে বটলনেক বাদ দেওয়া।",
-        en: "Estimate time and space complexity from input constraints to rule out brute-force bottlenecks early.",
+        bn: "Big-O, Recurrences, Master Theorem, Modular Arithmetic ও Binary Exponentiation দিয়ে কনস্ট্রেইন্ট দেখে সঠিক অ্যাপ্রোচ বাছাই করা।",
+        en: "Select optimal approaches directly from constraints using Big-O, recurrences, modular math, and binary exponentiation.",
       },
       {
-        bn: "BFS ও DFS ব্যবহার করে শর্টেস্ট পাথ, সাইকেল ডিটেকশন ও কানেক্টেড কম্পোনেন্ট সমস্যা সমাধান করা।",
-        en: "Apply BFS and DFS to solve shortest-path, cycle-detection, and graph connectivity problems.",
+        bn: "Arrays, Hash Tables, Prefix Sums, Two Pointers, Sliding Windows, Linked Lists, Monotonic Stacks/Deques, Binary Search ও Backtracking মাস্টার করা।",
+        en: "Master linear O(n) patterns, overflow-safe binary search on answer spaces, sorting stability, and pruned backtracking.",
       },
       {
-        bn: "ডিস্ক-অপ্টিমাইজড B-Tree বনাম রাইট-অপ্টিমাইজড LSM-Tree ডেটা স্ট্রাকচারের ট্রেড-অফ ব্যাখ্যা করা।",
-        en: "Compare disk-optimized B-Trees against write-optimized LSM-Trees and append-only WALs.",
+        bn: "Trees, BST/AVL/RB, O(n) Heapify, Tries, BFS/DFS, DSU, Kahn Topo Sort, Dijkstra, Bellman-Ford ও Kruskal MST দিয়ে গ্রাফ ও হায়ারার্কি সমাধান।",
+        en: "Solve hierarchy and network challenges across balanced trees, heaps, tries, DSU, topological sort, shortest paths, and MST.",
       },
       {
-        bn: "Consistent Hashing ও ভার্চুয়াল নোড দিয়ে কীভাবে ডেটা রিব্যালেন্সিং মিনিমাইজ করা হয় তা ইমপ্লিমেন্ট করা।",
-        en: "Use consistent hashing and virtual nodes to minimize key remapping when nodes join or leave.",
+        bn: "0/1 বনাম Unbounded Knapsack DP, LCS/LIS/Edit Distance, Greedy Exchange Proofs, Fenwick/Segment Tree, KMP ও প্রোডাকশন B-Tree/LSM/Consistent Hashing আয়ত্ত করা।",
+        en: "Apply DP state design, greedy proofs, BIT/Segment trees, KMP string matching, and production B-Tree/LSM/consistent-hashing structures.",
       },
     ],
     prerequisites: {
-      bn: "লুপ, অ্যারে, ফাংশন এবং মৌলিক রিকার্শন সম্পর্কে ধারণা।",
+      bn: "যেকোনো ১টি ভাষায় লুপ, অ্যারে, ফাংশন এবং মৌলিক রিকার্শন সম্পর্কে ধারণা।",
       en: "Comfort with loops, arrays, functions, and basic recursion in any language.",
     },
     modules: [
       {
-        id: "dsa-problem-solving-mod-1",
+        id: "dsa-tier-0",
         order: 1,
-        badge: "MODULE 1 · CORE ALGORITHMS",
+        badge: "L0–L1 · COMPLEXITY, MATH & BITS",
         title: {
-          bn: "কমপ্লেক্সিটি অ্যানালাইসিস ও গ্রাফ ট্রাভার্সাল",
-          en: "Complexity Analysis & Graph Traversal",
+          bn: "কমপ্লেক্সিটি অ্যানালাইসিস, বেসিক ম্যাথ, বিট ও নাম্বার থিওরি",
+          en: "Complexity Analysis, CS Math, Bits & Number Theory",
         },
         subtitle: {
-          bn: "Big-O গ্রোথ, কনস্ট্রেইন্ট-ভিত্তিক প্রবলেম ডিকম্পোজিশন এবং BFS/DFS গ্রাফ প্যাটার্ন।",
-          en: "Big-O growth curves, constraint-driven decomposition, and BFS/DFS graph traversal patterns.",
+          bn: "Big-O/Omega/Theta, GCD/Sieve, Fast Power, Master Theorem, XOR, Brian Kernighan, Extended GCD, Modular Inverse ও nCr mod p।",
+          en: "Asymptotic bounds, GCD/Sieve, recurrences, XOR, bitmasks, Brian Kernighan, Extended Euclid, modular inverse & O(1) nCr.",
         },
-        lessonSlugs: ["problem-solving-big-o", "graphs-bfs-dfs"],
+        books: "Cracking the Coding Interview (708 pp) · cp-algorithms.com · roadmap.sh",
+        lessonSlugs: [
+          "problem-solving-big-o",
+          "dsa-math-recursion-divide-conquer",
+          "dsa-bit-manipulation-number-theory",
+        ],
       },
       {
-        id: "dsa-problem-solving-mod-2",
+        id: "dsa-tier-1",
         order: 2,
-        badge: "MODULE 2 · SYSTEMS DATA STRUCTURES",
+        badge: "L2 · LINEAR & MONOTONIC",
         title: {
-          bn: "প্রোডাকশন স্কেলের ডেটা স্ট্রাকচার",
-          en: "Production-Scale Data Structures",
+          bn: "Arrays, Hashing, Windows, Linked Lists ও Monotonic Stack",
+          en: "Arrays, Hashing, Windows, Linked Lists & Monotonic Stack",
         },
         subtitle: {
-          bn: "ডেটাবেস ইনডেক্সের B-Tree/LSM-Tree এবং ডিস্ট্রিবিউটেড সিস্টেমের Consistent Hashing রিং।",
-          en: "Database B-Tree vs LSM-Tree indexing and distributed consistent hashing rings.",
+          bn: "Dynamic arrays, hash collisions/tombstones, Prefix Sum+Map, Two Pointers, Sliding Window, Floyd Cycle, LRU ও Monotonic Stack/Deque।",
+          en: "Amortized growth, SipHash, prefix sums, two pointers, sliding windows, dummy heads, LRU & monotonic structures.",
         },
-        lessonSlugs: ["btree-vs-lsm-wal", "consistent-hashing-ring"],
+        books: "Cracking the Coding Interview · /practice (90 live problems)",
+        lessonSlugs: [
+          "dsa-arrays-strings-hashing-windows",
+          "dsa-linked-list-stack-monotonic-queue",
+        ],
+      },
+      {
+        id: "dsa-tier-2",
+        order: 3,
+        badge: "L3 · SEARCH, SORT, MATRIX & KADANE",
+        title: {
+          bn: "Binary Search, Sorting, Backtracking, Kadane, Matrix ও Quickselect",
+          en: "Binary Search, Sorting, Backtracking, Kadane, Matrix & Quickselect",
+        },
+        subtitle: {
+          bn: "ওভারফ্লো-সেফ midpoint, Answer Space, Merge/Quick/TimSort, Backtracking, Kadane's (all-negative ও circular), Matrix Rotate/Spiral ও Quickselect।",
+          en: "Overflow-safe binary search, sorting stability, backtracking, Kadane's algorithm, matrix rotate/spiral & randomized Quickselect.",
+        },
+        books: "roadmap.sh/datastructures-and-algorithms · CTCI",
+        lessonSlugs: [
+          "dsa-binary-search-sorting-backtracking",
+          "dsa-matrix-kadane-quickselect",
+        ],
+      },
+      {
+        id: "dsa-tier-3",
+        order: 4,
+        badge: "L4 · TREES, HEAPS, TRIES & LCA",
+        title: {
+          bn: "Trees, BST, AVL/RB, Heaps, Tries, Tree DP ও LCA (Binary Lifting)",
+          en: "Trees, BSTs, Heaps, Tries, Tree DP & LCA (Binary Lifting)",
+        },
+        subtitle: {
+          bn: "Global BST bounds, AVL/Red-Black, O(n) heapify, Trie/Radix, O(log n) Binary Lifting LCA, Tree DP ও Rerooting DP।",
+          en: "Ancestor bounds, balanced trees, linear heapify, prefix tries, O(log n) Binary Lifting LCA & 2-pass Rerooting Tree DP.",
+        },
+        books: "Princeton Algorithms 4e (§2.4, §5.2) · cp-algorithms.com · CTCI",
+        lessonSlugs: [
+          "dsa-trees-bst-heaps-tries",
+          "dsa-tree-dp-lca-binary-lifting",
+        ],
+      },
+      {
+        id: "dsa-tier-4",
+        order: 5,
+        badge: "L5 · GRAPHS, SHORTEST PATHS & TARJAN",
+        title: {
+          bn: "BFS/DFS, DSU, Topo, Dijkstra, Floyd-Warshall, Bipartite ও Tarjan",
+          en: "BFS/DFS, DSU, Topo, Dijkstra, Floyd-Warshall, Bipartite & Tarjan",
+        },
+        subtitle: {
+          bn: "Multi-source BFS, O(α(n)) DSU, Kahn Topo, Lazy Dijkstra, Bellman-Ford, MST, Floyd-Warshall, Bipartite ও Tarjan SCC/Bridges।",
+          en: "Traversals, Union-Find, shortest paths, MST, all-pairs Floyd-Warshall, 2-coloring bipartite & Tarjan SCC/Bridges.",
+        },
+        books: "Princeton Algorithms 4e (§1.5, §4.1–4.4) · cp-algorithms.com",
+        lessonSlugs: [
+          "graphs-bfs-dfs",
+          "dsa-dsu-topo-dijkstra-mst",
+          "dsa-floyd-tarjan-bipartite",
+        ],
+      },
+      {
+        id: "dsa-tier-5",
+        order: 6,
+        badge: "L6–L7 · DP, GREEDY & INTERVALS",
+        title: {
+          bn: "DP (Knapsack, Grid, Interval, Bitmask, Digit), Greedy ও Intervals",
+          en: "DP (Knapsack, Grid, Interval, Bitmask, Digit), Greedy & Intervals",
+        },
+        subtitle: {
+          bn: "0/1 বনাম Unbounded Knapsack, LCS/LIS/Edit, Grid DP, Interval DP (len loop), Bitmask TSP, Digit DP (tight), Exchange Proofs ও Sweep Line।",
+          en: "Knapsack invariants, Grid/Interval/Bitmask/Digit DP templates, greedy exchange proofs & interval sweep lines.",
+        },
+        books: "cp-algorithms.com · usaco.guide · roadmap.sh · CTCI",
+        lessonSlugs: [
+          "dsa-dp-memo-tabulation-knapsack",
+          "dsa-dp-grid-interval-bitmask-digit",
+          "dsa-greedy-intervals-exchange-proofs",
+        ],
+      },
+      {
+        id: "dsa-tier-6",
+        order: 7,
+        badge: "L8–L9+ · ADVANCED, FLOW & PROBABILISTIC",
+        title: {
+          bn: "Segment/Fenwick, KMP/Z/Manacher/Aho, Sqrt/Mo's, Flow, Bloom ও Skip List",
+          en: "Segment/Fenwick, Strings, Sqrt/Mo's, Max Flow, Bloom, Skip List & Storage",
+        },
+        subtitle: {
+          bn: "Fenwick/Segment Tree, KMP/Z/Manacher/Aho-Corasick, Sqrt/Mo's, Edmonds-Karp Max Flow, Bloom Filter, Skip List, B-Tree/LSM ও Consistent Hashing।",
+          en: "Range trees, linear string automata, offline Mo's, residual max flow, Bloom filters, Skip Lists & disk/hash-ring engines.",
+        },
+        books: "cp-algorithms.com · Wikipedia · Database Internals (590 pp) · DDIA (613 pp)",
+        lessonSlugs: [
+          "dsa-segment-fenwick-kmp-strings",
+          "dsa-adv-strings-range-flow-probabilistic",
+          "btree-vs-lsm-wal",
+          "consistent-hashing-ring",
+        ],
       },
     ],
     relatedProjectSlugs: ["mini-kv-wal-engine", "gateway-rate-limiter"],
@@ -499,7 +736,13 @@ export const COURSES: CourseDef[] = [
           bn: "IPv4/DNS/TCP/TLS 1.3 হ্যান্ডশেক এবং Zero Trust IAM/mTLS ফায়ারওয়াল আর্কিটেকচার।",
           en: "IPv4/DNS/TCP/TLS 1.3 handshakes and Zero Trust IAM, mTLS, and firewall boundaries.",
         },
-        lessonSlugs: ["ipv4-tcp-tls-handshake", "zero-trust-iam-firewall"],
+        lessonSlugs: [
+          "ipv4-tcp-tls-handshake",
+          "net-dns-internals-dnssec-anycast",
+          "net-http3-quic-migration",
+          "net-troubleshooting-tcpdump-wireshark",
+          "zero-trust-iam-firewall",
+        ],
       },
       {
         id: "networking-mod-2",
@@ -642,296 +885,207 @@ export const COURSES: CourseDef[] = [
     ],
   },
 
-  // 9. System Design
+  // 9. Unified Flagship: Systems Thinking, Architecture & Design
   {
     slug: "system-design",
     group: "architecture-data",
-    level: "Advanced",
+    level: "Zero → Top 1%",
     accent: "sky",
-    title: { bn: "ডিস্ট্রিবিউটেড সিস্টেম ডিজাইন", en: "Distributed System Design" },
-    shortTitle: "System Design",
+    title: {
+      bn: "সিস্টেম থিংকিং, আর্কিটেকচার ও ডিস্ট্রিবিউটেড ডিজাইন (ফ্ল্যাগশিপ)",
+      en: "Systems Thinking, Architecture & Design (Flagship)",
+    },
+    shortTitle: "Systems & Architecture",
     tagline: {
-      bn: "জিরো-টু-মিলিয়ন স্কেলিং, Consistent Hashing, Rate Limiter, Raft কনসেনসাস, স্ট্রিমিং ও রিয়েল-ওয়ার্ল্ড কেস স্টাডি।",
-      en: "Zero-to-millions scaling, consistent hashing, rate limiters, Raft consensus, streaming pipelines, and real-world case studies.",
+      bn: "Mindset → Blueprint → Details: Meadows/Cynefin/Wardley ও C4/ADR/DDD থেকে Raft, Cell-Based স্কেলিং, FinOps ও AI-Native সিস্টেম ডিজাইন।",
+      en: "Mindset → Blueprint → Details: from Meadows, Cynefin & Wardley to C4/ADR/DDD, Raft, Cell-Based scale, FinOps & 2027 AI systems.",
     },
     description: {
-      bn: "Alex Xu-এর System Design Interview এবং Martin Kleppmann-এর DDIA-এর সমন্বয়ে হাই-থ্রুপুট ও ফল্ট-টলারেন্ট সিস্টেম ডিজাইনের পূর্ণাঙ্গ কোর্স। ব্যাক-অফ-দ্য-এনভেলপ এস্টিমেশন, Consistent Hashing ও Rate Limiter থেকে নেটওয়ার্ক ফল্ট, Raft কনসেনসাস, ইভেন্ট স্ট্রিমিং এবং ডিস্ট্রিবিউটেড KV স্টোর, নিউজ ফিড, চ্যাট ও ফাইল স্টোরেজ আর্কিটেকচার হাতে-কলমে শিখবে।",
-      en: "A comprehensive system design track combining Alex Xu's System Design Interview with Martin Kleppmann's DDIA. Progress from zero-to-millions scaling, consistent hashing, and rate limiters through distributed faults, Raft consensus, and event streaming to real-world KV store, Snowflake ID, URL shortener, News Feed, Chat, and Drive architectures.",
+      bn: "আগের ৩টি আলাদা ট্র্যাক (Systems Thinking, System Architecture ও System Design) একত্র করে তৈরি ৭-স্তরের একক ফ্ল্যাগশিপ কোর্স। L0–L1-এ ডোনেলা মিডোস, Gall's Law, Cynefin, Conway ও Wardley Mapping; L2-এ C4 Model, ADR, Quanta, Fitness Functions ও DDD; এবং L3–L9+-এ Traffic, Storage, Consistency/Raft, Saga/Outbox, Cell-Based Shuffle Sharding, FinOps, Blameless Postmortems ও ২০২৭ AI-Native সিস্টেম ডিজাইন শেখানো হয়েছে।",
+      en: "One unified 7-level flagship course merging Systems Thinking (the Mindset), System Architecture (the Blueprint), and Distributed System Design (the Details) with zero duplicate lessons. Progress from Meadows' leverage points, Cynefin, Wardley Mapping, C4, ADRs, Fitness Functions, and DDD through storage internals, Raft consensus, Cell-Based Shuffle Sharding, FinOps unit economics, blameless postmortems, and 2027 AI-native architectures.",
     },
     outcomes: [
       {
-        bn: "ব্যাক-অফ-দ্য-এনভেলপ এস্টিমেশন, লোড ব্যালান্সার, CDN, ক্যাশিং, Consistent Hashing ও ডিস্ট্রিবিউটেড রেট লিমিটার ডিজাইন করা।",
-        en: "Scale systems from zero to millions using capacity estimation, load balancing, caching, consistent hashing, and distributed rate limiters.",
+        bn: "Meadows Leverage Points, Gall's Law, Cynefin, Conway's Law ও Wardley Mapping দিয়ে মূল সিস্টেমিক বটলনেক শনাক্ত করা।",
+        en: "Diagnose systemic bottlenecks using Meadows' leverage points, Gall's Law, Cynefin, Conway's Law, and Wardley Mapping.",
       },
       {
-        bn: "পার্শিয়াল ফেইলিউর, ক্লক স্কিউ, ফেন্সিং টোকেন, লিনিয়ারাইজেবিলিটি ও Raft কনসেনসাস দিয়ে স্প্লিট-ব্রেইনমুক্ত সিস্টেম বানানো।",
-        en: "Prevent split-brain and silent corruption using fencing tokens, monotonic clocks, linearizability, and Raft consensus quorums.",
+        bn: "C4 Model (L1–L4), Git-ভিত্তিক ADR, Architectural Quanta, Connascence, DDD ও CI Fitness Functions দিয়ে পরিবর্তনযোগ্য ব্লুপ্রিন্ট বানানো।",
+        en: "Keep architecture evolvable with C4 diagrams, ADRs, Architectural Quanta, Connascence, DDD, and automated CI fitness functions.",
       },
       {
-        bn: "লগ-ভিত্তিক ইভেন্ট স্ট্রিমিং, কনজিউমার গ্রুপ, CDC ও ইভেন্ট-টাইম ওয়াটারমার্ক দিয়ে ডিরাইভড ডেটা পাইপলাইন ডিজাইন করা।",
-        en: "Architect log-based stream processing pipelines with consumer groups, CDC, event-time watermarks, and idempotent sinks.",
+        bn: "ল্যাটেন্সি/P99, ক্যাশিং, B-Tree/LSM, Consistent Hashing, Rate Limiting, Raft কনসেনসাস, Saga ও Outbox দিয়ে হাই-স্কেল ও ফল্ট-টলারেন্ট সিস্টেম ডিজাইন করা।",
+        en: "Engineer fault-tolerant scale across caching, B-Tree/LSM engines, consistent hashing, rate limiting, Raft quorums, Sagas, and Outbox.",
       },
       {
-        bn: "ডিস্ট্রিবিউটেড KV স্টোর, Snowflake ID, URL Shortener, নিউজ ফিড/চ্যাট/Google Drive এবং B-Tree/LSM, SQL ও DI স্কেলিং ডিজাইন করা।",
-        en: "Design production architectures for KV stores, Snowflake IDs, URL shorteners, News Feeds, Chat, and Drive backed by tuned storage and services.",
-      },
-    ],
-    prerequisites: {
-      bn: "ব্যাকএন্ড API ডেভেলপমেন্ট, ডেটাবেস এবং নেটওয়ার্কিংয়ের প্রাথমিক অভিজ্ঞতা।",
-      en: "Working familiarity with backend APIs, relational databases, and basic networking.",
-    },
-    modules: [
-      {
-        id: "system-design-mod-1",
-        order: 1,
-        badge: "MODULE 1 · SCALING FOUNDATIONS & CORE PRIMITIVES",
-        title: {
-          bn: "জিরো টু মিলিয়ন স্কেলিং ও কোর বিল্ডিং ব্লক",
-          en: "Zero-to-Millions Scaling & Core Primitives",
-        },
-        subtitle: {
-          bn: "ব্যাক-অফ-দ্য-এনভেলপ এস্টিমেশন, ৪-ধাপ ডিজাইন ইন্টারভিউ ফ্রেমওয়ার্ক, LB/CDN/ক্যাশ স্কেলিং, Consistent Hashing রিং এবং Token-Bucket রেট লিমিটার।",
-          en: "Back-of-the-envelope estimation, 4-step design interview framework, LB/CDN/cache scaling, consistent hashing rings, and distributed token-bucket rate limiters.",
-        },
-        books: "System Design Interview Vol. 1 (Ch. 1–5)",
-        lessonSlugs: [
-          "sysdesign-scale-zero-to-millions",
-          "sysdesign-interview-framework-tradeoffs",
-          "consistent-hashing-ring",
-          "api-rate-limiter",
-        ],
-      },
-      {
-        id: "system-design-mod-2",
-        order: 2,
-        badge: "MODULE 2 · DISTRIBUTED FAULTS, CONSENSUS & STREAMING",
-        title: {
-          bn: "ডিস্ট্রিবিউটেড ফল্ট, Raft কনসেনসাস ও স্ট্রিম পাইপলাইন",
-          en: "Distributed Faults, Raft Consensus & Stream Pipelines",
-        },
-        subtitle: {
-          bn: "নেটওয়ার্ক পার্টিশন ও ক্লক স্কিউ, লিনিয়ারাইজেবিলিটি ও Raft লিডার ইলেকশন এবং লগ-ভিত্তিক ইভেন্ট স্ট্রিমিং ও ওয়াটারমার্ক।",
-          en: "Network partitions and clock skew, linearizability and Raft consensus, and log-based batch/stream processing pipelines.",
-        },
-        books: "Designing Data-Intensive Applications (Ch. 8–12) · Database Internals (Ch. 8–9, 14)",
-        lessonSlugs: [
-          "ddia-distributed-faults-clocks",
-          "ddia-consistency-consensus-raft",
-          "ddia-batch-stream-processing",
-        ],
-      },
-      {
-        id: "system-design-mod-3",
-        order: 3,
-        badge: "MODULE 3 · REAL-WORLD CASE STUDIES & BACKEND SCALE",
-        title: {
-          bn: "রিয়েল-ওয়ার্ল্ড সিস্টেম ডিজাইন কেস স্টাডি ও ব্যাকএন্ড স্কেল",
-          en: "Real-World Case Studies & Backend Storage Scale",
-        },
-        subtitle: {
-          bn: "ডিস্ট্রিবিউটেড KV স্টোর, Snowflake ID, URL Shortener, নিউজ ফিড/চ্যাট/Google Drive এবং B-Tree/LSM, SQL ও DI স্কেলিং।",
-          en: "Distributed KV stores, Snowflake IDs, URL shorteners, News Feed/Chat/Drive patterns, plus B-Tree/LSM, SQL, and DI backend tuning.",
-        },
-        books: "System Design Interview Vol. 1 (Ch. 6–8, 10–15) · Designing Data-Intensive Applications (Ch. 3)",
-        lessonSlugs: [
-          "sysdesign-kv-store-unique-id-url",
-          "sysdesign-feed-chat-drive-patterns",
-          "btree-vs-lsm-wal",
-          "efcore-sql-query-tuning",
-          "dotnet-aspnetcore-di",
-        ],
-      },
-    ],
-    relatedProjectSlugs: [
-      "gateway-rate-limiter",
-      "mini-kv-wal-engine",
-      "raft-consensus-kv",
-      "mvcc-transactional-store",
-      "zero-trust-reverse-proxy",
-    ],
-  },
-
-  // 10. System Architecture
-  {
-    slug: "system-architecture",
-    group: "architecture-data",
-    level: "Advanced",
-    accent: "slate",
-    title: { bn: "সিস্টেম আর্কিটেকচার ও DDD", en: "System Architecture & DDD" },
-    shortTitle: "System Architecture",
-    tagline: {
-      bn: "SOLID, Clean/Layered Architecture, DDD Bounded Context, DI ও Security-by-Design বাউন্ডারি।",
-      en: "SOLID, Clean/Layered Architecture, DDD Bounded Contexts, DI composition, and Security-by-Design boundaries.",
-    },
-    description: {
-      bn: "বড় কোডবেস কীভাবে বছরের পর বছর পরিবর্তনযোগ্য ও নিরাপদ থাকে? এই কোর্সে মডিউল বাউন্ডারি, ডিপেন্ডেন্সি ইনভার্সন, DDD Bounded Context, আর্কিটেকচারাল ট্রেড-অফ এবং Zero Trust সিকিউরিটি বাউন্ডারি ডিজাইন শিখবে।",
-      en: "Learn how large codebases stay evolvable and secure over years of change. Master SOLID, Clean/Layered boundaries, DDD Bounded Contexts, dependency injection composition, architectural trade-offs, and Zero Trust trust boundaries.",
-    },
-    outcomes: [
-      {
-        bn: "SOLID ও Dependency Inversion প্রয়োগ করে ডোমেইন লজিককে ইনফ্রাস্ট্রাকচার থেকে আলাদা রাখা।",
-        en: "Isolate domain logic from infrastructure using SOLID principles and Dependency Inversion.",
-      },
-      {
-        bn: "DDD Bounded Context ও Clean/Modular Monolith বাউন্ডারি নির্ধারণ করে টিম স্কেল করা।",
-        en: "Define DDD Bounded Contexts and modular boundaries that scale across teams without accidental coupling.",
-      },
-      {
-        bn: "Dependency Injection কম্পোজিশন রুট ও লাইফটাইম (Singleton/Scoped/Transient) সঠিকভাবে পরিচালনা করা।",
-        en: "Structure clean DI composition roots and avoid captive-dependency bugs across lifetimes.",
-      },
-      {
-        bn: "আর্কিটেকচারাল ট্রেড-অফ (সরলতা বনাম ফ্লেক্সিবিলিটি) ও Zero Trust সিকিউরিটি বাউন্ডারি মূল্যায়ন করা।",
-        en: "Evaluate architectural trade-offs and embed Zero Trust security boundaries from day one.",
+        bn: "Strangler Fig, Cell-Based Shuffle Sharding, FinOps (Cross-AZ/NAT/unit economics), Blameless Postmortem ও LLM Gateway/Token Budget ডিজাইন করা।",
+        en: "Bound blast radius via Strangler Fig & Cell-Based Shuffle Sharding while mastering FinOps, blameless postmortems, and AI gateway economics.",
       },
     ],
     prerequisites: {
-      bn: "OOP, ব্যাকএন্ড সার্ভিস ডেভেলপমেন্ট এবং অন্তত একটি মাঝারি প্রজেক্টে কাজের অভিজ্ঞতা।",
-      en: "Experience with OOP and building at least one multi-module backend application.",
+      bn: "ব্যাকএন্ড API, ডেটাবেস ও নেটওয়ার্কিংয়ের প্রাথমিক অভিজ্ঞতা (L0–L1 মডিউল থেকে ধীরে ধীরে শুরু করা যাবে)।",
+      en: "Basic familiarity with APIs, databases, and networking (starts cleanly from L0–L1 Systems Thinking).",
     },
     modules: [
       {
-        id: "system-architecture-mod-1",
+        id: "system-design-tier-0",
         order: 1,
-        badge: "MODULE 1 · SIMPLICITY & CORE FOUNDATIONS",
+        badge: "L0–L1 · MINDSET",
         title: {
-          bn: "SOLID ফাউন্ডেশন ও Code Simplicity সূত্র",
-          en: "SOLID Foundations & Code Simplicity Laws",
+          bn: "সিস্টেম থিংকিং: Leverage, Cynefin, Wardley ও Simplicity",
+          en: "Systems Thinking: Leverage, Cynefin, Wardley & Simplicity",
         },
         subtitle: {
-          bn: "ক্লিন মডিউল বাউন্ডারি, SOLID নীতি এবং দীর্ঘমেয়াদি রক্ষণাবেক্ষণ খরচ কমানোর সফটওয়্যার ডিজাইন সমীকরণ।",
-          en: "Clean module boundaries, SOLID principles, and the Equation of Software Design for sustainable change.",
+          bn: "ফিডব্যাক লুপ, Meadows ১২ লিভারেজ পয়েন্ট, Gall's Law, Cynefin, Conway's Law, Wardley Mapping, Code Simplicity ও ৪-ধাপের ডিজাইন ফ্রেমওয়ার্ক।",
+          en: "Feedback loops, Meadows' leverage points, Gall's Law, Cynefin, Conway's Law, Wardley Mapping, Code Simplicity & the 4-step design framework.",
         },
-        books: "Code Simplicity (Max Kanat-Alexander, Ch. 1–12)",
+        books: "Code Simplicity (90 pp) · Asking the Right Questions (226 pp) · martinfowler.com",
         lessonSlugs: [
-          "system-architecture-solid-ddd",
+          "systems-thinking-leverage-cynefin-wardley",
+          "system-thinking-tradeoffs",
           "code-simplicity-design-laws",
+          "sysdesign-interview-framework-tradeoffs",
         ],
       },
       {
-        id: "system-architecture-mod-2",
+        id: "system-design-tier-1",
         order: 2,
-        badge: "MODULE 2 · DDD TACTICAL & STRATEGIC DESIGN",
+        badge: "L2 · BLUEPRINT",
         title: {
-          bn: "DDD ট্যাকটিক্যাল/স্ট্র্যাটেজিক ডিজাইন ও DI",
-          en: "DDD Tactical/Strategic Design & DI",
+          bn: "আর্কিটেকচার ব্লুপ্রিন্ট: C4, ADR, Fitness Functions ও DDD",
+          en: "Architecture Blueprint: C4, ADRs, Fitness Functions & DDD",
         },
         subtitle: {
-          bn: "Entity/Value Object/Aggregate ইনভ্যারিয়েন্ট, Bounded Context, Context Map/ACL এবং Dependency Injection কম্পোজিশন।",
-          en: "Entity/Value Object/Aggregate invariants, Bounded Contexts, Context Maps/ACL, and Dependency Injection composition.",
+          bn: "C4 Model (L1–L4), Git ADR, Architectural Quanta, Connascence, CI Fitness Functions, SOLID/Clean, DDD Tactical/Strategic ও DI লাইফটাইম।",
+          en: "C4 Model, Git ADRs, Architectural Quanta, Connascence, CI Fitness Functions, SOLID/Clean, DDD Tactical/Strategic & DI lifetimes.",
         },
-        books: "Domain-Driven Design (Eric Evans, Parts I–IV)",
+        books: "Domain-Driven Design (359 pp) · c4model.com · adr.github.io · martinfowler.com",
         lessonSlugs: [
+          "arch-c4-adr-quanta-fitness-functions",
+          "system-architecture-solid-ddd",
           "ddd-tactical-entities-aggregates",
           "ddd-strategic-bounded-contexts",
           "dotnet-aspnetcore-di",
         ],
       },
       {
-        id: "system-architecture-mod-3",
+        id: "system-design-tier-2",
         order: 3,
-        badge: "MODULE 3 · TRADEOFFS & TRUST",
+        badge: "L3 · CORE SCALE",
         title: {
-          bn: "আর্কিটেকচারাল ট্রেড-অফ ও Security-by-Design",
-          en: "Architectural Trade-offs & Security-by-Design",
+          bn: "কোর ট্রাফিক, প্রোটোকল, API ও Real-Time সিস্টেম",
+          en: "Core Traffic, Protocols, APIs & Real-Time",
         },
         subtitle: {
-          bn: "জটিলতার দীর্ঘমেয়াদি খরচ, CAP/PACELC ট্রেড-অফ এবং Zero Trust নেটওয়ার্ক/IAM বাউন্ডারি।",
-          en: "Long-term complexity costs, CAP/PACELC trade-offs, and Zero Trust IAM/network boundaries.",
+          bn: "Little's Law, P99, L4/L7 LB, Zero-to-Millions, TCP/TLS, REST/gRPC/GraphQL, OAuth2/OIDC এবং Polling/SSE/WebSockets/WebRTC।",
+          en: "Little's Law, P99, L4/L7 LB, Zero-to-Millions, TCP/TLS, REST/gRPC/GraphQL, OAuth2/OIDC & real-time transports.",
         },
-        books: "Designing Data-Intensive Applications (Ch. 1, 12)",
-        lessonSlugs: ["system-thinking-tradeoffs", "zero-trust-iam-firewall"],
-      },
-    ],
-    relatedProjectSlugs: [
-      "event-driven-order-ddd",
-      "zero-trust-reverse-proxy",
-      "gateway-rate-limiter",
-    ],
-  },
-
-  // 11. System Thinking
-  {
-    slug: "system-thinking",
-    group: "architecture-data",
-    level: "Advanced",
-    accent: "emerald",
-    title: { bn: "সিস্টেম থিংকিং ও ইঞ্জিনিয়ারিং ট্রেড-অফ", en: "System Thinking & Engineering Trade-offs" },
-    shortTitle: "System Thinking",
-    tagline: {
-      bn: "ফিডব্যাক লুপ, ব্যাকপ্রেশার, CAP/PACELC ট্রেড-অফ, Code Simplicity এবং সিস্টেম ডিজাইন ইন্টারভিউ ফ্রেমওয়ার্ক।",
-      en: "Mental models for feedback loops, backpressure, CAP/PACELC trade-offs, Code Simplicity, and design frameworks.",
-    },
-    description: {
-      bn: "সিনিয়র ও স্টাফ ইঞ্জিনিয়াররা শুধু কোড নয়, পুরো সিস্টেমের ডায়নামিকস দেখেন। রিট্রাই স্টর্ম, কিউ ব্যাকপ্রেশার, লক কনটেনশন, Code Simplicity-র ডিজাইন সূত্র এবং ৪-ধাপের সিস্টেম ডিজাইন ট্রেড-অফ ফ্রেমওয়ার্ক গভীরভাবে বিশ্লেষণ করতে শিখবে।",
-      en: "Senior and staff engineers reason about whole-system dynamics, not isolated functions. Analyze feedback loops, retry storms, bounded-queue backpressure, lock contention, Code Simplicity design laws, and structured system design trade-offs.",
-    },
-    outcomes: [
-      {
-        bn: "রিইনফোর্সিং বনাম ব্যালেন্সিং ফিডব্যাক লুপ (যেমন রিট্রাই স্টর্ম ও ক্যাসকেডিং ফেইলিওর) শনাক্ত করা।",
-        en: "Identify reinforcing and balancing feedback loops such as retry storms and cascading failures.",
-      },
-      {
-        bn: "CAP/PACELC এবং Code Simplicity-র ভ্যালু বনাম এফর্ট ট্রেড-অফ যুক্তিসহ উপস্থাপন করা।",
-        en: "Articulate CAP/PACELC and Code Simplicity value-vs-effort trade-offs in design reviews.",
-      },
-      {
-        bn: "৪-ধাপ সিস্টেম ডিজাইন ফ্রেমওয়ার্ক, রেট লিমিটিং ও বাউন্ডেড কিউয়ের মাধ্যমে ব্যাকপ্রেশার ও স্কেল পরিচালনা করা।",
-        en: "Apply the 4-step system design framework, rate limiting, and bounded queues to handle scale and overload.",
-      },
-      {
-        bn: "লক কনটেনশন, ডেডলক ও ইভেন্ট-লুপ ব্লকিং কীভাবে থ্রুপুট ধসিয়ে দেয় তা নির্ণয় করা।",
-        en: "Diagnose how lock contention, deadlocks, and event-loop starvation collapse system throughput.",
-      },
-    ],
-    prerequisites: {
-      bn: "ব্যাকএন্ড সিস্টেম, কনকারেন্সি বা আর্কিটেকচার সম্পর্কে মধ্যম পর্যায়ের ধারণা।",
-      en: "Intermediate familiarity with backend services, concurrency, or system architecture.",
-    },
-    modules: [
-      {
-        id: "system-thinking-mod-1",
-        order: 1,
-        badge: "MODULE 1 · FEEDBACK, SIMPLICITY & BOUNDARIES",
-        title: {
-          bn: "ফিডব্যাক লুপ, সরলতার সূত্র ও বাউন্ডারি ডিজাইন",
-          en: "Feedback Loops, Simplicity Laws & Boundary Design",
-        },
-        subtitle: {
-          bn: "CAP/PACELC, Code Simplicity সমীকরণ এবং টেকসই মডিউল বাউন্ডারি।",
-          en: "CAP/PACELC, Code Simplicity design laws, and sustainable module boundaries.",
-        },
-        books: "Code Simplicity (Max Kanat-Alexander) · DDIA (Ch. 1, 12)",
+        books: "System Design Interview 2e (269 pp) · AlgoMaster · roadmap.sh",
         lessonSlugs: [
-          "system-thinking-tradeoffs",
-          "code-simplicity-design-laws",
-          "system-architecture-solid-ddd",
+          "sysdesign-core-metrics-lb-ha",
+          "sysdesign-scale-zero-to-millions",
+          "ipv4-tcp-tls-handshake",
+          "backend-rest-grpc-graphql",
+          "backend-oauth2-oidc-jwt-sessions",
+          "sysdesign-realtime-polling-sse-ws-webrtc",
         ],
       },
       {
-        id: "system-thinking-mod-2",
-        order: 2,
-        badge: "MODULE 2 · FRAMEWORKS, BACKPRESSURE & CONTENTION",
+        id: "system-design-tier-3",
+        order: 4,
+        badge: "L4 · DATA & EDGES",
         title: {
-          bn: "ডিজাইন ফ্রেমওয়ার্ক, ব্যাকপ্রেশার ও কনটেনশন ডায়নামিকস",
-          en: "Design Frameworks, Backpressure & Contention Dynamics",
+          bn: "স্টোরেজ ইঞ্জিন, ক্যাশিং, Rate Limiter ও Async Queues",
+          en: "Storage Engines, Caching, Rate Limiting & Async Queues",
         },
         subtitle: {
-          bn: "৪-ধাপ সিস্টেম ডিজাইন ও ট্রেড-অফ ফ্রেমওয়ার্ক, রেট লিমিটিং, লক কনটেনশন ও ইভেন্ট-লুপ স্থিতিশীলতা।",
-          en: "4-step system design trade-off framework, rate limiting, lock contention, deadlocks, and event-loop stability.",
+          bn: "DB মডেল ও CDN/S3, Redis Stampede ডিফেন্স, B-Tree বনাম LSM/WAL, Consistent Hashing, PG ইনডেক্স, Rate Limiter এবং Kafka/RabbitMQ।",
+          en: "8 DB models & S3/CDN, Redis stampede defense, B-Tree vs LSM/WAL, Consistent Hashing, PG indexes, Rate Limiter & Kafka/RabbitMQ.",
         },
-        books: "System Design Interview Vol. 1 (Ch. 2–3)",
+        books: "DDIA (613 pp) · Database Internals (590 pp) · stripe.com/blog · cloudflare",
         lessonSlugs: [
-          "sysdesign-interview-framework-tradeoffs",
+          "sysdesign-specialized-dbs-storage-cdn",
+          "backend-redis-caching-stampede",
+          "btree-vs-lsm-wal",
+          "consistent-hashing-ring",
+          "pg-indexes-gin-gist-brin-skipscan",
           "api-rate-limiter",
+          "sysdesign-async-queues-kafka-rabbitmq",
+        ],
+      },
+      {
+        id: "system-design-tier-4",
+        order: 5,
+        badge: "L5 · HARD PARTS",
+        title: {
+          bn: "ডিস্ট্রিবিউটেড রিলায়েবিলিটি, কনটেনশন ও Zero Trust",
+          en: "Distributed Reliability, Contention & Zero Trust",
+        },
+        subtitle: {
+          bn: "Deadlock/Event-Loop, Microservices/CQRS/Resilience, Faults/Clocks, Raft Consensus, 2PC বনাম Saga/Outbox এবং Zero Trust বাউন্ডারি।",
+          en: "Deadlocks/event loops, Microservices/CQRS/resilience, faults & clocks, Raft consensus, Saga/Outbox & Zero Trust boundaries.",
+        },
+        books: "DDIA Ch. 7–9 · microservices.io · AWS Builders' Library",
+        lessonSlugs: [
           "locks-deadlock-event-loop",
+          "sysdesign-architecture-microservices-patterns",
+          "ddia-distributed-faults-clocks",
+          "ddia-consistency-consensus-raft",
+          "sysdesign-distributed-tx-saga-outbox",
+          "zero-trust-iam-firewall",
+        ],
+      },
+      {
+        id: "system-design-tier-5",
+        order: 6,
+        badge: "L6–L7 · SCALE & EVOLUTION",
+        title: {
+          bn: "মাইগ্রেশন, Cell-Based Shuffle Sharding, Data Scale ও Prod Ops",
+          en: "Migration, Cells, Shuffle Sharding, Data Scale & Ops",
+        },
+        subtitle: {
+          bn: "Strangler Fig, AWS Cell-Based & Shuffle Sharding, Retry Jitter/Netflix Shedding, H3/Bloom/HLL, CDC/Lakehouse, Canary, K8s ও OpenTelemetry।",
+          en: "Strangler Fig, AWS cells & shuffle sharding, jitter & load shedding, H3/Bloom/HLL, CDC/Lakehouse, canary deploys, K8s & OTel.",
+        },
+        books: "AWS Cell-Based Guide · Netflix TechBlog · OpenTelemetry · DDIA Ch. 10–12",
+        lessonSlugs: [
+          "arch-strangler-cells-shuffle-sharding",
+          "sysdesign-geospatial-probabilistic-lakehouse",
+          "ddia-batch-stream-processing",
+          "sysdesign-deployment-strategies-prod",
+          "devops-kubernetes-pods-gateway-pss",
+          "backend-opentelemetry-structured-logs",
+        ],
+      },
+      {
+        id: "system-design-tier-6",
+        order: 7,
+        badge: "L8–L9+ · PRINCIPAL",
+        title: {
+          bn: "রিয়েল কেস স্টাডি, FinOps, Postmortems ও ২০২৭ AI সিস্টেম",
+          en: "Case Studies, FinOps, Postmortems & 2027 AI Systems",
+        },
+        subtitle: {
+          bn: "KV/Snowflake/URL, Feed/Chat/Drive, Uber/YouTube/Notification/Ticketmaster এবং FinOps, Google SRE Blameless Postmortems ও AI Gateway অর্থনীতি।",
+          en: "KV/Snowflake/URL, Feed/Chat/Drive, Uber/YouTube/Notify/Booking plus FinOps unit economics, blameless postmortems & AI gateways.",
+        },
+        books: "Google SRE Book · FinOps Foundation · Uber H3 · System Design Interview 2e",
+        lessonSlugs: [
+          "sysdesign-kv-store-unique-id-url",
+          "sysdesign-feed-chat-drive-patterns",
+          "sysdesign-cases-uber-youtube-notify-booking",
+          "sysdesign-finops-postmortems-ai-2027",
         ],
       },
     ],
     relatedProjectSlugs: [
       "gateway-rate-limiter",
-      "deadlock-free-worker-pool",
       "event-driven-order-ddd",
+      "deadlock-free-worker-pool",
+      "mini-kv-wal-engine",
+      "raft-consensus-kv",
+      "mvcc-transactional-store",
+      "zero-trust-reverse-proxy",
     ],
   },
 
@@ -988,6 +1142,9 @@ export const COURSES: CourseDef[] = [
         },
         lessonSlugs: [
           "zero-trust-iam-firewall",
+          "sec-threat-modeling-stride",
+          "sec-pentesting-methodology-labs",
+          "sec-secure-coding-cloud-iam",
           "web-api-security-owasp",
           "memory-safety-models",
         ],

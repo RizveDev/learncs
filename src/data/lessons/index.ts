@@ -12,16 +12,24 @@ import { CSHARP_TIER3_A_LESSONS } from "./csharp/tier3PartA";
 import { CSHARP_TIER3_B_LESSONS } from "./csharp/tier3PartB";
 import { CSHARP_TIER4_A_LESSONS } from "./csharp/tier4PartA";
 import { CSHARP_TIER4_B_LESSONS } from "./csharp/tier4PartB";
+import { CSHARP_NEW_UPGRADE_LESSONS } from "./csharp/tierNewUpgrades";
+import { CSHARP_PHASE2_WEB_DATA_LESSONS } from "./csharp/tierPhase2WebData";
+import { CSHARP_PHASE2_CLOUD_AI_LESSONS } from "./csharp/tierPhase2CloudAi";
+import { applyCsharpEnrichment } from "./csharp/upgradesEnrichment";
 import { C_TIER0_LESSONS } from "./c/cTier0Basics";
 import { C_TIER1_LESSONS } from "./c/cTier1Core";
 import { C_TIER2_LESSONS } from "./c/cTier2MemoryModules";
 import { C_TIER3_LESSONS } from "./c/cTier3PosixSystems";
 import { C_TIER4_LESSONS } from "./c/cTier4Top1Internals";
+import { C_NEW_UPGRADE_LESSONS } from "./c/cNewUpgrades";
+import { applyCEnrichment } from "./c/cUpgradesEnrichment";
 import { RUST_TIER0_LESSONS } from "./rust/rustTier0Basics";
 import { RUST_TIER1_LESSONS } from "./rust/rustTier1Core";
 import { RUST_TIER2_LESSONS } from "./rust/rustTier2Abstractions";
 import { RUST_TIER3_LESSONS } from "./rust/rustTier3AsyncWeb";
 import { RUST_TIER4_LESSONS } from "./rust/rustTier4Top1Internals";
+import { RUST_NEW_UPGRADE_LESSONS } from "./rust/rustNewUpgrades";
+import { applyRustEnrichment } from "./rust/rustUpgradesEnrichment";
 import { OS_TIER0_LESSONS } from "./os/osTier0Cpu";
 import { OS_TIER1_LESSONS } from "./os/osTier1VmBasics";
 import { OS_TIER2_LESSONS } from "./os/osTier2VmDeep";
@@ -36,6 +44,31 @@ import { DB_TX_REPLICATION_LESSONS } from "./data/dbTxReplication";
 import { DDIA_DISTRIBUTED_LESSONS } from "./data/ddiaDistributed";
 import { SYSTEM_DESIGN_CASES_LESSONS } from "./data/systemDesignCases";
 import { DDD_SIMPLICITY_LESSONS } from "./arch/dddSimplicity";
+import { POLYGLOT_API_AUTH_LESSONS } from "./web/polyglotApiAuth";
+import { POLYGLOT_CACHE_OTEL_LESSONS } from "./web/polyglotCacheOtel";
+import { DEVOPS_CORE_LESSONS } from "./devops/devopsCore";
+import { DEVOPS_GITOPS_SRE_LESSONS } from "./devops/devopsGitopsSre";
+import { PG_TUNING_EXPLAIN_LESSONS } from "./postgres/pgTuningExplain";
+import { PG_VACUUM_HA_LESSONS } from "./postgres/pgVacuumHa";
+import { SYSDESIGN_LAYERS_1_TO_3 } from "./sysdesign/sysdesignLayers1to3";
+import { SYSDESIGN_LAYERS_4_TO_7 } from "./sysdesign/sysdesignLayers4to7";
+import { SYSDESIGN_CASE_STUDIES_2027 } from "./sysdesign/sysdesignCaseStudies2027";
+import { SYSDESIGN_FLAGSHIP_UPGRADES } from "./sysdesign/flagshipUpgrades";
+import { applyFlagshipEnrichment } from "./sysdesign/flagshipEnrichment";
+import { DSA_PART1_LESSONS } from "./dsa/dsaPart1Basics";
+import { DSA_PART2_LESSONS } from "./dsa/dsaPart2TreesGraphs";
+import { DSA_PART3_LESSONS } from "./dsa/dsaPart3DpAdv";
+import { DSA_PART4_LESSONS } from "./dsa/dsaPart4BitsMatrixLca";
+import { DSA_PART5_LESSONS } from "./dsa/dsaPart5GraphDpAdv";
+import { applyDsaEnrichment } from "./dsa/dsaEnrichment";
+import { CPP_PART1_LESSONS } from "./cpp/cppPart1Core";
+import { CPP_PART2_LESSONS } from "./cpp/cppPart2Modern";
+import { CPP_PART3_LESSONS } from "./cpp/cppPart3Systems";
+import { CPP_PART4_LESSONS } from "./cpp/cppPart4BasicsStlTest";
+import { CPP_PART5_LESSONS } from "./cpp/cppPart5NetCpp26Perf";
+import { NET_WAVE_A_LESSONS } from "./net/netWaveALessons";
+import { SEC_WAVE_A_LESSONS } from "./sec/secWaveALessons";
+import { DEVOPS_WAVE_A_LESSONS } from "./devops/devopsWaveALessons";
 import { POINTERS_DEEP } from "./deep/pointersDeep";
 import { STACK_HEAP_DEEP } from "./deep/stackHeapDeep";
 import { DOTNET_DI_DEEP } from "./deep/dotnetDiDeep";
@@ -58,17 +91,23 @@ const DEEP_CHAPTER_MAP: Record<string, DeepChapterContent> = {
 
 function attachDeepChapter(lesson: LessonData): LessonData {
   const deep = DEEP_CHAPTER_MAP[lesson.slug] ?? lesson.deepChapter;
-  if (!deep) return lesson;
+  const applyAll = (item: LessonData) =>
+    applyDsaEnrichment(
+      applyFlagshipEnrichment(
+        applyRustEnrichment(applyCEnrichment(applyCsharpEnrichment(item))),
+      ),
+    );
+  if (!deep) return applyAll(lesson);
   const existingQuizIds = new Set(lesson.quiz.map((q) => q.id));
   const extraQuiz = (deep.extraQuiz ?? []).filter((q) => !existingQuizIds.has(q.id));
-  return {
+  return applyAll({
     ...lesson,
     deepChapter: deep,
     tradeoffs: deep.extraTradeoffs
       ? [...lesson.tradeoffs, ...deep.extraTradeoffs]
       : lesson.tradeoffs,
     quiz: extraQuiz.length > 0 ? [...lesson.quiz, ...extraQuiz] : lesson.quiz,
-  };
+  });
 }
 
 export const ALL_LESSONS: LessonData[] = [
@@ -85,16 +124,21 @@ export const ALL_LESSONS: LessonData[] = [
   ...CSHARP_TIER3_B_LESSONS,
   ...CSHARP_TIER4_A_LESSONS,
   ...CSHARP_TIER4_B_LESSONS,
+  ...CSHARP_NEW_UPGRADE_LESSONS,
+  ...CSHARP_PHASE2_WEB_DATA_LESSONS,
+  ...CSHARP_PHASE2_CLOUD_AI_LESSONS,
   ...C_TIER0_LESSONS,
   ...C_TIER1_LESSONS,
   ...C_TIER2_LESSONS,
   ...C_TIER3_LESSONS,
   ...C_TIER4_LESSONS,
+  ...C_NEW_UPGRADE_LESSONS,
   ...RUST_TIER0_LESSONS,
   ...RUST_TIER1_LESSONS,
   ...RUST_TIER2_LESSONS,
   ...RUST_TIER3_LESSONS,
   ...RUST_TIER4_LESSONS,
+  ...RUST_NEW_UPGRADE_LESSONS,
   ...OS_TIER0_LESSONS,
   ...OS_TIER1_LESSONS,
   ...OS_TIER2_LESSONS,
@@ -109,6 +153,29 @@ export const ALL_LESSONS: LessonData[] = [
   ...DDIA_DISTRIBUTED_LESSONS,
   ...SYSTEM_DESIGN_CASES_LESSONS,
   ...DDD_SIMPLICITY_LESSONS,
+  ...POLYGLOT_API_AUTH_LESSONS,
+  ...POLYGLOT_CACHE_OTEL_LESSONS,
+  ...DEVOPS_CORE_LESSONS,
+  ...DEVOPS_GITOPS_SRE_LESSONS,
+  ...PG_TUNING_EXPLAIN_LESSONS,
+  ...PG_VACUUM_HA_LESSONS,
+  ...SYSDESIGN_LAYERS_1_TO_3,
+  ...SYSDESIGN_LAYERS_4_TO_7,
+  ...SYSDESIGN_CASE_STUDIES_2027,
+  ...SYSDESIGN_FLAGSHIP_UPGRADES,
+  ...DSA_PART1_LESSONS,
+  ...DSA_PART2_LESSONS,
+  ...DSA_PART3_LESSONS,
+  ...DSA_PART4_LESSONS,
+  ...DSA_PART5_LESSONS,
+  ...CPP_PART1_LESSONS,
+  ...CPP_PART2_LESSONS,
+  ...CPP_PART3_LESSONS,
+  ...CPP_PART4_LESSONS,
+  ...CPP_PART5_LESSONS,
+  ...NET_WAVE_A_LESSONS,
+  ...SEC_WAVE_A_LESSONS,
+  ...DEVOPS_WAVE_A_LESSONS,
 ].map(attachDeepChapter);
 
 export function getLessonBySlug(slug: string): LessonData | undefined {

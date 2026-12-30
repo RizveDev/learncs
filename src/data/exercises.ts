@@ -1,8 +1,22 @@
 import type { ExerciseItem } from "@/types/content";
 import { SYSTEMS_EXERCISES } from "./exercisesSystems";
 import { DATA_SYSTEMS_EXERCISES } from "./exercisesDataSystems";
+import { WEB_BACKEND_EXERCISES } from "./exercisesWeb";
+import { WAVE2_EXERCISES } from "./exercisesWave2";
+import { SYSDESIGN_EXERCISES } from "./exercisesSysDesign";
+import { CSHARP_EXERCISES } from "./exercisesCsharp";
+import { C_EXERCISES } from "./exercisesC";
+import { RUST_EXERCISES } from "./exercisesRust";
+import { SYSTEMS_FLAGSHIP_EXERCISES } from "./exercisesSystemsFlagship";
+import { DSA_EXERCISES } from "./exercisesDsa";
+import { CPP_EXERCISES } from "./exercisesCpp";
+import { WAVE_A_EXERCISES } from "./exercisesWaveA";
 
 export const EXERCISES: ExerciseItem[] = [
+  ...WEB_BACKEND_EXERCISES,
+  ...WAVE_A_EXERCISES,
+  ...WAVE2_EXERCISES,
+  ...SYSDESIGN_EXERCISES,
   {
     id: "ex-endian-1",
     trackId: 1,
@@ -407,4 +421,10 @@ println!("{first}");`,
   },
   ...SYSTEMS_EXERCISES,
   ...DATA_SYSTEMS_EXERCISES,
+  ...CSHARP_EXERCISES,
+  ...C_EXERCISES,
+  ...RUST_EXERCISES,
+  ...SYSTEMS_FLAGSHIP_EXERCISES,
+  ...DSA_EXERCISES,
+  ...CPP_EXERCISES,
 ];

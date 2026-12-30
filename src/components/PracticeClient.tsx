@@ -9,6 +9,7 @@ import {
   ArrowUpDown,
   Bookmark,
   Brain,
+  Building2,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
@@ -19,6 +20,7 @@ import {
   FileCode2,
   Filter,
   FlaskConical,
+  Layers,
   LayoutList,
   Search,
   ShieldAlert,
@@ -33,6 +35,8 @@ import { useApp } from "@/context/AppContext";
 import { ADR_LABS } from "@/data/adrLabs";
 import { EXERCISES } from "@/data/exercises";
 import { ALL_PROBLEMS } from "@/data/problems";
+import { COMPANY_INTERVIEW_CATALOG } from "@/data/problems/companyCatalog";
+import { PROBLEM_SHEETS, TOP_COMPANIES, TP_CORE_TOPICS } from "@/data/problems/metadata";
 import { DSA_PATTERNS, PLANNED_PROBLEMS } from "@/data/problems/patterns";
 import { WAR_ROOM_SCENARIOS, type WarRoomSeverity } from "@/data/warRoom";
 import type {
@@ -40,6 +44,7 @@ import type {
   ExerciseItem,
   ProblemDifficulty,
   ProblemPatternId,
+  ProblemSheetId,
   SkillTier,
 } from "@/types/content";
 import { RichText } from "./RichText";
@@ -168,6 +173,12 @@ export function PracticeClient() {
   const [diffFilter, setDiffFilter] = useState<"ALL" | ProblemDifficulty>("ALL");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
   const [ratingRange, setRatingRange] = useState<RatingRange>("ALL");
+  const [companyFilter, setCompanyFilter] = useState<"ALL" | string>("ALL");
+  const [sheetFilter, setSheetFilter] = useState<"ALL" | ProblemSheetId>("ALL");
+  const [topicFilter, setTopicFilter] = useState<"ALL" | string>("ALL");
+  const [pageSize, setPageSize] = useState<15 | 30 | 999>(15);
+  const [page, setPage] = useState(1);
+  const [showAllTpTopics, setShowAllTpTopics] = useState(false);
   const [sortBy, setSortBy] = useState<SortBy>("rating-asc");
   const [expandedPatterns, setExpandedPatterns] = useState<Record<string, boolean>>(() => {
     const initial: Record<string, boolean> = {};
@@ -239,7 +250,10 @@ export function PracticeClient() {
     patternFilter !== "ALL" ||
     diffFilter !== "ALL" ||
     statusFilter !== "ALL" ||
-    ratingRange !== "ALL";
+    ratingRange !== "ALL" ||
+    companyFilter !== "ALL" ||
+    sheetFilter !== "ALL" ||
+    topicFilter !== "ALL";
 
   const clearFilters = () => {
     setSearch("");
@@ -247,7 +261,48 @@ export function PracticeClient() {
     setDiffFilter("ALL");
     setStatusFilter("ALL");
     setRatingRange("ALL");
+    setCompanyFilter("ALL");
+    setSheetFilter("ALL");
+    setTopicFilter("ALL");
+    setPage(1);
   };
+
+  // Company & sheet counts across live problems + queued TP/FAANG catalog
+  const companyStats = useMemo(() => {
+    const map = new Map<string, { live: number; queued: number }>();
+    for (const c of TOP_COMPANIES) map.set(c, { live: 0, queued: 0 });
+    for (const p of ALL_PROBLEMS) {
+      for (const c of p.companyTags ?? []) {
+        const cur = map.get(c) ?? { live: 0, queued: 0 };
+        cur.live += 1;
+        map.set(c, cur);
+      }
+    }
+    for (const item of COMPANY_INTERVIEW_CATALOG) {
+      for (const c of item.companyTags) {
+        const cur = map.get(c) ?? { live: 0, queued: 0 };
+        cur.queued += 1;
+        map.set(c, cur);
+      }
+    }
+    return TOP_COMPANIES.map((name) => ({
+      name,
+      live: map.get(name)?.live ?? 0,
+      queued: map.get(name)?.queued ?? 0,
+    }));
+  }, []);
+
+  const sheetCounts = useMemo(() => {
+    const counts: Record<string, { live: number; queued: number }> = {};
+    for (const sh of PROBLEM_SHEETS) counts[sh] = { live: 0, queued: 0 };
+    for (const p of ALL_PROBLEMS) {
+      for (const sh of p.sheets ?? []) counts[sh].live += 1;
+    }
+    for (const item of COMPANY_INTERVIEW_CATALOG) {
+      for (const sh of item.sheets) counts[sh].queued += 1;
+    }
+    return counts;
+  }, []);
 
   // Filtered & sorted live problems
   const filteredProblems = useMemo(() => {
@@ -256,6 +311,9 @@ export function PracticeClient() {
       if (patternFilter !== "ALL" && p.patternId !== patternFilter) return false;
       if (diffFilter !== "ALL" && p.difficulty !== diffFilter) return false;
       if (!matchesRatingRange(p.rating, ratingRange)) return false;
+      if (companyFilter !== "ALL" && !(p.companyTags ?? []).includes(companyFilter)) return false;
+      if (sheetFilter !== "ALL" && !(p.sheets ?? []).includes(sheetFilter)) return false;
+      if (topicFilter !== "ALL" && !(p.topics ?? []).includes(topicFilter)) return false;
 
       const isSolved = mounted && solvedProblems.includes(p.slug);
       const isSaved = mounted && bookmarkedProblems.includes(p.slug);
@@ -265,7 +323,7 @@ export function PracticeClient() {
 
       if (q) {
         const pat = PATTERN_MAP.get(p.patternId);
-        const hay = `${p.number} ${p.slug} ${p.title.en} ${p.title.bn} ${p.rating} ${p.difficulty} ${pat?.title.en ?? ""} ${pat?.title.bn ?? ""} ${pat?.shortTitle ?? ""}`.toLowerCase();
+        const hay = `${p.number} ${p.slug} ${p.title.en} ${p.title.bn} ${p.rating} ${p.difficulty} ${pat?.title.en ?? ""} ${pat?.title.bn ?? ""} ${pat?.shortTitle ?? ""} ${(p.companyTags ?? []).join(" ")} ${(p.sheets ?? []).join(" ")} ${(p.topics ?? []).join(" ")} ${p.tpNumber ?? ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -287,7 +345,31 @@ export function PracticeClient() {
     });
 
     return sorted;
-  }, [search, patternFilter, diffFilter, statusFilter, ratingRange, sortBy, mounted, solvedProblems, bookmarkedProblems]);
+  }, [search, patternFilter, diffFilter, statusFilter, ratingRange, companyFilter, sheetFilter, topicFilter, sortBy, mounted, solvedProblems, bookmarkedProblems]);
+
+  const filteredCatalog = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return COMPANY_INTERVIEW_CATALOG.filter((item) => {
+      if (patternFilter !== "ALL" && item.patternId !== patternFilter) return false;
+      if (diffFilter !== "ALL" && item.difficulty !== diffFilter) return false;
+      if (companyFilter !== "ALL" && !item.companyTags.includes(companyFilter)) return false;
+      if (sheetFilter !== "ALL" && !item.sheets.includes(sheetFilter)) return false;
+      if (topicFilter !== "ALL" && !item.topics.includes(topicFilter)) return false;
+      if (q) {
+        const hay = `${item.title} ${item.difficulty} ${item.topics.join(" ")} ${item.companyTags.join(" ")} ${item.sheets.join(" ")} ${item.tpCategory ?? ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [search, patternFilter, diffFilter, companyFilter, sheetFilter, topicFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredProblems.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const pagedProblems = useMemo(() => {
+    if (pageSize >= 999) return filteredProblems;
+    const start = (safePage - 1) * pageSize;
+    return filteredProblems.slice(start, start + pageSize);
+  }, [filteredProblems, pageSize, safePage]);
 
   // Filtered planned problems (shown inside Accordion when not filtering for Solved/Saved)
   const filteredPlanned = useMemo(() => {
@@ -504,12 +586,12 @@ export function PracticeClient() {
                 />
               </div>
               {PLANNED_PROBLEMS.length === 0 ? (
-                <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+                <div className="inline-flex flex-wrap items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
                   <Sparkles className="h-3 w-3 shrink-0 text-emerald-500" />
                   <span>
                     {lang === "bn"
-                      ? `${toBengaliDigits(DSA_PATTERNS.length)}টি প্যাটার্ন · ${toBengaliDigits(totalLive)}/${toBengaliDigits(totalLive)} সম্পূর্ণ লাইভ!`
-                      : `${DSA_PATTERNS.length} patterns · All ${totalLive} problems live!`}
+                      ? `${toBengaliDigits(totalLive)}টি লাইভ · ${toBengaliDigits(COMPANY_INTERVIEW_CATALOG.length)}টি কিউয়ে · ${toBengaliDigits(TOP_COMPANIES.length)}টি কোম্পানি`
+                      : `${totalLive} live · ${COMPANY_INTERVIEW_CATALOG.length} queued · ${TOP_COMPANIES.length} companies`}
                   </span>
                 </div>
               ) : (
@@ -598,23 +680,132 @@ export function PracticeClient() {
             </div>
           </section>
 
+          {/* TutorialsPoint-Style Company Tag Strip */}
+          <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-3 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Building2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                <h2 className="text-xs sm:text-sm font-extrabold text-[var(--text)]">
+                  {lang === "bn"
+                    ? "টপ টেক কোম্পানি ইন্টারভিউ ট্যাগ (২০টি কোম্পানি)"
+                    : "Top Tech Company Interview Tags (20 Companies)"}
+                </h2>
+              </div>
+              {companyFilter !== "ALL" && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCompanyFilter("ALL");
+                    setPage(1);
+                  }}
+                  className="text-[11px] font-bold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
+                >
+                  {lang === "bn" ? `${companyFilter} সরাও` : `Clear ${companyFilter}`}
+                </button>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {companyStats.map((co) => {
+                const active = companyFilter === co.name;
+                return (
+                  <button
+                    key={co.name}
+                    type="button"
+                    onClick={() => {
+                      setCompanyFilter(active ? "ALL" : co.name);
+                      setPage(1);
+                    }}
+                    className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[11px] font-bold transition cursor-pointer ${
+                      active
+                        ? "border-emerald-500 bg-emerald-600 text-white shadow-sm"
+                        : "border-[var(--border)] bg-[var(--surface-alt)] text-[var(--text)] hover:border-emerald-500/50"
+                    }`}
+                  >
+                    <span>{co.name}</span>
+                    <span
+                      className={`rounded-md px-1.5 py-0.5 font-mono-code text-[10px] ${
+                        active
+                          ? "bg-white/20 text-white"
+                          : "bg-[var(--surface)] text-[var(--text-muted)]"
+                      }`}
+                    >
+                      {co.live + co.queued}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
           {/* Filter & Sort Toolbar */}
           <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-3 shadow-sm">
+            {/* Study Sheets Quick Pills */}
+            <div className="flex flex-wrap items-center gap-1.5 pb-1 border-b border-[var(--border)]">
+              <Layers className="mr-1 h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+              <span className="mr-1 text-[11px] font-bold text-[var(--text-muted)]">
+                {lang === "bn" ? "স্টাডি শিট:" : "Study Sheets:"}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setSheetFilter("ALL");
+                  setPage(1);
+                }}
+                className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+                  sheetFilter === "ALL"
+                    ? "border-emerald-500 bg-emerald-600 text-white"
+                    : "border-[var(--border)] bg-[var(--surface-alt)] text-[var(--text-muted)] hover:text-[var(--text)]"
+                }`}
+              >
+                {lang === "bn" ? "সব শিট" : "All Sheets"}
+              </button>
+              {PROBLEM_SHEETS.map((sh) => {
+                const active = sheetFilter === sh;
+                const sc = sheetCounts[sh];
+                return (
+                  <button
+                    key={sh}
+                    type="button"
+                    onClick={() => {
+                      setSheetFilter(active ? "ALL" : sh);
+                      setPage(1);
+                    }}
+                    className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+                      active
+                        ? "border-emerald-500 bg-emerald-600 text-white"
+                        : "border-[var(--border)] bg-[var(--surface-alt)] text-[var(--text-muted)] hover:text-[var(--text)]"
+                    }`}
+                  >
+                    <span>{sh}</span>
+                    <span className="font-mono-code text-[10px] opacity-80">
+                      {sc ? sc.live + sc.queued : 0}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
             <div className="grid gap-3 md:grid-cols-12">
               {/* Search */}
-              <div className="relative md:col-span-4">
+              <div className="relative md:col-span-3">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
                 <input
                   type="text"
                   value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setPage(1);
+                  }}
                   aria-label={lang === "bn" ? "প্রবলেম খুঁজো" : "Search problems"}
-                  placeholder={lang === "bn" ? "শিরোনাম, প্যাটার্ন, নম্বর বা রেটিং খুঁজো..." : "Search title, pattern, slug, or rating..."}
+                  placeholder={lang === "bn" ? "শিরোনাম, কোম্পানি বা টপিক খুঁজো..." : "Search title, company, or topic..."}
                   className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] py-2 pl-9 pr-8 text-xs font-medium text-[var(--text)] placeholder:text-[var(--text-muted)] focus:border-emerald-500 focus:outline-none"
                 />
                 {search && (
                   <button
-                    onClick={() => setSearch("")}
+                    onClick={() => {
+                      setSearch("");
+                      setPage(1);
+                    }}
                     aria-label={lang === "bn" ? "সার্চ মুছো" : "Clear search"}
                     className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
                   >
@@ -628,7 +819,10 @@ export function PracticeClient() {
                 <select
                   aria-label={lang === "bn" ? "প্যাটার্ন অনুযায়ী ফিল্টার" : "Filter by pattern"}
                   value={patternFilter}
-                  onChange={(e) => setPatternFilter(e.target.value as "ALL" | ProblemPatternId)}
+                  onChange={(e) => {
+                    setPatternFilter(e.target.value as "ALL" | ProblemPatternId);
+                    setPage(1);
+                  }}
                   className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2 text-xs font-semibold text-[var(--text)] focus:border-emerald-500 focus:outline-none cursor-pointer"
                 >
                   <option value="ALL">
@@ -642,12 +836,37 @@ export function PracticeClient() {
                 </select>
               </div>
 
+              {/* TutorialsPoint Topic dropdown */}
+              <div className="md:col-span-2">
+                <select
+                  aria-label={lang === "bn" ? "টপিক অনুযায়ী ফিল্টার" : "Filter by topic"}
+                  value={topicFilter}
+                  onChange={(e) => {
+                    setTopicFilter(e.target.value);
+                    setPage(1);
+                  }}
+                  className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2 text-xs font-semibold text-[var(--text)] focus:border-emerald-500 focus:outline-none cursor-pointer"
+                >
+                  <option value="ALL">
+                    {lang === "bn" ? `সব টপিক (${TP_CORE_TOPICS.length})` : `All Topics (${TP_CORE_TOPICS.length})`}
+                  </option>
+                  {TP_CORE_TOPICS.map((tp) => (
+                    <option key={tp} value={tp}>
+                      {tp}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
               {/* Rating range */}
               <div className="md:col-span-2">
                 <select
                   aria-label={lang === "bn" ? "রেটিং রেঞ্জ অনুযায়ী ফিল্টার" : "Filter by rating range"}
                   value={ratingRange}
-                  onChange={(e) => setRatingRange(e.target.value as RatingRange)}
+                  onChange={(e) => {
+                    setRatingRange(e.target.value as RatingRange);
+                    setPage(1);
+                  }}
                   className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2 text-xs font-semibold text-[var(--text)] focus:border-emerald-500 focus:outline-none cursor-pointer"
                 >
                   <option value="ALL">{lang === "bn" ? "সব রেটিং" : "All Ratings"}</option>
@@ -658,7 +877,7 @@ export function PracticeClient() {
               </div>
 
               {/* Sort dropdown */}
-              <div className="relative md:col-span-3">
+              <div className="relative md:col-span-2">
                 <ArrowUpDown className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
                 <select
                   aria-label={lang === "bn" ? "প্রবলেম সর্ট করো" : "Sort problems"}
@@ -666,8 +885,8 @@ export function PracticeClient() {
                   onChange={(e) => setSortBy(e.target.value as SortBy)}
                   className="w-full rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] py-2 pl-8 pr-3 text-xs font-semibold text-[var(--text)] focus:border-emerald-500 focus:outline-none cursor-pointer"
                 >
-                  <option value="rating-asc">{lang === "bn" ? "সর্ট: রেটিং ↑ (সহজ → কঠিন)" : "Sort: Rating ↑"}</option>
-                  <option value="rating-desc">{lang === "bn" ? "সর্ট: রেটিং ↓ (কঠিন → সহজ)" : "Sort: Rating ↓"}</option>
+                  <option value="rating-asc">{lang === "bn" ? "সর্ট: রেটিং ↑" : "Sort: Rating ↑"}</option>
+                  <option value="rating-desc">{lang === "bn" ? "সর্ট: রেটিং ↓" : "Sort: Rating ↓"}</option>
                   <option value="number">{lang === "bn" ? "সর্ট: নম্বর (#)" : "Sort: # Number"}</option>
                   <option value="difficulty">{lang === "bn" ? "সর্ট: কঠিনতা" : "Sort: Difficulty"}</option>
                   <option value="pattern">{lang === "bn" ? "সর্ট: প্যাটার্ন" : "Sort: Pattern"}</option>
@@ -779,7 +998,7 @@ export function PracticeClient() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border)]">
-                    {filteredProblems.map((problem) => {
+                    {pagedProblems.map((problem) => {
                       const isSolved = mounted && solvedProblems.includes(problem.slug);
                       const isSaved = mounted && bookmarkedProblems.includes(problem.slug);
                       const pat = PATTERN_MAP.get(problem.patternId);
@@ -846,6 +1065,23 @@ export function PracticeClient() {
                             <p className="mt-0.5 line-clamp-1 text-[11px] text-[var(--text-muted)]">
                               <RichText text={problem.summary[lang]} />
                             </p>
+                            {problem.companyTags && problem.companyTags.length > 0 && (
+                              <div className="mt-1 flex flex-wrap items-center gap-1">
+                                {problem.companyTags.slice(0, 3).map((co) => (
+                                  <span
+                                    key={co}
+                                    className="rounded border border-[var(--border)] bg-[var(--surface-alt)] px-1.5 py-0.5 text-[9.5px] font-semibold text-[var(--text-muted)]"
+                                  >
+                                    {co}
+                                  </span>
+                                ))}
+                                {problem.companyTags.length > 3 && (
+                                  <span className="text-[9.5px] font-bold text-[var(--text-muted)]">
+                                    +{problem.companyTags.length - 3}
+                                  </span>
+                                )}
+                              </div>
+                            )}
                           </td>
                           <td className="px-3 py-3">
                             <span className="inline-flex rounded-md border border-[var(--border)] bg-[var(--surface-alt)] px-2 py-0.5 text-[11px] font-semibold text-[var(--text-muted)] whitespace-nowrap">
@@ -887,6 +1123,54 @@ export function PracticeClient() {
                   </tbody>
                 </table>
               </div>
+
+              {filteredProblems.length > 0 && (
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] bg-[var(--surface-alt)]/50 px-4 py-3 text-xs">
+                  <span className="font-semibold text-[var(--text-muted)] tabular-nums">
+                    {lang === "bn"
+                      ? `দেখানো হচ্ছে ${pageSize >= 999 ? 1 : (safePage - 1) * pageSize + 1}–${pageSize >= 999 ? filteredProblems.length : Math.min(safePage * pageSize, filteredProblems.length)} / মোট ${filteredProblems.length}টি`
+                      : `Showing ${pageSize >= 999 ? 1 : (safePage - 1) * pageSize + 1}–${pageSize >= 999 ? filteredProblems.length : Math.min(safePage * pageSize, filteredProblems.length)} of ${filteredProblems.length}`}
+                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <select
+                      aria-label={lang === "bn" ? "প্রতি পৃষ্ঠায় সংখ্যা" : "Rows per page"}
+                      value={pageSize}
+                      onChange={(e) => {
+                        setPageSize(Number(e.target.value) as 15 | 30 | 999);
+                        setPage(1);
+                      }}
+                      className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2 py-1 text-[11px] font-bold text-[var(--text)] cursor-pointer"
+                    >
+                      <option value={15}>15 / page</option>
+                      <option value={30}>30 / page</option>
+                      <option value={999}>All</option>
+                    </select>
+                    {pageSize < 999 && totalPages > 1 && (
+                      <div className="inline-flex items-center gap-1">
+                        <button
+                          type="button"
+                          disabled={safePage <= 1}
+                          onClick={() => setPage((p) => Math.max(1, p - 1))}
+                          className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-bold disabled:opacity-40 cursor-pointer"
+                        >
+                          {lang === "bn" ? "আগে" : "Prev"}
+                        </button>
+                        <span className="px-2 font-mono-code text-[11px] font-bold text-[var(--text)]">
+                          {safePage} / {totalPages}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={safePage >= totalPages}
+                          onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                          className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 text-[11px] font-bold disabled:opacity-40 cursor-pointer"
+                        >
+                          {lang === "bn" ? "পরে" : "Next"}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
 
               {filteredProblems.length === 0 && (
                 <div className="p-10 text-center space-y-2">
@@ -1058,6 +1342,14 @@ export function PracticeClient() {
                                 >
                                   <RichText text={problem.title[lang]} />
                                 </Link>
+                                {problem.companyTags && problem.companyTags.slice(0, 2).map((co) => (
+                                  <span
+                                    key={co}
+                                    className="hidden sm:inline-flex rounded border border-[var(--border)] bg-[var(--surface-alt)] px-1.5 py-0.5 text-[9.5px] font-semibold text-[var(--text-muted)]"
+                                  >
+                                    {co}
+                                  </span>
+                                ))}
                               </div>
 
                               <div className="flex flex-wrap items-center gap-2">
@@ -1136,6 +1428,162 @@ export function PracticeClient() {
               )}
             </section>
           )}
+
+          {/* TUTORIALSPOINT 73 CATEGORIES & UPCOMING COMPANY INTERVIEW QUEUE */}
+          <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-5 shadow-sm">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--border)] pb-4">
+              <div className="space-y-1">
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 text-[10.5px] font-bold text-indigo-700 dark:text-indigo-300">
+                  <Sparkles className="h-3 w-3" />
+                  <span>
+                    {lang === "bn"
+                      ? "TutorialsPoint + FAANG / Blind 75 / NeetCode 150 মাস্টার ইনডেক্স"
+                      : "TutorialsPoint + FAANG / Blind 75 / NeetCode 150 Master Index"}
+                  </span>
+                </div>
+                <h2 className="text-lg font-extrabold text-[var(--text)]">
+                  {lang === "bn"
+                    ? `৭৩টি ক্যাটাগরি ও আপকামিং কোম্পানি ইন্টারভিউ কিউ (${toBengaliDigits(filteredCatalog.length)} / ${toBengaliDigits(COMPANY_INTERVIEW_CATALOG.length)})`
+                    : `73 Core Topics & Upcoming Company Interview Queue (${filteredCatalog.length} / ${COMPANY_INTERVIEW_CATALOG.length})`}
+                </h2>
+                <p className="text-xs text-[var(--text-muted)] max-w-3xl">
+                  {lang === "bn"
+                    ? `এখন ${toBengaliDigits(totalLive)}টি প্রবলেম ৪টি ভাষায় (JS/C#/C/Rust) ও ৪৫০+ টেস্ট কেসসহ সম্পূর্ণ লাইভ। নিচের তালিকাটি TutorialsPoint-এর ৭৩টি কোর টপিক ও বড় কোম্পানির বাকি হাই-ইয়েল্ড ইন্টারভিউ প্রশ্নগুলোর রোডম্যাপ (একটিও ভাঙা/ফাঁকা লিংক নেই)।`
+                    : `${totalLive} problems are live & runnable in JS/C#/C/Rust with 450 test cases. Below are all 73 TutorialsPoint core topic tags plus ${COMPANY_INTERVIEW_CATALOG.length} queued high-yield company interview classics planned for upcoming runnable waves (zero stub/404 pages).`}
+                </p>
+              </div>
+            </div>
+
+            {/* 73 TutorialsPoint Core Topic Pills */}
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-extrabold text-[var(--text)]">
+                  {lang === "bn" ? "TutorialsPoint ৭৩টি কোর DSA ক্যাটাগরি" : "73 TutorialsPoint Core DSA Categories"}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowAllTpTopics((s) => !s)}
+                  className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+                >
+                  {showAllTpTopics
+                    ? lang === "bn"
+                      ? "সংক্ষিপ্ত করো"
+                      : "Show less"
+                    : lang === "bn"
+                    ? "সব ৭৩টি দেখাও"
+                    : "See all 73 topics"}
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {(showAllTpTopics ? TP_CORE_TOPICS : TP_CORE_TOPICS.slice(0, 24)).map((tp) => {
+                  const active = topicFilter === tp;
+                  return (
+                    <button
+                      key={tp}
+                      type="button"
+                      onClick={() => {
+                        setTopicFilter(active ? "ALL" : tp);
+                        setPage(1);
+                      }}
+                      className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                        active
+                          ? "border-emerald-500 bg-emerald-600 text-white"
+                          : "border-[var(--border)] bg-[var(--surface-alt)] text-[var(--text-muted)] hover:border-emerald-500/40 hover:text-[var(--text)]"
+                      }`}
+                    >
+                      {tp}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Queued High-Yield Company Interview Table */}
+            <div className="overflow-hidden rounded-xl border border-dashed border-[var(--border)] bg-[var(--surface-alt)]/30">
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[740px] border-collapse text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-[var(--border)] bg-[var(--surface-alt)] text-[10.5px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                      <th className="px-3 py-2.5">{lang === "bn" ? "সমস্যা" : "Problem"}</th>
+                      <th className="w-24 px-3 py-2.5">{lang === "bn" ? "কঠিনতা" : "Difficulty"}</th>
+                      <th className="px-3 py-2.5">{lang === "bn" ? "কোম্পানি ট্যাগ" : "Companies"}</th>
+                      <th className="px-3 py-2.5">{lang === "bn" ? "টপিক ও শিট" : "Topics & Sheets"}</th>
+                      <th className="w-28 px-3 py-2.5 text-right">{lang === "bn" ? "স্ট্যাটাস" : "Status"}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--border)]/70">
+                    {filteredCatalog.slice(0, 30).map((item) => (
+                      <tr key={item.id} className="hover:bg-[var(--surface)]/70 transition">
+                        <td className="px-3 py-2.5">
+                          <div className="flex items-center gap-2">
+                            <span className="font-bold text-[var(--text)]">{item.title}</span>
+                            {item.tpCategory && (
+                              <span className="rounded bg-indigo-500/10 px-1.5 py-0.5 font-mono-code text-[9.5px] font-bold text-indigo-700 dark:text-indigo-300">
+                                {item.tpCategory}
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                        <td className="px-3 py-2.5">
+                          <span className={`inline-flex rounded-md border px-2 py-0.5 text-[10px] font-bold ${getDiffBadgeClass(item.difficulty)}`}>
+                            {getDiffLabel(item.difficulty, lang)}
+                          </span>
+                        </td>
+                        <td className="px-3 py-2.5">
+                          <div className="flex flex-wrap gap-1">
+                            {item.companyTags.slice(0, 3).map((co) => (
+                              <span
+                                key={co}
+                                className="rounded border border-[var(--border)] bg-[var(--surface)] px-1.5 py-0.5 text-[10px] font-semibold text-[var(--text-muted)]"
+                              >
+                                {co}
+                              </span>
+                            ))}
+                            {item.companyTags.length > 3 && (
+                              <span className="text-[10px] font-bold text-[var(--text-muted)]">
+                                +{item.companyTags.length - 3}
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                        <td className="px-3 py-2.5">
+                          <div className="flex flex-wrap gap-1">
+                            {item.topics.slice(0, 3).map((tp) => (
+                              <span
+                                key={tp}
+                                className="rounded border border-sky-500/20 bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-medium text-sky-700 dark:text-sky-300"
+                              >
+                                {tp}
+                              </span>
+                            ))}
+                          </div>
+                        </td>
+                        <td className="px-3 py-2.5 text-right">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold text-amber-700 dark:text-amber-300 whitespace-nowrap">
+                            {lang === "bn" ? "আপকামিং" : "Queued Next"}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {filteredCatalog.length > 30 && (
+                <div className="border-t border-[var(--border)] px-4 py-2 text-[11px] font-semibold text-[var(--text-muted)]">
+                  {lang === "bn"
+                    ? `আরও ${filteredCatalog.length - 30}টি কিউয়েড প্রবলেম আছে — কোম্পানি, টপিক বা সার্চ দিয়ে ফিল্টার করো।`
+                    : `Showing top 30 of ${filteredCatalog.length} queued interview problems — filter by company, topic, sheet, or search to narrow down.`}
+                </div>
+              )}
+              {filteredCatalog.length === 0 && (
+                <div className="p-6 text-center text-xs text-[var(--text-muted)]">
+                  {lang === "bn"
+                    ? "এই ফিল্টারে কোনো আপকামিং কিউয়েড প্রবলেম নেই।"
+                    : "No queued interview problems match your active filters."}
+                </div>
+              )}
+            </div>
+          </section>
         </div>
       )}
 

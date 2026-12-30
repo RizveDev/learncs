@@ -81,7 +81,7 @@ type SteppedTrackId =
 
 interface SteppedTrackConfig {
   tiers: CurriculumTierMeta[];
-  resolveTier: (lesson: LessonData) => 0 | 1 | 2 | 3 | 4;
+  resolveTier: (lesson: LessonData) => 0 | 1 | 2 | 3 | 4 | 5 | 6;
   headerBadge: BiText;
   searchPlaceholder: BiText;
   emptyMsg: BiText;

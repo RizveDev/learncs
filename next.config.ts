@@ -5,6 +5,20 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  async redirects() {
+    return [
+      {
+        source: "/courses/system-thinking",
+        destination: "/courses/system-design#system-design-tier-0",
+        permanent: true,
+      },
+      {
+        source: "/courses/system-architecture",
+        destination: "/courses/system-design#system-design-tier-1",
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

@@ -101,11 +101,14 @@ export function SyncStatusBadge({ compact = false }: { compact?: boolean }) {
     <div
       role="status"
       aria-live="polite"
-      className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-3 py-1.5 text-[11px] font-semibold text-[var(--text-muted)]"
+      className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--text-muted)]"
     >
       {icon}
-      <span>
+      <span className="hidden sm:inline">
         {user ? label : lang === "bn" ? "গেস্ট মোড — লোকাল সেভ" : "Guest mode — saved locally"}
+      </span>
+      <span className="sm:hidden">
+        {user ? label : lang === "bn" ? "লোকাল" : "Local"}
       </span>
       {canRetry && (
         <button

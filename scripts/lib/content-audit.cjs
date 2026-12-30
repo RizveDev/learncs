@@ -236,7 +236,15 @@ function runAudit(options = {}) {
       if (prereq === lesson.slug) addIssue(`Lesson ${lesson.slug} lists itself as prerequisite`);
     }
 
-    for (const lang of ["c", "rust", "csharp"]) {
+    const requiredCodeLangs =
+      lesson.codeMode === "polyglot-backend"
+        ? ["python", "go", "typescript"]
+        : lesson.codeMode === "devops-sre"
+          ? ["bash", "yaml", "hcl"]
+          : lesson.codeMode === "postgres-dba"
+            ? ["sql"]
+            : ["c", "rust", "csharp"];
+    for (const lang of requiredCodeLangs) {
       if (!lesson.codeExample?.[lang]?.code?.trim()) {
         addIssue(`Lesson ${lesson.slug} missing codeExample.${lang}`);
       }

@@ -10,9 +10,12 @@ import React, {
 } from "react";
 import type { User } from "@supabase/supabase-js";
 import type {
+  ActiveDayReps,
   CodeLang,
+  DailyMinGoal,
   Lang,
   LessonStatus,
+  PracticeLoopStep,
   QuizQuestion,
   ReviewItem,
   Theme,
@@ -91,6 +94,22 @@ interface AppContextValue {
   currentStreak: number;
   bestStreak: number;
 
+  // Active-Thinking Loop, Tiny Daily Minimum & 100-Day Builder Identity
+  dailyMinGoal: DailyMinGoal;
+  setDailyMinGoal: (g: DailyMinGoal) => void;
+  implementationIntention: string;
+  setImplementationIntention: (text: string) => void;
+  restDaysUsed: string[];
+  toggleRestDayToday: () => void;
+  practiceLoopLog: Record<string, PracticeLoopStep[]>;
+  togglePracticeLoopStep: (key: string, step: PracticeLoopStep) => void;
+  activeRepsLog: Record<string, ActiveDayReps>;
+  recordActiveRep: (kind: "build" | "error" | "rebuild" | "vary") => void;
+  microBuildsDone: string[];
+  toggleMicroBuildDone: (slug: string) => void;
+  builderStartDate: string | null;
+  builderDayNumber: number;
+
   // Account & Profile (Guest localStorage + optional Supabase sync)
   profile: UserProfile;
   updateProfile: (patch: Partial<UserProfile>) => void;
@@ -138,6 +157,37 @@ const K_PROFILE = "syslearn_profile";
 const K_REVIEW = "syslearn_review_queue";
 const K_WAR_ROOMS = "syslearn_war_rooms";
 const K_ADRS = "syslearn_adrs";
+const K_DAILY_MIN = "syslearn_daily_min_goal";
+const K_INTENTION = "syslearn_impl_intention";
+const K_REST_DAYS = "syslearn_rest_days";
+const K_LOOP_LOG = "syslearn_practice_loop";
+const K_ACTIVE_REPS = "syslearn_active_reps";
+const K_MICRO_BUILDS = "syslearn_micro_builds_done";
+const K_BUILDER_START = "syslearn_builder_start_date";
+
+const EMPTY_REPS: ActiveDayReps = {
+  builds: 0,
+  errorsDiagnosed: 0,
+  rebuilds: 0,
+  variations: 0,
+};
+
+function todayIsoKey(): string {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function calcBuilderDay(startIso: string | null): number {
+  if (!startIso) return 1;
+  const start = new Date(`${startIso}T00:00:00`).getTime();
+  const now = new Date(`${todayIsoKey()}T00:00:00`).getTime();
+  if (!Number.isFinite(start) || !Number.isFinite(now)) return 1;
+  const diff = Math.floor((now - start) / 86400000) + 1;
+  return Math.max(1, diff);
+}
 const K_SYNC_QUEUE = "syslearn_sync_queue";
 const K_LAST_SYNC = "syslearn_last_sync";
 
@@ -292,7 +342,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Lang>("bn");
   const [bnFont, setBnFontState] = useState<BnFont>("noto");
   const [readerScale, setReaderScaleState] = useState<number>(1);
-  const [theme, setThemeState] = useState<Theme>("dark");
+  const [theme, setThemeState] = useState<Theme>("light");
   const [codeLang, setCodeLangState] = useState<CodeLang>("c");
 
   const [lessonStatus, lessonStatusRef, setLessonStatus] = useRefState<
@@ -311,6 +361,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [reviewQueue, reviewQueueRef, setReviewQueue] = useRefState<ReviewItem[]>([]);
   const [completedWarRooms, , setCompletedWarRooms] = useRefState<string[]>([]);
   const [completedAdrs, , setCompletedAdrs] = useRefState<string[]>([]);
+  const [dailyMinGoal, , setDailyMinGoalState] = useRefState<DailyMinGoal>("10-min");
+  const [implementationIntention, , setImplementationIntentionState] = useRefState<string>("");
+  const [restDaysUsed, restDaysRef, setRestDaysUsed] = useRefState<string[]>([]);
+  const [practiceLoopLog, practiceLoopRef, setPracticeLoopLog] = useRefState<
+    Record<string, PracticeLoopStep[]>
+  >({});
+  const [activeRepsLog, activeRepsRef, setActiveRepsLog] = useRefState<
+    Record<string, ActiveDayReps>
+  >({});
+  const [microBuildsDone, microBuildsRef, setMicroBuildsDone] = useRefState<string[]>([]);
+  const [builderStartDate, , setBuilderStartDate] = useRefState<string | null>(null);
   const [profile, profileRef, setProfile] = useRefState<UserProfile>(DEFAULT_PROFILE);
   const [syncQueue, syncQueueRef, setSyncQueue] = useRefState<SyncOperation[]>([]);
 
@@ -347,7 +408,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setThemeState(sTheme);
         document.documentElement.classList.toggle("dark", sTheme === "dark");
       } else {
-        document.documentElement.classList.add("dark");
+        document.documentElement.classList.remove("dark");
       }
 
       const sCode = localStorage.getItem(K_CODE) as CodeLang | null;
@@ -373,6 +434,30 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       const sEx = localStorage.getItem(K_EX);
       if (sEx) setSolvedExercises(JSON.parse(sEx));
+      const sDailyMin = localStorage.getItem(K_DAILY_MIN);
+      if (sDailyMin === "1-bug" || sDailyMin === "1-function" || sDailyMin === "10-min") {
+        setDailyMinGoalState(sDailyMin);
+      }
+      const sIntention = localStorage.getItem(K_INTENTION);
+      if (sIntention) setImplementationIntentionState(sIntention);
+      const sRest = localStorage.getItem(K_REST_DAYS);
+      if (sRest) setRestDaysUsed(JSON.parse(sRest));
+      const sLoop = localStorage.getItem(K_LOOP_LOG);
+      if (sLoop) setPracticeLoopLog(JSON.parse(sLoop));
+      const sReps = localStorage.getItem(K_ACTIVE_REPS);
+      if (sReps) setActiveRepsLog(JSON.parse(sReps));
+      const sMicro = localStorage.getItem(K_MICRO_BUILDS);
+      if (sMicro) setMicroBuildsDone(JSON.parse(sMicro));
+      const sStart = localStorage.getItem(K_BUILDER_START);
+      if (sStart) {
+        setBuilderStartDate(sStart);
+      } else {
+        const init = todayIsoKey();
+        setBuilderStartDate(init);
+        try {
+          localStorage.setItem(K_BUILDER_START, init);
+        } catch {}
+      }
       const sMys = localStorage.getItem(K_MYSTERY);
       if (sMys) setMysterySolved(JSON.parse(sMys));
       const sProbSolved = localStorage.getItem(K_PROB_SOLVED);
@@ -429,16 +514,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const timer = window.setInterval(() => setNowMs(Date.now()), 60000);
     return () => window.clearInterval(timer);
   }, [
+    setActiveRepsLog,
     setActivityLog,
     setBookmarkedProblems,
+    setBuilderStartDate,
     setCompletedAdrs,
     setCompletedWarRooms,
+    setDailyMinGoalState,
+    setImplementationIntentionState,
     setLessonStatus,
+    setMicroBuildsDone,
     setMysterySolved,
+    setPracticeLoopLog,
     setProblemNotes,
     setProfile,
     setProjectChecklist,
     setProjectLinks,
+    setRestDaysUsed,
     setReviewQueue,
     setSolvedExercises,
     setSolvedProblems,
@@ -1337,10 +1429,90 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setSolvedProblems,
   ]);
 
+  const setDailyMinGoal = useCallback(
+    (g: DailyMinGoal) => {
+      setDailyMinGoalState(g);
+      try {
+        localStorage.setItem(K_DAILY_MIN, g);
+      } catch {}
+    },
+    [setDailyMinGoalState],
+  );
+
+  const setImplementationIntention = useCallback(
+    (text: string) => {
+      setImplementationIntentionState(text);
+      try {
+        localStorage.setItem(K_INTENTION, text);
+      } catch {}
+    },
+    [setImplementationIntentionState],
+  );
+
+  const recordActiveRep = useCallback(
+    (kind: "build" | "error" | "rebuild" | "vary") => {
+      const key = todayIsoKey();
+      const prev = activeRepsRef.current[key] ?? EMPTY_REPS;
+      const nextDay: ActiveDayReps = {
+        builds: prev.builds + (kind === "build" ? 1 : 0),
+        errorsDiagnosed: prev.errorsDiagnosed + (kind === "error" ? 1 : 0),
+        rebuilds: prev.rebuilds + (kind === "rebuild" ? 1 : 0),
+        variations: prev.variations + (kind === "vary" ? 1 : 0),
+      };
+      const next = { ...activeRepsRef.current, [key]: nextDay };
+      setActiveRepsLog(next);
+      safeWrite(K_ACTIVE_REPS, next);
+    },
+    [activeRepsRef, setActiveRepsLog],
+  );
+
+  const toggleRestDayToday = useCallback(() => {
+    const today = todayIsoKey();
+    const cur = restDaysRef.current;
+    const next = cur.includes(today)
+      ? cur.filter((d) => d !== today)
+      : [...cur, today];
+    setRestDaysUsed(next);
+    safeWrite(K_REST_DAYS, next);
+  }, [restDaysRef, setRestDaysUsed]);
+
+  const togglePracticeLoopStep = useCallback(
+    (key: string, step: PracticeLoopStep) => {
+      const cur = practiceLoopRef.current[key] ?? [];
+      const has = cur.includes(step);
+      const nextSteps = has ? cur.filter((s) => s !== step) : [...cur, step];
+      const next = { ...practiceLoopRef.current, [key]: nextSteps };
+      setPracticeLoopLog(next);
+      safeWrite(K_LOOP_LOG, next);
+      if (!has) {
+        if (step === "build") recordActiveRep("build");
+        else if (step === "stuck" || step === "investigate" || step === "fix") recordActiveRep("error");
+        else if (step === "rebuild") recordActiveRep("rebuild");
+        else if (step === "vary") recordActiveRep("vary");
+      }
+    },
+    [practiceLoopRef, setPracticeLoopLog, recordActiveRep],
+  );
+
+  const toggleMicroBuildDone = useCallback(
+    (slug: string) => {
+      const cur = microBuildsRef.current;
+      const has = cur.includes(slug);
+      const next = has ? cur.filter((s) => s !== slug) : [...cur, slug];
+      setMicroBuildsDone(next);
+      safeWrite(K_MICRO_BUILDS, next);
+      if (!has) {
+        recordActiveRep("build");
+      }
+    },
+    [microBuildsRef, setMicroBuildsDone, recordActiveRep],
+  );
+
   const completedLessons = Object.entries(lessonStatus)
     .filter(([, v]) => v === "done")
     .map(([k]) => k);
   const { current: currentStreak, best: bestStreak } = calcStreaks(activityLog);
+  const builderDayNumber = mounted ? calcBuilderDay(builderStartDate) : 1;
   const dueReviewItems = mounted
     ? reviewQueue.filter((item) => item.nextReviewAt <= nowMs)
     : [];
@@ -1391,6 +1563,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         activityLog,
         currentStreak,
         bestStreak,
+        dailyMinGoal,
+        setDailyMinGoal,
+        implementationIntention,
+        setImplementationIntention,
+        restDaysUsed,
+        toggleRestDayToday,
+        practiceLoopLog,
+        togglePracticeLoopStep,
+        activeRepsLog,
+        recordActiveRep,
+        microBuildsDone,
+        toggleMicroBuildDone,
+        builderStartDate,
+        builderDayNumber,
         profile,
         updateProfile,
         user,

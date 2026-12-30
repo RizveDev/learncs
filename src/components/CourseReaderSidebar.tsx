@@ -72,10 +72,18 @@ export function CourseReaderSidebar({
   const activeLessonSlug = routeInfo.kind === "lesson" ? routeInfo.slug : "";
   const allCoursesForLesson = lessonCtx?.allCoursesForLesson ?? [];
 
-  // All modules expanded by default (W3Schools Rust-style flat scannable list).
-  // Track only explicit collapse/expand overrides keyed by course:module.
+  // Only the active/first module expanded by default (reduces 37-lesson overwhelm).
+  // Track explicit collapse/expand overrides keyed by course:module.
   const [moduleOverrides, setModuleOverrides] = useState<Record<string, boolean>>({});
   const activeLinkRef = useRef<HTMLAnchorElement | null>(null);
+
+  const activeModuleId = useMemo(() => {
+    if (activeLessonSlug) {
+      const hit = course?.modules.find((m) => m.lessonSlugs.includes(activeLessonSlug));
+      if (hit) return hit.id;
+    }
+    return course?.modules[0]?.id ?? "";
+  }, [course, activeLessonSlug]);
 
   useEffect(() => {
     if (activeLinkRef.current) {
@@ -116,14 +124,14 @@ export function CourseReaderSidebar({
 
   const isModuleOpen = (moduleId: string) => {
     const key = `${course.slug}:${moduleId}`;
-    return key in moduleOverrides ? moduleOverrides[key] : true;
+    return key in moduleOverrides ? moduleOverrides[key] : moduleId === activeModuleId;
   };
 
   const toggleModule = (moduleId: string) => {
     const key = `${course.slug}:${moduleId}`;
     setModuleOverrides((prev) => ({
       ...prev,
-      [key]: !(key in prev ? prev[key] : true),
+      [key]: !(key in prev ? prev[key] : moduleId === activeModuleId),
     }));
   };
 
@@ -214,8 +222,8 @@ export function CourseReaderSidebar({
           </span>
         </Link>
 
-        {/* Flat Module Sections */}
-        <div className="mt-2 space-y-3">
+        {/* Flat Module Sections — Authentic TutorialsPoint Dark Section Headers */}
+        <div className="mt-2 space-y-2">
           {course.modules.map((mod) => {
             const open = isModuleOpen(mod.id);
             const modDoneCount = mounted
@@ -229,29 +237,29 @@ export function CourseReaderSidebar({
                   type="button"
                   onClick={() => toggleModule(mod.id)}
                   aria-expanded={open}
-                  className="group flex w-full items-center justify-between gap-2 px-3 py-1 text-left transition hover:text-[var(--text)] cursor-pointer"
+                  className="flex w-full items-center justify-between gap-2 bg-[#202124] px-3 py-2 text-left text-white transition hover:bg-[#2c2e33] cursor-pointer"
                 >
                   <span
-                    className={`flex min-w-0 items-center gap-1 text-[var(--text-muted)] group-hover:text-[var(--text)] ${
+                    className={`flex min-w-0 items-center gap-1.5 ${
                       lang === "bn"
-                        ? "text-[13px] font-semibold leading-snug"
-                        : "text-[11px] font-semibold uppercase tracking-wider leading-tight"
+                        ? "text-[12.5px] font-bold leading-snug"
+                        : "text-[11px] font-bold uppercase tracking-wider leading-tight"
                     }`}
                   >
                     {open ? (
-                      <ChevronDown className="h-3 w-3 shrink-0 opacity-60" />
+                      <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#40a944]" />
                     ) : (
-                      <ChevronRight className="h-3 w-3 shrink-0 opacity-60" />
+                      <ChevronRight className="h-3.5 w-3.5 shrink-0 text-white/70" />
                     )}
                     <span className="truncate">{mod.title[lang]}</span>
                   </span>
-                  <span className="shrink-0 font-mono-code text-[11px] font-medium text-[var(--text-muted)]/80">
+                  <span className="shrink-0 font-mono-code text-[10.5px] font-semibold text-white/75">
                     {modDoneCount}/{modTotal}
                   </span>
                 </button>
 
                 {open && (
-                  <ul className="mt-0.5 space-y-[1px]">
+                  <ul className="divide-y divide-[var(--border)]/60">
                     {mod.lessonSlugs.map((itemSlug) => {
                       const lesson = getLessonBySlug(itemSlug);
                       if (!lesson) return null;
@@ -265,10 +273,10 @@ export function CourseReaderSidebar({
                             href={`/lessons/${itemSlug}?course=${course.slug}`}
                             onClick={() => onNavigate?.()}
                             aria-current={active ? "page" : undefined}
-                            className={`mr-2 flex items-center justify-between gap-2 rounded-r-md border-l-[3px] px-3 py-1.5 text-[13.5px] leading-snug transition ${
+                            className={`flex items-center justify-between gap-2 border-l-[3px] px-3.5 py-2 text-[13.5px] leading-snug transition ${
                               active
-                                ? "border-emerald-500 bg-emerald-500/10 font-semibold text-emerald-700 dark:text-emerald-300"
-                                : "border-transparent text-[var(--text-muted)] hover:bg-[var(--surface-alt)] hover:text-[var(--text)]"
+                                ? "border-[#40a944] bg-[#eef8ef] font-semibold text-[#1a1a1a] dark:bg-[#1d311f] dark:text-[#b7e8bd]"
+                                : "border-transparent text-[var(--text-muted)] hover:bg-[var(--surface-alt)] hover:text-[#40a944]"
                             }`}
                           >
                             <span className="truncate">

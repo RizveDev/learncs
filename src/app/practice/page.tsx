@@ -3,9 +3,9 @@ import { Suspense } from "react";
 import { PracticeClient } from "@/components/PracticeClient";
 
 export const metadata: Metadata = {
-  title: "Practice Arena, Triage & Principal Labs",
+  title: "All Coding Problems — Practice Arena, Companies & Principal Labs",
   description:
-    "Solve 72 DSA problems across 18 patterns in JavaScript, C, C#, and Rust, plus tiered systems triage challenges, production war-rooms, and staff ADR reviews.",
+    "Solve 90 live DSA problems across 18 patterns in JavaScript, C, C#, and Rust with TutorialsPoint topics, 20 top tech company tags (Google, Amazon, Meta, Microsoft, Apple, Stripe), Blind 75 / NeetCode 150 / Top Interview 150 sheets, plus war-rooms and ADR labs.",
 };
 
 export default function PracticePage() {

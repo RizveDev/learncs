@@ -1,1038 +1,1034 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
+  BookOpen,
   Briefcase,
-  Brain,
-  CheckCircle2,
-  Clock,
+  ChevronLeft,
+  ChevronRight,
   Code2,
   Compass,
   Cpu,
+  Database,
   FlaskConical,
   FolderGit2,
-  Globe2,
-  Layers,
   LayoutDashboard,
   Network,
-  Scale,
+  Play,
+  Search,
   Server,
   ShieldAlert,
-  Sparkles,
-  Workflow,
+  Terminal,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
-import { formatCourseDuration } from "@/lib/format";
 import type { HomeViewData } from "@/lib/home-view";
-import { RichText } from "./RichText";
-import { HeroSideDecor, PageSideRails } from "./HomeSideDecor";
+import type { CourseGroup, SkillTier } from "@/types/content";
+import { CourseBrandIcon } from "./CourseBrandIcon";
 
-const ROLE_ACCENT: Record<string, { iconBg: string; bar: string; hover: string }> = {
-  violet: {
-    iconBg: "bg-violet-500/15 text-violet-600 dark:text-violet-400",
-    bar: "bg-violet-500",
-    hover: "hover:border-violet-500/60 hover:shadow-[0_12px_32px_-12px_rgba(139,92,246,0.22)]",
-  },
-  emerald: {
-    iconBg: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
-    bar: "bg-emerald-500",
-    hover: "hover:border-emerald-500/60 hover:shadow-[0_12px_32px_-12px_rgba(16,185,129,0.22)]",
-  },
-  rose: {
-    iconBg: "bg-rose-500/15 text-rose-600 dark:text-rose-400",
-    bar: "bg-rose-500",
-    hover: "hover:border-rose-500/60 hover:shadow-[0_12px_32px_-12px_rgba(244,63,94,0.22)]",
-  },
-  cyan: {
-    iconBg: "bg-cyan-500/15 text-cyan-600 dark:text-cyan-400",
-    bar: "bg-cyan-500",
-    hover: "hover:border-cyan-500/60 hover:shadow-[0_12px_32px_-12px_rgba(6,182,212,0.22)]",
-  },
-  amber: {
-    iconBg: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
-    bar: "bg-amber-500",
-    hover: "hover:border-amber-500/60 hover:shadow-[0_12px_32px_-12px_rgba(245,158,11,0.22)]",
-  },
-  blue: {
-    iconBg: "bg-blue-500/15 text-blue-600 dark:text-blue-400",
-    bar: "bg-blue-500",
-    hover: "hover:border-blue-500/60 hover:shadow-[0_12px_32px_-12px_rgba(59,130,246,0.22)]",
-  },
-  fuchsia: {
-    iconBg: "bg-fuchsia-500/15 text-fuchsia-600 dark:text-fuchsia-400",
-    bar: "bg-fuchsia-500",
-    hover: "hover:border-fuchsia-500/60 hover:shadow-[0_12px_32px_-12px_rgba(217,70,239,0.22)]",
-  },
-  slate: {
-    iconBg: "bg-slate-500/15 text-slate-600 dark:text-slate-400",
-    bar: "bg-slate-500",
-    hover: "hover:border-slate-500/60",
-  },
-};
-
-const TOPIC_ACCENT: Record<string, { badge: string; hover: string; dot: string; bar: string }> = {
-  violet: {
-    badge: "bg-violet-500/12 text-violet-700 dark:text-violet-300",
-    hover: "hover:border-violet-500/55 hover:shadow-[0_12px_32px_-12px_rgba(139,92,246,0.2)]",
-    dot: "bg-violet-500",
-    bar: "bg-violet-500",
-  },
-  emerald: {
-    badge: "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300",
-    hover: "hover:border-emerald-500/55 hover:shadow-[0_12px_32px_-12px_rgba(16,185,129,0.22)]",
-    dot: "bg-emerald-500",
-    bar: "bg-emerald-500",
-  },
-  amber: {
-    badge: "bg-amber-500/12 text-amber-700 dark:text-amber-300",
-    hover: "hover:border-amber-500/55 hover:shadow-[0_12px_32px_-12px_rgba(245,158,11,0.2)]",
-    dot: "bg-amber-500",
-    bar: "bg-amber-500",
-  },
-  blue: {
-    badge: "bg-blue-500/12 text-blue-700 dark:text-blue-300",
-    hover: "hover:border-blue-500/55 hover:shadow-[0_12px_32px_-12px_rgba(59,130,246,0.2)]",
-    dot: "bg-blue-500",
-    bar: "bg-blue-500",
-  },
-  teal: {
-    badge: "bg-teal-500/12 text-teal-700 dark:text-teal-300",
-    hover: "hover:border-teal-500/55 hover:shadow-[0_12px_32px_-12px_rgba(20,184,166,0.2)]",
-    dot: "bg-teal-500",
-    bar: "bg-teal-500",
-  },
-  cyan: {
-    badge: "bg-cyan-500/12 text-cyan-700 dark:text-cyan-300",
-    hover: "hover:border-cyan-500/55 hover:shadow-[0_12px_32px_-12px_rgba(6,182,212,0.2)]",
-    dot: "bg-cyan-500",
-    bar: "bg-cyan-500",
-  },
-  indigo: {
-    badge: "bg-indigo-500/12 text-indigo-700 dark:text-indigo-300",
-    hover: "hover:border-indigo-500/55 hover:shadow-[0_12px_32px_-12px_rgba(99,102,241,0.2)]",
-    dot: "bg-indigo-500",
-    bar: "bg-indigo-500",
-  },
-  sky: {
-    badge: "bg-sky-500/12 text-sky-700 dark:text-sky-300",
-    hover: "hover:border-sky-500/55 hover:shadow-[0_12px_32px_-12px_rgba(14,165,233,0.2)]",
-    dot: "bg-sky-500",
-    bar: "bg-sky-500",
-  },
-  slate: {
-    badge: "bg-slate-500/12 text-slate-700 dark:text-slate-300",
-    hover: "hover:border-slate-500/55 hover:shadow-[0_12px_32px_-12px_rgba(100,116,139,0.2)]",
-    dot: "bg-slate-500",
-    bar: "bg-slate-500",
-  },
-  rose: {
-    badge: "bg-rose-500/12 text-rose-700 dark:text-rose-300",
-    hover: "hover:border-rose-500/55 hover:shadow-[0_12px_32px_-12px_rgba(244,63,94,0.2)]",
-    dot: "bg-rose-500",
-    bar: "bg-rose-500",
-  },
-};
-
-type PreviewLangKey = "c" | "rust" | "csharp";
-
-interface CodeToken {
-  text: string;
-  cls: string;
+interface HeroSlide {
+  id: string;
+  badge: { bn: string; en: string };
+  title: { bn: string; en: string };
+  subtitle: { bn: string; en: string };
+  primaryHref: string;
+  primaryLabel: { bn: string; en: string };
+  secondaryHref: string;
+  secondaryLabel: { bn: string; en: string };
+  gradient: string;
+  accentText: string;
+  highlights: { label: string; href: string }[];
 }
 
-interface MemoryPreviewTab {
-  key: PreviewLangKey;
-  label: string;
-  file: string;
-  regionLabel: string;
-  regionCls: string;
-  dotCls: string;
-  statusCls: string;
-  statusText: string;
-  cells: { addr: string; val: string; highlight?: boolean }[];
-  lines: CodeToken[][];
-}
-
-const MEMORY_PREVIEW_TABS: MemoryPreviewTab[] = [
+const HERO_SLIDES: HeroSlide[] = [
   {
-    key: "c",
-    label: "C (Manual)",
-    file: "buffer.c",
-    regionLabel: "Heap · malloc/free",
-    regionCls: "border-amber-500/35 bg-amber-500/10 text-amber-300",
-    dotCls: "bg-amber-400",
-    statusCls: "text-amber-300",
-    statusText: "Manual Control · Guard against leaks & dangling ptrs",
-    cells: [
-      { addr: "0x00", val: "42", highlight: true },
-      { addr: "0x04", val: "00" },
-      { addr: "0x08", val: "00" },
-      { addr: "0x0C", val: "free" },
-    ],
-    lines: [
-      [
-        { text: "int ", cls: "text-sky-400" },
-        { text: "*buf", cls: "text-slate-100" },
-        { text: " = ", cls: "text-slate-400" },
-        { text: "malloc", cls: "text-amber-300" },
-        { text: "(", cls: "text-slate-400" },
-        { text: "4", cls: "text-emerald-300" },
-        { text: " * ", cls: "text-slate-400" },
-        { text: "sizeof", cls: "text-sky-400" },
-        { text: "(", cls: "text-slate-400" },
-        { text: "int", cls: "text-sky-400" },
-        { text: "));", cls: "text-slate-400" },
-      ],
-      [
-        { text: "if ", cls: "text-violet-400" },
-        { text: "(!buf) ", cls: "text-slate-200" },
-        { text: "return", cls: "text-violet-400" },
-        { text: " -1;", cls: "text-emerald-300" },
-      ],
-      [],
-      [
-        { text: "buf[", cls: "text-slate-200" },
-        { text: "0", cls: "text-emerald-300" },
-        { text: "] = ", cls: "text-slate-400" },
-        { text: "42", cls: "text-emerald-300" },
-        { text: ";", cls: "text-slate-400" },
-        { text: "  // raw write to heap", cls: "text-slate-500" },
-      ],
-      [
-        { text: "printf", cls: "text-amber-300" },
-        { text: "(", cls: "text-slate-400" },
-        { text: "\"%d\\n\"", cls: "text-teal-300" },
-        { text: ", buf[0]);", cls: "text-slate-200" },
-      ],
-      [],
-      [
-        { text: "free", cls: "text-rose-400" },
-        { text: "(buf);", cls: "text-slate-200" },
-        { text: "      // forget → leak!", cls: "text-slate-500" },
-      ],
-      [
-        { text: "buf = ", cls: "text-slate-200" },
-        { text: "NULL", cls: "text-amber-300" },
-        { text: ";", cls: "text-slate-400" },
-        { text: "      // avoid dangling ptr", cls: "text-slate-500" },
-      ],
+    id: "engineering",
+    badge: { bn: "সম্পূর্ণ ফ্রি ও বাংলা + ইংরেজি", en: "FREE & BILINGUAL CS PLATFORM" },
+    title: {
+      bn: "সহজ ভাষায় শেখো আসল কম্পিউটার সায়েন্স ও সিস্টেমস",
+      en: "Master Real Computer Science & Systems Engineering",
+    },
+    subtitle: {
+      bn: "C, Rust, Backend (Python · Go · Node.js), PostgreSQL, DevOps & Kubernetes — প্রতিটি টপিকে ভিজ্যুয়ালাইজার, কোড ও প্র্যাকটিস ল্যাব।",
+      en: "C, Rust, Polyglot Backend, PostgreSQL 18/19, DevOps & Kubernetes — with interactive visualizers, quizzes & coding labs.",
+    },
+    primaryHref: "/projects?view=micro",
+    primaryLabel: { bn: "২০-মিনিটের প্রজেক্ট বানাও", en: "Start a 20-Min Micro-Build" },
+    secondaryHref: "/courses",
+    secondaryLabel: { bn: "কোর্স লাইব্রেরি দেখো", en: "Browse Tutorials" },
+    gradient: "from-[#0b2a1e] via-[#0f3d28] to-[#00a651]",
+    accentText: "text-[#c8f7d0]",
+    highlights: [
+      { label: "C & Pointers", href: "/courses/c" },
+      { label: "Rust Ownership", href: "/courses/rust" },
+      { label: "Backend Core", href: "/courses/backend-engineering-polyglot" },
+      { label: "K8s & GitOps", href: "/courses/devops-cloud-kubernetes" },
     ],
   },
   {
-    key: "rust",
-    label: "Rust (Ownership)",
-    file: "buffer.rs",
-    regionLabel: "Owned · Box<[i32; 4]>",
-    regionCls: "border-emerald-500/35 bg-emerald-500/10 text-emerald-300",
-    dotCls: "bg-emerald-400",
-    statusCls: "text-emerald-300",
-    statusText: "Memory Safe at Compile Time · 0ms GC Pause",
-    cells: [
-      { addr: "0x00", val: "42", highlight: true },
-      { addr: "0x04", val: "00" },
-      { addr: "0x08", val: "00" },
-      { addr: "0x0C", val: "drop" },
-    ],
-    lines: [
-      [
-        { text: "fn ", cls: "text-violet-400" },
-        { text: "process_buffer", cls: "text-amber-300" },
-        { text: "() {", cls: "text-slate-400" },
-      ],
-      [
-        { text: "    let mut ", cls: "text-violet-400" },
-        { text: "buf", cls: "text-slate-100" },
-        { text: " = ", cls: "text-slate-400" },
-        { text: "Box", cls: "text-cyan-300" },
-        { text: "::", cls: "text-slate-400" },
-        { text: "new", cls: "text-amber-300" },
-        { text: "([", cls: "text-slate-400" },
-        { text: "0i32", cls: "text-emerald-300" },
-        { text: "; ", cls: "text-slate-400" },
-        { text: "4", cls: "text-emerald-300" },
-        { text: "]);", cls: "text-slate-400" },
-      ],
-      [],
-      [
-        { text: "    buf[", cls: "text-slate-200" },
-        { text: "0", cls: "text-emerald-300" },
-        { text: "] = ", cls: "text-slate-400" },
-        { text: "42", cls: "text-emerald-300" },
-        { text: ";", cls: "text-slate-400" },
-        { text: "  // exclusive owner", cls: "text-slate-500" },
-      ],
-      [
-        { text: "    println!", cls: "text-amber-300" },
-        { text: "(", cls: "text-slate-400" },
-        { text: "\"{}\"", cls: "text-teal-300" },
-        { text: ", buf[0]);", cls: "text-slate-200" },
-      ],
-      [],
-      [
-        { text: "    // drop(buf) inserted automatically", cls: "text-emerald-400/80" },
-      ],
-      [
-        { text: "} ", cls: "text-slate-400" },
-        { text: "// zero runtime cost · no double-free", cls: "text-slate-500" },
-      ],
+    id: "backend",
+    badge: { bn: "নতুন — WAVE 1 & 2 লাইভ", en: "NEW — WAVE 1 & 2 LIVE" },
+    title: {
+      bn: "Polyglot Backend, DevOps ও PostgreSQL DBA ট্র্যাক",
+      en: "Polyglot Backend, DevOps & PostgreSQL DBA Tracks",
+    },
+    subtitle: {
+      bn: "REST/gRPC/GraphQL, OAuth 2.0/OIDC, Redis Stampede Defense, OpenTelemetry, Gateway API, ArgoCD ও EXPLAIN ANALYZE।",
+      en: "REST/gRPC/GraphQL, OAuth 2.0/OIDC, Redis Stampede Defense, OpenTelemetry, Gateway API, ArgoCD & EXPLAIN ANALYZE.",
+    },
+    primaryHref: "/courses/backend-engineering-polyglot",
+    primaryLabel: { bn: "ব্যাকএন্ড শুরু করো", en: "Start Backend Track" },
+    secondaryHref: "/courses/postgresql-internals-dba",
+    secondaryLabel: { bn: "PostgreSQL ইন্টারনালস", en: "PostgreSQL Internals" },
+    gradient: "from-[#0f1b2d] via-[#173154] to-[#0b4f6c]",
+    accentText: "text-[#9be7ff]",
+    highlights: [
+      { label: "Python · Go · Node", href: "/courses/backend-engineering-polyglot" },
+      { label: "Docker BuildKit", href: "/lessons/devops-docker-buildkit-supply-chain" },
+      { label: "Autovacuum & PITR", href: "/lessons/pg-autovacuum-bloat-xid-mxid" },
+      { label: "SRE & SLOs", href: "/lessons/devops-sre-reliability-incidents" },
     ],
   },
   {
-    key: "csharp",
-    label: "C# (Managed GC)",
-    file: "Buffer.cs",
-    regionLabel: "Stack · Span<int>",
-    regionCls: "border-cyan-500/35 bg-cyan-500/10 text-cyan-300",
-    dotCls: "bg-cyan-400",
-    statusCls: "text-cyan-300",
-    statusText: "Managed Safety · 0 B Heap Alloc via Span<T>",
-    cells: [
-      { addr: "sp+0", val: "42", highlight: true },
-      { addr: "sp+4", val: "00" },
-      { addr: "sp+8", val: "00" },
-      { addr: "sp+C", val: "pop" },
-    ],
-    lines: [
-      [
-        { text: "void ", cls: "text-sky-400" },
-        { text: "ProcessBuffer", cls: "text-amber-300" },
-        { text: "()", cls: "text-slate-400" },
-      ],
-      [
-        { text: "{", cls: "text-slate-400" },
-      ],
-      [
-        { text: "    Span", cls: "text-cyan-300" },
-        { text: "<", cls: "text-slate-400" },
-        { text: "int", cls: "text-sky-400" },
-        { text: "> buf = ", cls: "text-slate-200" },
-        { text: "stackalloc ", cls: "text-violet-400" },
-        { text: "int", cls: "text-sky-400" },
-        { text: "[", cls: "text-slate-400" },
-        { text: "4", cls: "text-emerald-300" },
-        { text: "];", cls: "text-slate-400" },
-      ],
-      [
-        { text: "    buf[", cls: "text-slate-200" },
-        { text: "0", cls: "text-emerald-300" },
-        { text: "] = ", cls: "text-slate-400" },
-        { text: "42", cls: "text-emerald-300" },
-        { text: ";", cls: "text-slate-400" },
-        { text: "  // bounds-checked", cls: "text-slate-500" },
-      ],
-      [
-        { text: "    Console.", cls: "text-cyan-300" },
-        { text: "WriteLine", cls: "text-amber-300" },
-        { text: "(buf[0]);", cls: "text-slate-200" },
-      ],
-      [],
-      [
-        { text: "    // zero GC pressure · safe by default", cls: "text-cyan-400/80" },
-      ],
-      [
-        { text: "}", cls: "text-slate-400" },
-      ],
+    id: "career",
+    badge: { bn: "L0 → FELLOW রোডম্যাপ", en: "ZERO → FELLOW LADDER" },
+    title: {
+      bn: "ক্যারিয়ার রোল ধরে প্রজেক্ট বানিয়ে ইন্টারভিউ রেডি হও",
+      en: "Follow Guided Career Roles & Ship Real Projects",
+    },
+    subtitle: {
+      bn: "প্রতিটি রোলে ৭-ধাপের স্কিল রুব্রিক, গাইডেড মাইলস্টোন প্রজেক্ট ও হাতে-কলমে কোডিং এক্সারসাইজ।",
+      en: "7-level skill rubrics, guided portfolio milestones, and hands-on coding exercises for every engineering role.",
+    },
+    primaryHref: "/roles",
+    primaryLabel: { bn: "সব ক্যারিয়ার রোল", en: "Browse Career Roles" },
+    secondaryHref: "/projects",
+    secondaryLabel: { bn: "প্রজেক্ট ল্যাব", en: "Guided Projects" },
+    gradient: "from-[#1b1a3e] via-[#262457] to-[#312e81]",
+    accentText: "text-[#ffd875]",
+    highlights: [
+      { label: "Backend Engineer", href: "/roles" },
+      { label: "DevOps / SRE", href: "/roles" },
+      { label: "Systems Engineer", href: "/roles" },
+      { label: "Security & AI", href: "/roles" },
     ],
   },
 ];
 
-function getRoleIcon(icon: string) {
-  switch (icon) {
-    case "Server":
-      return Server;
-    case "Cpu":
-      return Cpu;
-    case "ShieldAlert":
-      return ShieldAlert;
-    case "Network":
-      return Network;
-    case "Compass":
-      return Compass;
-    case "Layers":
-      return Layers;
-    case "Brain":
-      return Brain;
-    case "Workflow":
-      return Workflow;
-    default:
-      return Briefcase;
+const FEATURED_TRACK_SLUGS = [
+  "backend-engineering-polyglot",
+  "devops-cloud-kubernetes",
+  "postgresql-internals-dba",
+  "c",
+  "rust",
+  "csharp-dotnet",
+];
+
+type PlaygroundKey = "c" | "rust" | "python" | "sql";
+
+const PLAYGROUND_SAMPLES: Record<
+  PlaygroundKey,
+  {
+    label: string;
+    file: string;
+    lessonHref: string;
+    btnCls: string;
+    lines: { text: string; cls: string }[][];
   }
+> = {
+  c: {
+    label: "C",
+    file: "buffer.c",
+    lessonHref: "/lessons/c-setup-gcc-hello-world",
+    btnCls:
+      "bg-[#e8f5e9] text-[#2d4a2d] border-[#c8e6c9] hover:bg-[#d7eed9] dark:bg-[#1a2f1d] dark:text-[#b7e8bd] dark:border-[#2e5233]",
+    lines: [
+      [
+        { text: "#include ", cls: "text-[#cc99cc]" },
+        { text: "<stdio.h>", cls: "text-[#99cc99]" },
+      ],
+      [
+        { text: "#include ", cls: "text-[#cc99cc]" },
+        { text: "<stdlib.h>", cls: "text-[#99cc99]" },
+      ],
+      [],
+      [
+        { text: "int ", cls: "text-[#cc99cc]" },
+        { text: "main", cls: "text-[#f2c68a]" },
+        { text: "() {", cls: "text-slate-200" },
+      ],
+      [
+        { text: "    int ", cls: "text-[#cc99cc]" },
+        { text: "*buf = ", cls: "text-slate-200" },
+        { text: "malloc", cls: "text-[#f2c68a]" },
+        { text: "(", cls: "text-slate-200" },
+        { text: "4", cls: "text-[#f08d49]" },
+        { text: " * ", cls: "text-slate-300" },
+        { text: "sizeof", cls: "text-[#cc99cc]" },
+        { text: "(int));", cls: "text-slate-200" },
+      ],
+      [
+        { text: "    buf[", cls: "text-slate-200" },
+        { text: "0", cls: "text-[#f08d49]" },
+        { text: "] = ", cls: "text-slate-300" },
+        { text: "42", cls: "text-[#f08d49]" },
+        { text: ";", cls: "text-slate-200" },
+      ],
+      [
+        { text: "    printf", cls: "text-[#f2c68a]" },
+        { text: "(", cls: "text-slate-200" },
+        { text: "\"val=%d\\n\"", cls: "text-[#99cc99]" },
+        { text: ", buf[0]);", cls: "text-slate-200" },
+      ],
+      [
+        { text: "    free", cls: "text-[#f2c68a]" },
+        { text: "(buf); ", cls: "text-slate-200" },
+        { text: "// zero leaks", cls: "text-[#7a8a7a] italic" },
+      ],
+      [
+        { text: "    return ", cls: "text-[#cc99cc]" },
+        { text: "0", cls: "text-[#f08d49]" },
+        { text: ";", cls: "text-slate-200" },
+      ],
+      [{ text: "}", cls: "text-slate-200" }],
+    ],
+  },
+  rust: {
+    label: "Rust",
+    file: "ownership.rs",
+    lessonHref: "/lessons/rust-setup-cargo-hello",
+    btnCls:
+      "bg-[#fff8e1] text-[#4a4a20] border-[#ffecb3] hover:bg-[#ffefc2] dark:bg-[#2d2718] dark:text-[#ffe082] dark:border-[#4d4224]",
+    lines: [
+      [
+        { text: "fn ", cls: "text-[#cc99cc]" },
+        { text: "main", cls: "text-[#f2c68a]" },
+        { text: "() {", cls: "text-slate-200" },
+      ],
+      [
+        { text: "    let ", cls: "text-[#cc99cc]" },
+        { text: "name = ", cls: "text-slate-200" },
+        { text: "String::from", cls: "text-[#67cdcc]" },
+        { text: "(", cls: "text-slate-200" },
+        { text: "\"LearnCS\"", cls: "text-[#99cc99]" },
+        { text: ");", cls: "text-slate-200" },
+      ],
+      [
+        { text: "    let ", cls: "text-[#cc99cc]" },
+        { text: "moved = name; ", cls: "text-slate-200" },
+        { text: "// ownership moved", cls: "text-[#7a8a7a] italic" },
+      ],
+      [
+        { text: "    println!", cls: "text-[#f2c68a]" },
+        { text: "(", cls: "text-slate-200" },
+        { text: "\"Hello, {}!\"", cls: "text-[#99cc99]" },
+        { text: ", moved);", cls: "text-slate-200" },
+      ],
+      [{ text: "}", cls: "text-slate-200" }],
+    ],
+  },
+  python: {
+    label: "Python",
+    file: "cache_aside.py",
+    lessonHref: "/lessons/backend-redis-caching-stampede",
+    btnCls:
+      "bg-[#e3f2fd] text-[#1565c0] border-[#bbdefb] hover:bg-[#d2e8fc] dark:bg-[#182636] dark:text-[#90caf9] dark:border-[#294463]",
+    lines: [
+      [
+        { text: "async def ", cls: "text-[#cc99cc]" },
+        { text: "get_order", cls: "text-[#f2c68a]" },
+        { text: "(order_id: str):", cls: "text-slate-200" },
+      ],
+      [
+        { text: "    key = ", cls: "text-slate-200" },
+        { text: "f\"order:{order_id}\"", cls: "text-[#99cc99]" },
+      ],
+      [
+        { text: "    if ", cls: "text-[#cc99cc]" },
+        { text: "(hit := ", cls: "text-slate-200" },
+        { text: "await ", cls: "text-[#cc99cc]" },
+        { text: "redis.get(key)):", cls: "text-slate-200" },
+      ],
+      [
+        { text: "        return ", cls: "text-[#cc99cc]" },
+        { text: "json.loads(hit)", cls: "text-[#67cdcc]" },
+      ],
+      [
+        { text: "    ", cls: "text-slate-200" },
+        { text: "# Singleflight prevents stampede", cls: "text-[#7a8a7a] italic" },
+      ],
+      [
+        { text: "    async with ", cls: "text-[#cc99cc]" },
+        { text: "singleflight(key):", cls: "text-[#f2c68a]" },
+      ],
+      [
+        { text: "        return await ", cls: "text-[#cc99cc]" },
+        { text: "load_and_cache(key)", cls: "text-[#f2c68a]" },
+      ],
+    ],
+  },
+  sql: {
+    label: "SQL",
+    file: "explain_io.sql",
+    lessonHref: "/lessons/pg-explain-analyze-buffers-io",
+    btnCls:
+      "bg-[#fce4ec] text-[#c62828] border-[#f8bbd9] hover:bg-[#fad2e0] dark:bg-[#311b23] dark:text-[#f48fb1] dark:border-[#522d3a]",
+    lines: [
+      [
+        { text: "EXPLAIN ", cls: "text-[#cc99cc]" },
+        { text: "(ANALYZE, BUFFERS, IO, WAL)", cls: "text-[#67cdcc]" },
+      ],
+      [
+        { text: "SELECT ", cls: "text-[#cc99cc]" },
+        { text: "id, total ", cls: "text-slate-200" },
+        { text: "FROM ", cls: "text-[#cc99cc]" },
+        { text: "orders", cls: "text-[#f2c68a]" },
+      ],
+      [
+        { text: "WHERE ", cls: "text-[#cc99cc]" },
+        { text: "tenant_id = ", cls: "text-slate-200" },
+        { text: "42", cls: "text-[#f08d49]" },
+      ],
+      [
+        { text: "  AND ", cls: "text-[#cc99cc]" },
+        { text: "created_at >= ", cls: "text-slate-200" },
+        { text: "now() - interval ", cls: "text-[#99cc99]" },
+        { text: "'7 days'", cls: "text-[#99cc99]" },
+        { text: ";", cls: "text-slate-300" },
+      ],
+    ],
+  },
+};
+
+function stripMd(s: string): string {
+  return s.replace(/`/g, "").replace(/\*\*/g, "");
+}
+
+function getTierBadge(tier: SkillTier, lang: "bn" | "en") {
+  if (tier === "Apprentice") {
+    return {
+      label: lang === "bn" ? "সহজ" : "Easy",
+      cls: "bg-[#40a944]/12 text-[#2d8a34] dark:text-[#6fcf73]",
+    };
+  }
+  if (tier === "Practitioner") {
+    return {
+      label: lang === "bn" ? "মাঝারি" : "Medium",
+      cls: "bg-[#ffa500]/15 text-[#c77c00] dark:text-[#ffc01e]",
+    };
+  }
+  return {
+    label: lang === "bn" ? "অ্যাডভান্সড" : "Hard",
+    cls: "bg-[#ef4444]/12 text-[#dc2626] dark:text-[#ff6b6b]",
+  };
 }
 
 export function HomeClient({ data }: { data: HomeViewData }) {
   const { lang, lessonStatus, mounted } = useApp();
-  const { roles, courses, counts } = data;
-  const liveRoles = counts.liveRoles;
+  const [slideIdx, setSlideIdx] = useState(0);
+  const [activeLibGroup, setActiveLibGroup] = useState<CourseGroup | "all">("all");
+  const [practiceQuery, setPracticeQuery] = useState("");
+  const [practiceTier, setPracticeTier] = useState<SkillTier | "All">("All");
+  const [activePlayground, setActivePlayground] = useState<PlaygroundKey>("c");
 
-  const [activeLang, setActiveLang] = useState<PreviewLangKey>("rust");
-  const currentTab =
-    MEMORY_PREVIEW_TABS.find((t) => t.key === activeLang) ?? MEMORY_PREVIEW_TABS[1];
+  const slide = HERO_SLIDES[slideIdx];
+
+  const featuredCourses = useMemo(() => {
+    const bySlug = new Map(data.courses.map((c) => [c.slug, c]));
+    return FEATURED_TRACK_SLUGS.map((slug) => bySlug.get(slug))
+      .filter((c): c is NonNullable<typeof c> => Boolean(c))
+      .slice(0, 4);
+  }, [data.courses]);
+
+  const masterTopics = useMemo(
+    () => [
+      { href: "/courses/c", icon: Terminal, title: "C & Pointers", count: `${data.courses.find((c) => c.slug === "c")?.lessonCount ?? 0} ${lang === "bn" ? "লেসন" : "Lessons"}` },
+      { href: "/courses/rust", icon: Cpu, title: "Rust Systems", count: `${data.courses.find((c) => c.slug === "rust")?.lessonCount ?? 0} ${lang === "bn" ? "লেসন" : "Lessons"}` },
+      { href: "/courses/backend-engineering-polyglot", icon: Server, title: "Backend Core", count: `${data.courses.find((c) => c.slug === "backend-engineering-polyglot")?.lessonCount ?? 0} ${lang === "bn" ? "লেসন" : "Lessons"}` },
+      { href: "/courses/devops-cloud-kubernetes", icon: Code2, title: "DevOps & K8s", count: `${data.courses.find((c) => c.slug === "devops-cloud-kubernetes")?.lessonCount ?? 0} ${lang === "bn" ? "লেসন" : "Lessons"}` },
+      { href: "/courses/postgresql-internals-dba", icon: Database, title: "PostgreSQL DBA", count: `${data.courses.find((c) => c.slug === "postgresql-internals-dba")?.lessonCount ?? 0} ${lang === "bn" ? "লেসন" : "Lessons"}` },
+      { href: "/courses/system-design", icon: Network, title: "Systems & Architecture", count: `${data.courses.find((c) => c.slug === "system-design")?.lessonCount ?? 0} ${lang === "bn" ? "লেসন" : "Lessons"}` },
+      { href: "/courses/cybersecurity-ai", icon: ShieldAlert, title: "Security & AI", count: `${data.courses.find((c) => c.slug === "cybersecurity-ai")?.lessonCount ?? 0} ${lang === "bn" ? "লেসন" : "Lessons"}` },
+    ],
+    [data.courses, lang],
+  );
+
+  const filteredPractice = useMemo(() => {
+    const q = practiceQuery.trim().toLowerCase();
+    return data.practicePreview.filter((item) => {
+      if (practiceTier !== "All" && item.tier !== practiceTier) return false;
+      if (q) {
+        const hay = `${item.title.bn} ${item.title.en} ${item.type} ${item.lessonSlug}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [data.practicePreview, practiceQuery, practiceTier]);
+
+  const libraryCourses = useMemo(() => {
+    if (activeLibGroup === "all") return data.courses;
+    return data.courses.filter((c) => c.group === activeLibGroup);
+  }, [data.courses, activeLibGroup]);
+
+  const pg = PLAYGROUND_SAMPLES[activePlayground];
 
   return (
-    <div className="relative overflow-x-clip space-y-20 pb-24">
-      {/* Split Aurora Hero */}
-      <section className="hero-aurora relative overflow-x-clip border-b border-[var(--border)]">
-        {/* Subtle dot grid texture */}
-        <div
-          aria-hidden="true"
-          className="viz-grid pointer-events-none absolute inset-0 opacity-45 dark:opacity-35 [mask-image:radial-gradient(ellipse_80%_70%_at_50%_40%,black,transparent)]"
-        />
-
-        {/* Subtle side stickers only on ultrawide monitors */}
-        <div className="hidden min-[1840px]:block opacity-60">
-          <HeroSideDecor />
-        </div>
-
-        <div className="relative z-10 mx-auto max-w-[1360px] px-5 py-14 sm:px-8 sm:py-16 lg:px-10 lg:py-20">
-          <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-12 xl:gap-16">
-            {/* Left Column: Typography + CTAs + Trust Strip */}
-            <div className="space-y-6">
-              <motion.div
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/[0.08] px-3.5 py-1.5 text-[13px] font-medium text-emerald-700 backdrop-blur-sm dark:text-emerald-300"
-              >
-                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span>
-                  বাংলা + English · {counts.courses} Courses · {counts.lessons} Interactive Lessons
+    <div className="w-full pb-0">
+      <div className="mx-auto max-w-[1400px] space-y-12 px-4 py-6 sm:px-5 sm:py-8">
+        {/* 1. Authentic TutorialsPoint Rounded Hero Carousel (.tp-hero-slider) */}
+        <section className="relative overflow-hidden rounded-[20px] shadow-[0_6px_28px_rgba(15,27,45,0.12)]">
+          <div className={`bg-gradient-to-r ${slide.gradient} px-8 py-11 text-white sm:px-16 sm:py-14 lg:px-20`}>
+            <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[1.35fr_0.9fr]">
+              <div className="space-y-4">
+                <span className="inline-block rounded-full bg-white/15 px-3.5 py-1 text-[11.5px] font-bold uppercase tracking-wider text-white">
+                  {slide.badge[lang]}
                 </span>
-              </motion.div>
+                <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-[40px]">
+                  {slide.title[lang]}
+                </h1>
+                <p className={`max-w-2xl text-[15px] leading-relaxed ${slide.accentText} sm:text-[16px]`}>
+                  {slide.subtitle[lang]}
+                </p>
 
-              <motion.h1
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.04 }}
-                className="text-3xl font-bold leading-[1.28] text-[var(--text)] sm:text-5xl"
-              >
-                {lang === "bn" ? (
-                  <>
-                    সিস্টেমস ও CS শেখো হাতে-কলমে —{" "}
-                    <span className="bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400 bg-clip-text text-transparent">
-                      বাইট থেকে সিস্টেম আর্কিটেকচার পর্যন্ত
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    Master CS &amp; Systems by doing —{" "}
-                    <span className="bg-gradient-to-r from-emerald-500 via-teal-400 to-cyan-400 bg-clip-text text-transparent">
-                      from bare bytes to architecture
-                    </span>
-                  </>
-                )}
-              </motion.h1>
-
-              <motion.p
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.08 }}
-                className="max-w-[56ch] text-[16px] leading-[1.8] text-[var(--text-muted)] sm:text-[17px]"
-              >
-                {lang === "bn"
-                  ? "পয়েন্টার ও মেমোরি সেফটি থেকে .NET API, SQL টিউনিং ও AI সিকিউরিটি — লাইভ ভিজ্যুয়ালাইজার ও C / Rust / C# কোড তুলনাসহ বাংলা ও English-এ।"
-                  : "From pointers and memory safety to .NET APIs, SQL tuning, and AI security — with live visualizers and side-by-side C, Rust, and C# code."}
-              </motion.p>
-
-              {/* Action Buttons */}
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.12 }}
-                className="flex flex-wrap items-center gap-3 pt-1"
-              >
-                <Link
-                  href="/courses"
-                  className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-[15px] font-semibold text-white shadow-lg shadow-emerald-600/25 transition hover:bg-emerald-500 hover:shadow-emerald-500/30"
-                >
-                  <span>Start Learning »</span>
-                </Link>
-                <Link
-                  href="/practice"
-                  className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)]/90 px-5 py-3 text-[15px] font-semibold text-[var(--text)] shadow-sm transition hover:border-emerald-500/50 hover:bg-[var(--surface-alt)]"
-                >
-                  <FlaskConical className="h-4 w-4 text-teal-600 dark:text-teal-400" />
-                  <span>Open Coding Arena</span>
-                </Link>
-                <Link
-                  href="/roles"
-                  className="inline-flex items-center gap-2 rounded-xl px-4 py-3 text-[15px] font-semibold text-[var(--text-muted)] transition hover:bg-[var(--surface-alt)]/70 hover:text-[var(--text)]"
-                >
-                  <Briefcase className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                  <span>Career Roles</span>
-                </Link>
-              </motion.div>
-
-              {/* Compact Trust Strip */}
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.18 }}
-                className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--border)]/80 pt-5 text-[13.5px] font-medium text-[var(--text-muted)]"
-              >
-                <span className="inline-flex items-center gap-1.5">
-                  <Sparkles className="h-3.5 w-3.5 text-emerald-500" />
-                  42 Visualizers
-                </span>
-                <span aria-hidden="true" className="text-[var(--border)]">·</span>
-                <span>{counts.exercises} IDE Problems</span>
-                <span aria-hidden="true" className="text-[var(--border)]">·</span>
-                <span>6 War-Rooms</span>
-                <span aria-hidden="true" className="text-[var(--border)]">·</span>
-                <span className="text-emerald-600 dark:text-emerald-400">Free Forever</span>
-              </motion.div>
-            </div>
-
-            {/* Right Column: Interactive Live 3-Language Preview Showcase Card */}
-            <motion.div
-              initial={{ opacity: 0, y: 16, scale: 0.985 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ delay: 0.1, duration: 0.45 }}
-              className="relative hidden lg:block"
-            >
-              {/* Soft outer emerald-cyan aura */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-3 rounded-3xl bg-gradient-to-tr from-emerald-500/20 via-teal-400/10 to-cyan-500/20 blur-2xl"
-              />
-
-              {/* Gradient border wrapper */}
-              <div className="relative rounded-2xl bg-gradient-to-br from-emerald-500/45 via-slate-500/25 to-cyan-500/40 p-[1px] shadow-2xl shadow-slate-950/30">
-                <div className="overflow-hidden rounded-[15px] bg-[#1e1e1e] text-[#eff1f6]">
-                  {/* Window Chrome */}
-                  <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#282828] px-4 py-3">
-                    <div className="flex items-center gap-2">
-                      <span className="h-2.5 w-2.5 rounded-full bg-rose-400/85" />
-                      <span className="h-2.5 w-2.5 rounded-full bg-amber-400/85" />
-                      <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/85" />
-                      <span className="ml-2.5 font-mono-code text-[12px] text-slate-400">
-                        {currentTab.file}
-                      </span>
-                    </div>
-                    <span
-                      className={`rounded-full border px-2.5 py-0.5 font-mono-code text-[11px] font-medium ${currentTab.regionCls}`}
-                    >
-                      {currentTab.regionLabel}
-                    </span>
-                  </div>
-
-                  {/* Interactive Language Tabs */}
-                  <div
-                    role="tablist"
-                    aria-label="Compare memory models across C, Rust, and C#"
-                    className="flex items-center gap-1 border-b border-white/[0.08] bg-[#222222] px-3 pt-2"
+                <div className="flex flex-wrap items-center gap-3 pt-2">
+                  <Link
+                    href={slide.primaryHref}
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#40a944] px-5 py-2.5 text-[14px] font-bold text-white shadow-sm transition hover:bg-[#369b3d]"
                   >
-                    {MEMORY_PREVIEW_TABS.map((tab) => {
-                      const active = tab.key === activeLang;
-                      return (
-                        <button
-                          key={tab.key}
-                          type="button"
-                          role="tab"
-                          aria-selected={active}
-                          onClick={() => setActiveLang(tab.key)}
-                          className={`relative rounded-t-lg px-3.5 py-2 font-mono-code text-[12px] font-semibold transition cursor-pointer ${
-                            active
-                              ? "text-white"
-                              : "text-slate-400 hover:text-slate-200"
-                          }`}
-                        >
-                          {active && (
-                            <motion.span
-                              layoutId="hero-preview-active-tab"
-                              transition={{ type: "spring", stiffness: 420, damping: 32 }}
-                              className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400"
-                            />
-                          )}
-                          {tab.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Code Canvas */}
-                  <div className="min-h-[228px] px-4 py-4 font-mono-code text-[13px] leading-[1.75]">
-                    <AnimatePresence mode="wait">
-                      <motion.div
-                        key={currentTab.key}
-                        initial={{ opacity: 0, y: 4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -4 }}
-                        transition={{ duration: 0.16 }}
-                        className="space-y-0.5"
-                      >
-                        {currentTab.lines.map((line, idx) => (
-                          <div key={idx} className="flex items-start gap-4">
-                            <span className="w-5 shrink-0 select-none text-right text-[12px] text-slate-600">
-                              {idx + 1}
-                            </span>
-                            <span className="whitespace-pre">
-                              {line.length === 0
-                                ? "\u00A0"
-                                : line.map((tok, tIdx) => (
-                                    <span key={tIdx} className={tok.cls}>
-                                      {tok.text}
-                                    </span>
-                                  ))}
-                            </span>
-                          </div>
-                        ))}
-                      </motion.div>
-                    </AnimatePresence>
-                  </div>
-
-                  {/* Compact Live Memory Cells Strip */}
-                  <div className="border-t border-white/[0.08] bg-[#222222] px-4 py-3">
-                    <div className="grid grid-cols-4 gap-2">
-                      {currentTab.cells.map((cell, i) => (
-                        <motion.div
-                          key={`${currentTab.key}-${cell.addr}-${i}`}
-                          initial={{ opacity: 0, y: 4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: i * 0.035 }}
-                          className={`rounded-lg border px-2.5 py-1.5 text-center font-mono-code ${
-                            cell.highlight
-                              ? "border-emerald-400/45 bg-emerald-500/12 text-emerald-300"
-                              : "border-white/[0.08] bg-white/[0.03] text-slate-300"
-                          }`}
-                        >
-                          <div className="text-[10px] text-slate-500">{cell.addr}</div>
-                          <div className="text-[12px] font-semibold">{cell.val}</div>
-                        </motion.div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Animated Bottom Status Bar */}
-                  <div className="flex items-center justify-between gap-3 border-t border-white/[0.08] bg-[#1a1a1a] px-4 py-2.5 text-[12px]">
-                    <AnimatePresence mode="wait">
-                      <motion.div
-                        key={currentTab.key}
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.16 }}
-                        className="flex items-center gap-2 font-mono-code"
-                      >
-                        <span className={`h-2 w-2 rounded-full ${currentTab.dotCls} animate-pulse`} />
-                        <span className={currentTab.statusCls}>{currentTab.statusText}</span>
-                      </motion.div>
-                    </AnimatePresence>
-
-                    <Link
-                      href="/lessons/memory-safety-models?course=os-memory"
-                      className="shrink-0 font-semibold text-emerald-400 transition hover:text-emerald-300 hover:underline"
-                    >
-                      Try Interactive Visualizer →
-                    </Link>
-                  </div>
+                    <span>{slide.primaryLabel[lang]}</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  <Link
+                    href={slide.secondaryHref}
+                    className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-white/10 px-5 py-2.5 text-[14px] font-semibold text-white transition hover:bg-white/20"
+                  >
+                    <span>{slide.secondaryLabel[lang]}</span>
+                  </Link>
                 </div>
               </div>
-            </motion.div>
-          </div>
-        </div>
-      </section>
 
-      {/* Main Homepage Sections */}
-      <div className="relative space-y-20">
-        {/* Keep side rails subtle and only on ultrawide monitors so 1440px stays razor-clean */}
-        <div className="hidden min-[1840px]:block opacity-70" aria-hidden="true">
-          <PageSideRails />
-        </div>
-
-        {/* Section 1: Structured Interactive Courses */}
-        <section className="relative z-10 mx-auto max-w-[1360px] space-y-7 px-5 sm:px-8 lg:px-10">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 font-mono-code text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                <Code2 className="h-4 w-4" />
-                INTERACTIVE COURSES
+              <div className="grid grid-cols-2 gap-3">
+                {slide.highlights.map((chip) => (
+                  <Link
+                    key={chip.label}
+                    href={chip.href}
+                    className="flex items-center justify-between rounded-xl border border-white/15 bg-white/10 px-4 py-3.5 text-[13.5px] font-semibold text-white backdrop-blur-xs transition hover:-translate-y-0.5 hover:bg-white/20"
+                  >
+                    <span className="truncate">{chip.label}</span>
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0 opacity-80" />
+                  </Link>
+                ))}
               </div>
-              <h2 className="text-2xl font-bold leading-[1.3] sm:text-3xl">
-                {lang === "bn"
-                  ? `ইন্টারেক্টিভ কোর্সসমূহ (${counts.courses}টি কোর্স)`
-                  : `Structured Interactive Courses (${counts.courses} Courses)`}
+            </div>
+          </div>
+
+          {/* Circular Prev/Next Buttons */}
+          <button
+            type="button"
+            onClick={() => setSlideIdx((i) => (i - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
+            aria-label="Previous slide"
+            className="absolute left-3 top-1/2 hidden h-[42px] w-[42px] -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#10355f] shadow-[0_4px_14px_rgba(20,30,50,0.18)] transition hover:bg-[#f4f7fc] sm:flex cursor-pointer"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setSlideIdx((i) => (i + 1) % HERO_SLIDES.length)}
+            aria-label="Next slide"
+            className="absolute right-3 top-1/2 hidden h-[42px] w-[42px] -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#10355f] shadow-[0_4px_14px_rgba(20,30,50,0.18)] transition hover:bg-[#f4f7fc] sm:flex cursor-pointer"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+
+          {/* Pagination Dots (active stretches 24px emerald #40a944) */}
+          <div className="flex items-center justify-center gap-2 bg-[var(--surface)] py-3">
+            {HERO_SLIDES.map((s, idx) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => setSlideIdx(idx)}
+                aria-label={`Slide ${idx + 1}`}
+                className={`h-2 rounded-full transition-all cursor-pointer ${
+                  idx === slideIdx ? "w-6 bg-[#40a944]" : "w-2 bg-[#c9ced6] hover:bg-[#9aa3b2]"
+                }`}
+              />
+            ))}
+          </div>
+        </section>
+
+        {/* 2. Featured Deep Engineering Tracks (.tpx-courses style) */}
+        <section className="space-y-5">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="text-2xl font-extrabold tracking-tight text-[var(--text)]">
+                {lang === "bn" ? "জনপ্রিয় ডিপ ইঞ্জিনিয়ারিং ট্র্যাক" : "Featured Engineering Tracks"}
               </h2>
-              <p className="max-w-2xl text-[15px] leading-[1.7] text-[var(--text-muted)]">
+              <p className="mt-1 text-sm text-[var(--text-muted)]">
                 {lang === "bn"
-                  ? "মডিউল-ভিত্তিক সিলেবাস, ইন্টারেক্টিভ ভিজ্যুয়ালাইজার, কুইজ ও লাইভ অগ্রগতিসহ নিজের গতিতে শেখো।"
-                  : "Module-by-module syllabi with interactive visualizers, quizzes, and live progress tracking."}
+                  ? "প্রতিটি ট্র্যাকে জিরো-গ্যাপ লেসন, ডায়াগ্রাম, কুইজ ও প্রোডাকশন কোড।"
+                  : "Zero-gap lessons, interactive visualizers, quizzes & production-grade code."}
               </p>
             </div>
             <Link
               href="/courses"
-              className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-emerald-600 transition hover:text-emerald-500 hover:underline dark:text-emerald-400"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#40a944] bg-[#eef8ef] px-4 py-1.5 text-xs font-bold text-[#2f8a33] transition hover:bg-[#40a944] hover:text-white dark:bg-[#1d311f] dark:text-[#6fcf73]"
             >
-              {lang === "bn" ? "সব কোর্স দেখো" : "Explore all courses"} <ArrowRight className="h-4 w-4" />
+              <span>{lang === "bn" ? `সব ${data.counts.courses}টি কোর্স` : `All ${data.counts.courses} Courses`}</span>
+              <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {courses.slice(0, 12).map((course) => {
-              const st = TOPIC_ACCENT[course.accent] ?? TOPIC_ACCENT.emerald;
-              const slugs = course.lessonSlugs;
-              const doneCount = mounted ? slugs.filter((s) => lessonStatus[s] === "done").length : 0;
-              const total = slugs.length;
-              const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {featuredCourses.map((course) => {
+              const done = mounted
+                ? course.lessonSlugs.filter((s) => lessonStatus[s] === "done").length
+                : 0;
               return (
-                <Link
+                <div
                   key={course.slug}
-                  href={`/courses/${course.slug}`}
-                  className={`group flex h-full flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition duration-200 hover:-translate-y-0.5 ${st.hover}`}
+                  className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[#eceef2] bg-[var(--surface)] shadow-[0_4px_18px_rgba(20,30,50,0.06)] transition hover:-translate-y-1 hover:shadow-[0_12px_28px_rgba(20,30,50,0.12)] dark:border-[var(--border)]"
+                  style={{
+                    backgroundImage:
+                      "radial-gradient(circle at 88% 14%, rgba(64,169,68,0.10), rgba(64,169,68,0) 40%)",
+                  }}
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${st.badge}`}
-                      >
-                        <span className={`h-1.5 w-1.5 rounded-full ${st.dot}`} />
-                        {course.level}
-                      </span>
-                      <span className="inline-flex items-center gap-1 font-mono-code text-[12px] font-medium text-[var(--text-muted)]">
-                        <Clock className="h-3.5 w-3.5" />
-                        {formatCourseDuration(course.totalMinutes, lang)}
-                      </span>
+                  <div className="p-5 pb-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#2f8f34] dark:text-[#6fcf73]">
+                          {course.contentStatus === "blueprint"
+                            ? lang === "bn"
+                              ? "ব্লুপ্রিন্ট"
+                              : "BLUEPRINT"
+                            : lang === "bn"
+                              ? "ডিপ লাইভ ট্র্যাক"
+                              : "DEEP LIVE TRACK"}
+                        </span>
+                        <h3 className="mt-1.5 text-[19px] font-extrabold leading-snug text-[#0f1b2d] dark:text-white">
+                          {course.shortTitle}
+                        </h3>
+                      </div>
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center">
+                        <CourseBrandIcon slug={course.slug} />
+                      </div>
                     </div>
 
-                    <h3 className="mt-3.5 text-[16px] font-bold leading-[1.4] text-[var(--text)] transition-colors group-hover:text-emerald-600 dark:group-hover:text-emerald-400">
-                      <RichText text={course.title[lang]} />
-                    </h3>
-                    <p className="mt-2 line-clamp-2 text-[14px] leading-[1.68] text-[var(--text-muted)]">
-                      <RichText text={course.tagline[lang]} />
+                    <p className="mt-2.5 line-clamp-2 text-[13px] leading-relaxed text-[var(--text-muted)]">
+                      {stripMd(course.tagline[lang])}
                     </p>
+
+                    <div className="mt-4 grid grid-cols-2 gap-3 text-left">
+                      <div>
+                        <div className="text-[18px] font-extrabold text-[#0f1b2d] dark:text-white">
+                          {course.lessonCount}
+                        </div>
+                        <div className="text-[11.5px] text-[var(--text-muted)]">
+                          {lang === "bn" ? "মোট লেসন" : "Lessons"}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[18px] font-extrabold text-[#0f1b2d] dark:text-white">
+                          {course.quizCount}
+                        </div>
+                        <div className="text-[11.5px] text-[var(--text-muted)]">
+                          {lang === "bn" ? "কুইজ প্রশ্ন" : "Quizzes"}
+                        </div>
+                      </div>
+                    </div>
                   </div>
 
-                  <div className="mt-5 space-y-2.5 border-t border-[var(--border)] pt-3.5">
-                    <div className="flex items-center justify-between font-mono-code text-[12px] font-medium text-[var(--text-muted)]">
-                      <span>
-                        {course.moduleCount}M · {course.lessonCount}L · {course.quizCount}Q
-                      </span>
-                      <ArrowRight className="h-4 w-4 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5 group-hover:text-emerald-500" />
-                    </div>
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between text-[12px] font-medium">
-                        <span className="inline-flex items-center gap-1.5 text-[var(--text-muted)]">
-                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-                          {doneCount}/{total}
-                        </span>
-                        <span className="font-mono-code font-semibold text-emerald-600 dark:text-emerald-400">
-                          {pct}%
-                        </span>
-                      </div>
-                      <div className="h-1.5 overflow-hidden rounded-full bg-[var(--surface-alt)]">
-                        <div
-                          className={`h-full rounded-full ${st.bar} transition-all duration-300`}
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
-                    </div>
+                  <div className="flex items-center justify-between gap-2 border-t border-[var(--border)] px-5 py-3.5">
+                    <span className="text-[13px] font-bold text-[#2f8f34] dark:text-[#6fcf73]">
+                      {mounted && done > 0
+                        ? `${done}/${course.lessonCount} ${lang === "bn" ? "সম্পন্ন" : "done"}`
+                        : lang === "bn"
+                          ? "১০০% ফ্রি"
+                          : "100% Free"}
+                    </span>
+                    <Link
+                      href={`/courses/${course.slug}`}
+                      className="rounded-lg bg-[#40a944] px-4 py-2 text-[13px] font-bold text-white transition hover:bg-[#369b3d]"
+                    >
+                      {lang === "bn" ? "শুরু করো" : "Start Track"}
+                    </Link>
                   </div>
-                </Link>
+                </div>
               );
             })}
           </div>
         </section>
 
-        {/* Section 2: Career Role Roadmaps */}
-        <section className="relative z-10 mx-auto max-w-[1360px] space-y-7 px-5 sm:px-8 lg:px-10">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 font-mono-code text-xs font-semibold text-cyan-600 dark:text-cyan-400">
-                <Briefcase className="h-4 w-4" />
-                CAREER PATHS
+        {/* 3. Master Core CS Topics (4-Col Dark Icon Boxes — .cards-grid) */}
+        <section className="space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-2xl font-extrabold tracking-tight text-[var(--text)]">
+              {lang === "bn" ? "মূল CS টপিকগুলোতে দক্ষ হও" : "Master Core CS Topics"}
+            </h2>
+            <span className="text-xs font-semibold text-[var(--text-muted)]">
+              {data.counts.lessons} {lang === "bn" ? "টি ডিপ লেসন" : "Deep Lessons"}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {masterTopics.map((topic) => {
+              const Icon = topic.icon;
+              return (
+                <Link
+                  key={topic.href}
+                  href={topic.href}
+                  className="group flex items-center gap-3.5 rounded-[14px] border border-[var(--border)]/60 bg-[var(--surface)] p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition hover:-translate-y-0.5 hover:border-[#40a944]/50 hover:shadow-[0_6px_20px_rgba(0,0,0,0.08)]"
+                >
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#1a1a1a] text-white dark:bg-[#3a3a3a]">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="truncate text-[14.5px] font-semibold text-[var(--text)] group-hover:text-[#00a651]">
+                      {topic.title}
+                    </div>
+                    <div className="text-[12px] font-semibold text-[#00a651] dark:text-[#6fcf73]">
+                      {topic.count}
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+
+            {/* 8th Emerald "See All" Card */}
+            <Link
+              href="/courses"
+              className="flex items-center gap-3.5 rounded-[14px] border border-[#00a651]/30 bg-[var(--surface)] p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition hover:-translate-y-0.5 hover:border-[#00a651] hover:shadow-[0_6px_20px_rgba(0,166,81,0.12)]"
+            >
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#00a651] text-white">
+                <ArrowRight className="h-5 w-5" />
+              </span>
+              <div>
+                <div className="text-[14.5px] font-semibold text-[var(--text)]">
+                  {lang === "bn" ? "সব কোর্স দেখো" : "See All Courses"}
+                </div>
+                <div className="text-[12px] font-semibold text-[#00a651] dark:text-[#6fcf73]">
+                  {data.counts.courses} {lang === "bn" ? "টি ট্র্যাক" : "Tracks"}
+                </div>
               </div>
-              <h2 className="text-2xl font-bold leading-[1.3] sm:text-3xl">
+            </Link>
+          </div>
+        </section>
+
+        {/* 3.5. The Boring Secret: 6-Step Practice Loop & 100-Day Mindset Strip */}
+        <section className="rounded-[16px] border border-[#40a944]/35 bg-[#eef8ef]/60 p-6 dark:bg-[#1d311f]/35 sm:p-7">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#2f8a33] dark:text-[#6fcf73]">
+                {lang === "bn" ? "টিউটোরিয়াল-হেল থেকে বেরিয়ে আসার ফর্মুলা" : "ANTI-TUTORIAL-HELL METHOD"}
+              </span>
+              <h2 className="mt-1 text-xl font-extrabold text-[var(--text)] sm:text-2xl">
                 {lang === "bn"
-                  ? `গ্লোবাল ক্যারিয়ার রোডম্যাপ (${liveRoles}টি রোল)`
-                  : `Global Career Roadmaps (${liveRoles} Roles)`}
+                  ? "৬-ধাপের প্র্যাকটিস লুপ — চুপচাপ না পড়ে নিজে সমাধান করো"
+                  : "The 6-Step Practice Loop — Produce, Don't Just Watch"}
               </h2>
-              <p className="max-w-2xl text-[15px] leading-[1.7] text-[var(--text-muted)]">
+            </div>
+            <Link
+              href="/projects?view=micro"
+              className="rounded-lg bg-[#40a944] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#369b3d]"
+            >
+              {lang === "bn" ? "১২টি Boring Starter দেখো »" : "Try 12 Boring Starters »"}
+            </Link>
+          </div>
+          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+            {[
+              { n: "1", bn: "ছোট কিছু বানাও", en: "Build Small" },
+              { n: "2", bn: "আটকে যাও", en: "Get Stuck" },
+              { n: "3", bn: "এরর তদন্ত করো", en: "Investigate" },
+              { n: "4", bn: "নিজে ঠিক করো", en: "Fix It" },
+              { n: "5", bn: "না দেখে আবার", en: "Rebuild Cold" },
+              { n: "6", bn: "টুইস্ট যোগ করো", en: "Change & Vary" },
+            ].map((s) => (
+              <div
+                key={s.n}
+                className="flex items-center gap-2 rounded-xl border border-[var(--tp-sage-border)] bg-[var(--surface)] px-3.5 py-3 shadow-xs"
+              >
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#40a944] font-mono-code text-[11px] font-extrabold text-white">
+                  {s.n}
+                </span>
+                <span className="text-[12.5px] font-bold text-[var(--text)]">{s[lang]}</span>
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 text-xs font-medium text-[var(--text-muted)]">
+            {lang === "bn"
+              ? "প্রতিদিনের মিনিমাম টার্গেট খুব ছোট রাখো: ১টি বাগ ফিক্স, ১টি ফাংশন, অথবা ১০ মিনিট ফোকাস — এভাবেই ১০০ দিনে ব্রেইন শার্প হয়ে ওঠে।"
+              : "Keep your daily minimum tiny: 1 bug fix, 1 function, or 10 minutes — consistency over 100 days builds unstoppable instinct."}
+          </p>
+        </section>
+
+        {/* 4. Warm Cream Coding Practice Section (#problems — #fffef8) */}
+        <section
+          id="problems"
+          className="rounded-[16px] border border-[var(--tp-cream-border)] bg-[var(--tp-cream)] p-5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] sm:p-8"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--tp-table-border)] pb-5">
+            <div>
+              <h2 className="text-2xl font-extrabold text-[var(--text)]">
+                {lang === "bn" ? "প্র্যাকটিস চ্যালেঞ্জ ও এক্সারসাইজ" : "All Coding Exercises & Practice"}
+              </h2>
+              <p className="mt-1 text-sm text-[var(--text-muted)]">
                 {lang === "bn"
-                  ? "Absolute Zero → Junior → Mid → Senior → Staff → Principal → Distinguished/Fellow — সব ৩১টি roadmap.sh রোল ও স্পেশালাইজেশন।"
-                  : "Absolute Zero → Junior → Mid → Senior → Staff → Principal → Distinguished/Fellow across all 31 roadmap.sh roles & specializations."}
+                  ? `মোট ${data.counts.exercises}টি হাতে-কলমে এক্সারসাইজ — Apprentice, Practitioner ও Expert লেভেলে।`
+                  : `${data.counts.exercises} hands-on exercises across Apprentice, Practitioner & Expert tiers.`}
               </p>
             </div>
             <Link
-              href="/roles"
-              className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-cyan-600 transition hover:text-cyan-500 hover:underline dark:text-cyan-400"
+              href="/practice"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#40a944] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#369b3d]"
             >
-              {lang === "bn" ? "সব রোল দেখো" : "Filter all roles"} <ArrowRight className="h-4 w-4" />
+              <FlaskConical className="h-3.5 w-3.5" />
+              <span>{lang === "bn" ? "ফুল IDE খোলো" : "Open Full IDE"}</span>
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {roles.slice(0, 8).map((role) => {
-              const st = ROLE_ACCENT[role.accent] ?? ROLE_ACCENT.emerald;
-              const Icon = getRoleIcon(role.icon);
-              const slugs = role.lessonSlugs;
-              const doneCount = mounted ? slugs.filter((s) => lessonStatus[s] === "done").length : 0;
-              const pct = slugs.length > 0 ? Math.round((doneCount / slugs.length) * 100) : 0;
-              const isLive = role.status === "live";
+          {/* Filter Bar */}
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <div className="relative w-full max-w-md">
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+              <input
+                type="text"
+                value={practiceQuery}
+                onChange={(e) => setPracticeQuery(e.target.value)}
+                placeholder={lang === "bn" ? "এক্সারসাইজ খুঁজো..." : "Search exercises..."}
+                className="w-full rounded-lg border border-[var(--tp-table-border)] bg-[var(--surface)] py-2.5 pl-10 pr-4 text-sm text-[var(--text)] outline-none focus:border-[#40a944]"
+              />
+            </div>
 
-              return (
-                <Link
-                  key={role.slug}
-                  href={isLive ? `/roles/${role.slug}` : "/roles"}
-                  className={`group flex h-full flex-col justify-between rounded-2xl border bg-[var(--surface)] p-5 transition duration-200 ${
-                    isLive
-                      ? `border-[var(--border)] hover:-translate-y-0.5 ${st.hover}`
-                      : "border-dashed border-[var(--border)] opacity-85 hover:border-amber-500/50"
-                  }`}
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <span className={`inline-flex h-10 w-10 items-center justify-center rounded-xl ${st.iconBg}`}>
-                        <Icon className="h-5 w-5" />
-                      </span>
-                      {isLive ? (
-                        <span className="rounded-full bg-emerald-500/12 px-2.5 py-0.5 font-mono-code text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
-                          LIVE
-                        </span>
-                      ) : (
-                        <span className="rounded-full bg-amber-500/12 px-2.5 py-0.5 text-[12px] font-semibold text-amber-600 dark:text-amber-400">
-                          {lang === "bn" ? "শীঘ্রই" : "SOON"}
-                        </span>
-                      )}
-                    </div>
-                    <h3 className="mt-4 text-[16px] font-bold leading-[1.4] text-[var(--text)] transition-colors group-hover:text-emerald-600 dark:group-hover:text-emerald-400">
-                      <RichText text={role.title[lang]} />
-                    </h3>
-                    <p className="mt-1.5 line-clamp-2 text-[14px] leading-[1.68] text-[var(--text-muted)]">
-                      <RichText text={role.tagline[lang]} />
-                    </p>
-                  </div>
+            <div className="flex flex-wrap gap-2">
+              {(["All", "Apprentice", "Practitioner", "Expert"] as const).map((tier) => {
+                const active = practiceTier === tier;
+                const label =
+                  tier === "All"
+                    ? lang === "bn"
+                      ? "সব"
+                      : "All"
+                    : tier === "Apprentice"
+                      ? lang === "bn"
+                        ? "সহজ"
+                        : "Easy"
+                      : tier === "Practitioner"
+                        ? lang === "bn"
+                          ? "মাঝারি"
+                          : "Medium"
+                        : lang === "bn"
+                          ? "অ্যাডভান্সড"
+                          : "Hard";
+                return (
+                  <button
+                    key={tier}
+                    type="button"
+                    onClick={() => setPracticeTier(tier)}
+                    className={`rounded-lg border px-4 py-2 text-xs font-bold transition cursor-pointer ${
+                      active
+                        ? "border-[#40a944] bg-[#40a944] text-white"
+                        : "border-[var(--tp-table-border)] bg-[var(--surface)] text-[var(--text)] hover:border-[#40a944]"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
-                  {isLive ? (
-                    <div className="mt-5 space-y-1.5 border-t border-[var(--border)] pt-3.5">
-                      <div className="flex items-center justify-between text-[12px] font-medium">
-                        <span className="inline-flex items-center gap-1.5 text-[var(--text-muted)]">
-                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-                          {doneCount}/{slugs.length}
-                        </span>
-                        <span className="font-mono-code font-semibold text-emerald-600 dark:text-emerald-400">
-                          {pct}%
-                        </span>
-                      </div>
-                      <div className="h-1.5 overflow-hidden rounded-full bg-[var(--surface-alt)]">
-                        <div
-                          className={`h-full rounded-full ${st.bar} transition-all duration-300`}
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="mt-5 border-t border-[var(--border)] pt-3.5 text-[13px] font-semibold text-amber-600 dark:text-amber-400">
-                      {lang === "bn" ? "প্রিভিউ রোডম্যাপ →" : "Preview planned path →"}
-                    </div>
-                  )}
-                </Link>
-              );
-            })}
+          {/* Crisp Table */}
+          <div className="mt-5 overflow-x-auto rounded-xl border border-[var(--tp-table-border)] bg-[var(--surface)]">
+            <table className="w-full min-w-[600px] text-left text-[13.5px]">
+              <thead className="bg-black/[0.03] text-[11.5px] font-bold uppercase tracking-wide text-[var(--text-muted)] dark:bg-white/[0.04]">
+                <tr>
+                  <th className="px-4 py-3">{lang === "bn" ? "শিরোনাম" : "Exercise Title"}</th>
+                  <th className="px-4 py-3">{lang === "bn" ? "ধরন" : "Type"}</th>
+                  <th className="px-4 py-3">{lang === "bn" ? "লেভেল" : "Difficulty"}</th>
+                  <th className="px-4 py-3 text-right">{lang === "bn" ? "অ্যাকশন" : "Action"}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredPractice.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="px-4 py-8 text-center text-sm text-[var(--text-muted)]">
+                      {lang === "bn" ? "কোনো এক্সারসাইজ পাওয়া যায়নি।" : "No matching exercises found."}
+                    </td>
+                  </tr>
+                ) : (
+                  filteredPractice.slice(0, 8).map((item, i) => {
+                    const badge = getTierBadge(item.tier, lang);
+                    return (
+                      <tr
+                        key={item.id}
+                        className={`border-t border-[var(--tp-table-border)] transition hover:bg-[#40a944]/[0.06] ${
+                          i % 2 === 1 ? "bg-black/[0.015] dark:bg-white/[0.02]" : ""
+                        }`}
+                      >
+                        <td className="px-4 py-3 font-semibold text-[var(--text)]">
+                          <Link
+                            href={`/lessons/${item.lessonSlug}`}
+                            className="hover:text-[#00a651]"
+                          >
+                            {stripMd(item.title[lang])}
+                          </Link>
+                        </td>
+                        <td className="px-4 py-3">
+                          <span className="rounded bg-black/[0.05] px-2 py-0.5 font-mono-code text-[11px] font-medium text-[var(--text-muted)] dark:bg-white/10">
+                            {item.type}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3">
+                          <span className={`inline-block rounded px-2.5 py-0.5 text-[11.5px] font-bold ${badge.cls}`}>
+                            {badge.label}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <Link
+                            href={`/lessons/${item.lessonSlug}`}
+                            className="inline-flex items-center gap-1 text-xs font-bold text-[#00a651] hover:underline dark:text-[#6fcf73]"
+                          >
+                            {lang === "bn" ? "সমাধান করো »" : "Solve »"}
+                          </Link>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
           </div>
         </section>
 
-        {/* Section 3: Engineering Paths Comparison */}
-        <section className="relative z-10 mx-auto max-w-[1360px] space-y-7 px-5 sm:px-8 lg:px-10">
-          <div className="space-y-2 text-center">
-            <div className="inline-flex items-center gap-1.5 font-mono-code text-xs font-semibold text-amber-600 dark:text-amber-400">
-              <Scale className="h-4 w-4" />
-              ENGINEERING PATHS
-            </div>
-            <h2 className="text-2xl font-bold leading-[1.3] sm:text-3xl">
-              {lang === "bn"
-                ? ".NET টপ-লেভেল ইঞ্জিনিয়ার বনাম সিস্টেম আর্কিটেক্ট"
-                : ".NET Top-Level Engineer vs System Architect"}
+        {/* 5. Signature TutorialsPoint .proto6-layout Tutorials Library Split Showcase */}
+        <section className="grid grid-cols-1 gap-7 py-2 lg:grid-cols-[310px_1fr]">
+          {/* Left Emerald Gradient Category Sidebar */}
+          <aside className="rounded-[20px] bg-gradient-to-b from-[#00a651] to-[#059669] p-6 text-white shadow-md">
+            <h2 className="text-[26px] font-extrabold leading-tight">
+              {lang === "bn" ? "টিউটোরিয়াল লাইব্রেরি" : "Tutorials Library"}
             </h2>
-            <p className="mx-auto max-w-2xl text-[15px] leading-[1.7] text-[var(--text-muted)]">
+            <p className="mt-1.5 text-[13.5px] text-white/90">
               {lang === "bn"
-                ? "অনেকেই এই দুই রোলের পার্থক্য নিয়ে দ্বিধায় থাকেন — সহজ ভাষায় জেনে নাও দুজন আসলে কী করেন।"
-                : "A common question for growing developers: what separates deep specialist mastery from architecture ownership?"}
+                ? "ক্যাটাগরি বেছে নাও এবং যেকোনো কোর্স শুরু করো।"
+                : "Choose a category and start reading right away."}
             </p>
-          </div>
 
-          <div className="grid gap-6 md:grid-cols-2">
-            <div className="rounded-2xl border border-violet-500/30 bg-violet-500/[0.04] p-6 sm:p-7 space-y-4">
-              <div className="flex items-center gap-3">
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-violet-500/18 text-violet-600 dark:text-violet-300">
-                  <Server className="h-5 w-5" />
-                </span>
-                <div>
-                  <h3 className="text-[18px] font-bold leading-[1.35]">
-                    {lang === "bn" ? ".NET টপ-লেভেল ইঞ্জিনিয়ার" : ".NET Top-Level Engineer"}
-                  </h3>
-                  <span className="font-mono-code text-[12px] font-semibold text-violet-600 dark:text-violet-400">
-                    {lang === "bn" ? "গভীর স্পেশালিস্ট (Depth)" : "DEEP SPECIALIST (DEPTH)"}
-                  </span>
-                </div>
-              </div>
-              <p className="text-[15px] leading-[1.78] text-[var(--text-muted)]">
-                <RichText
-                  text={
-                    lang === "bn"
-                      ? "একটি নির্দিষ্ট রেসিং কারের **মাস্টার ইঞ্জিন মেকানিক**। তিনি C#/.NET দিয়ে একটি সার্ভিসকে সর্বোচ্চ দ্রুত, নিরাপদ ও নির্ভুলভাবে বানান এবং টিউন করেন।"
-                      : "The **master engine builder** for one high-performance service. They tune C#/.NET internals until a single backend runs blazingly fast and rock-solid."
-                  }
-                />
-              </p>
-              <ul className="space-y-2 text-[14.5px] leading-[1.68]">
-                {(lang === "bn"
-                  ? [
-                      "CLR মেমোরি, GC প্রেসার ও `struct`/`class` অপটিমাইজেশন",
-                      "ASP.NET Core middleware ও DI captive dependency সমাধান",
-                      "EF Core, SQL ইনডেক্স টিউনিং ও N+1 কোয়েরি নির্মূল",
-                      "থ্রেড-সেফ কনকারেন্সি, async/await ও OWASP API ডিফেন্স",
-                    ]
-                  : [
-                      "CLR memory, GC pressure & `struct`/`class` allocation tuning",
-                      "ASP.NET Core middleware & preventing DI captive dependencies",
-                      "EF Core, SQL index tuning & killing N+1 queries",
-                      "Thread-safe concurrency, async/await & OWASP API hardening",
-                    ]
-                ).map((item, idx) => (
-                  <li key={idx} className="flex items-start gap-2.5">
-                    <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-violet-500" />
-                    <span>
-                      <RichText text={item} />
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <Link
-                href="/roles/dotnet-backend-developer"
-                className="inline-flex items-center gap-1.5 pt-1 text-[14px] font-semibold text-violet-600 transition hover:underline dark:text-violet-400"
+            <div className="mt-6 space-y-2">
+              <button
+                type="button"
+                onClick={() => setActiveLibGroup("all")}
+                className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-left text-[13.5px] font-semibold transition cursor-pointer ${
+                  activeLibGroup === "all"
+                    ? "bg-white/28 shadow-xs"
+                    : "bg-white/10 hover:bg-white/20"
+                }`}
               >
-                {lang === "bn" ? ".NET রোডম্যাপ দেখো" : "Open .NET Roadmap"} <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
+                <span>{lang === "bn" ? "সব ক্যাটাগরি" : "All Categories"}</span>
+                <span className="rounded-[10px] bg-white/20 px-2.5 py-0.5 font-mono-code text-[11.5px]">
+                  {data.courses.length}
+                </span>
+              </button>
 
-            <div className="rounded-2xl border border-amber-500/30 bg-amber-500/[0.04] p-6 sm:p-7 space-y-4">
-              <div className="flex items-center gap-3">
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/18 text-amber-600 dark:text-amber-300">
-                  <Compass className="h-5 w-5" />
-                </span>
-                <div>
-                  <h3 className="text-[18px] font-bold leading-[1.35]">
-                    {lang === "bn" ? "সিস্টেম আর্কিটেক্ট" : "System Architect"}
-                  </h3>
-                  <span className="font-mono-code text-[12px] font-semibold text-amber-600 dark:text-amber-400">
-                    {lang === "bn" ? "সমগ্র সিস্টেমের ডিজাইনার (Trade-offs)" : "BIG-PICTURE DESIGNER (TRADE-OFFS)"}
-                  </span>
-                </div>
-              </div>
-              <p className="text-[15px] leading-[1.78] text-[var(--text-muted)]">
-                <RichText
-                  text={
-                    lang === "bn"
-                      ? "পুরো **হাইওয়ে ও ট্রাফিক নেটওয়ার্কের ডিজাইনার**। তিনি ঠিক করেন একাধিক সার্ভিস, ডেটাবেস, সিকিউরিটি বাউন্ডারি ও টিম কীভাবে বছরের পর বছর একসাথে স্কেল করবে।"
-                      : "The **highway network designer**. They decide how multiple services, databases, security boundaries, and teams evolve together over 3–5 years."
-                  }
-                />
-              </p>
-              <ul className="space-y-2 text-[14.5px] leading-[1.68]">
-                {(lang === "bn"
-                  ? [
-                      "DDD Bounded Context দিয়ে পরিষ্কার সার্ভিস ও টিম বাউন্ডারি নির্ধারণ",
-                      "স্টোরেজ ও ডিস্ট্রিবিউটেড ট্রেড-অফ (B-Tree বনাম LSM, CAP/PACELC)",
-                      "ফেইলিউর আইসোলেশন, ব্যাকপ্রেশার ও Zero Trust বাউন্ডারি ডিজাইন",
-                      "সিম্পলিসিটি ধরে রেখে দীর্ঘমেয়াদি মেইনটেন্যান্স খরচ কমানো",
-                    ]
-                  : [
-                      "DDD Bounded Contexts for clean service & team boundaries",
-                      "Storage & distributed trade-offs (B-Tree vs LSM, CAP/PACELC)",
-                      "Failure isolation, backpressure & Zero Trust security boundaries",
-                      "Balancing simplicity vs flexibility to cut maintenance cost",
-                    ]
-                ).map((item, idx) => (
-                  <li key={idx} className="flex items-start gap-2.5">
-                    <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-amber-500" />
-                    <span>
-                      <RichText text={item} />
+              {data.courseGroups.map((group) => {
+                const active = activeLibGroup === group.id;
+                return (
+                  <button
+                    key={group.id}
+                    type="button"
+                    onClick={() => setActiveLibGroup(group.id)}
+                    className={`flex w-full items-center justify-between rounded-xl px-4 py-3 text-left text-[13.5px] font-medium transition cursor-pointer ${
+                      active ? "bg-white/28 font-semibold shadow-xs" : "bg-white/10 hover:bg-white/20"
+                    }`}
+                  >
+                    <span className="truncate">{group.label[lang]}</span>
+                    <span className="ml-2 shrink-0 rounded-[10px] bg-white/20 px-2.5 py-0.5 font-mono-code text-[11.5px]">
+                      {group.count}
                     </span>
-                  </li>
-                ))}
-              </ul>
-              <Link
-                href="/roles/system-architect"
-                className="inline-flex items-center gap-1.5 pt-1 text-[14px] font-semibold text-amber-600 transition hover:underline dark:text-amber-400"
-              >
-                {lang === "bn" ? "System Architect রোডম্যাপ দেখো" : "Open Architect Roadmap"}{" "}
-                <ArrowRight className="h-4 w-4" />
-              </Link>
+                  </button>
+                );
+              })}
             </div>
+          </aside>
+
+          {/* Right 5-Column White Tech Cards Grid */}
+          <div className="grid grid-cols-2 content-start gap-4 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5">
+            {libraryCourses.map((course) => (
+              <Link
+                key={course.slug}
+                href={`/courses/${course.slug}`}
+                className="group relative flex flex-col items-center rounded-2xl border border-[#ececec] bg-[var(--surface)] px-4 py-6 text-center transition hover:-translate-y-0.5 hover:border-[#00a651] hover:shadow-[0_8px_25px_rgba(0,0,0,0.08)] dark:border-[var(--border)] dark:hover:border-[#40a944]"
+              >
+                {course.contentStatus === "blueprint" && (
+                  <span className="absolute right-2 top-2 rounded bg-amber-500/15 px-1.5 py-0.5 text-[9.5px] font-bold uppercase text-amber-700 dark:text-amber-300">
+                    {lang === "bn" ? "প্ল্যান" : "SOON"}
+                  </span>
+                )}
+                <div className="flex h-[52px] w-[52px] items-center justify-center transition-transform group-hover:scale-105">
+                  <CourseBrandIcon slug={course.slug} />
+                </div>
+                <span className="mt-3 text-[13.5px] font-semibold leading-snug text-[var(--text)]">
+                  {course.shortTitle}
+                </span>
+              </Link>
+            ))}
           </div>
         </section>
 
-        {/* Section 4: Quick Access Strip */}
-        <section className="relative z-10 mx-auto max-w-[1360px] px-5 sm:px-8 lg:px-10">
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              {
-                href: "/practice",
-                icon: FlaskConical,
-                title: {
-                  bn: `${counts.exercises}টি প্র্যাকটিস চ্যালেঞ্জ`,
-                  en: `${counts.exercises} Practice Challenges`,
-                },
-                desc: {
-                  bn: "Mystery Triage ও IDE মোডে আসল ডিবাগিং ও সিকিউরিটি চিন্তা।",
-                  en: "Train real debugging instincts in Mystery Triage & IDE mode.",
-                },
-              },
-              {
-                href: "/projects",
-                icon: FolderGit2,
-                title: {
-                  bn: `${counts.projects}টি পোর্টফোলিও ব্লুপ্রিন্ট`,
-                  en: `${counts.projects} Portfolio Blueprints`,
-                },
-                desc: {
-                  bn: "অভিজ্ঞতা ছাড়াই দক্ষতা প্রমাণের GitHub প্রজেক্ট।",
-                  en: "Shippable proof-of-work projects with checklists.",
-                },
-              },
-              {
-                href: "/dashboard",
-                icon: LayoutDashboard,
-                title: { bn: "পার্সোনাল ড্যাশবোর্ড", en: "Personal Dashboard" },
-                desc: {
-                  bn: "স্ট্রিক, অগ্রগতি, ব্যাকআপ এবং শেয়ারযোগ্য প্রোফাইল।",
-                  en: "Track streaks, progress, JSON backup & public profile.",
-                },
-              },
-              {
-                href: "/roadmap",
-                icon: Globe2,
-                title: { bn: "ইন্টারেক্টিভ প্রিরিকুইজিট ম্যাপ", en: "Interactive Prerequisite Map" },
-                desc: {
-                  bn: "ধাপে ধাপে শেখার ভিজ্যুয়াল ম্যাপ ও Cloud Progress Sync।",
-                  en: "Cloud Progress Sync across devices + interactive topic map.",
-                },
-              },
-            ].map((f, i) => {
-              const Icon = f.icon;
-              return (
-                <Link
-                  key={i}
-                  href={f.href}
-                  className="group rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 transition duration-200 hover:-translate-y-0.5 hover:border-emerald-500/55 hover:shadow-[0_12px_32px_-12px_rgba(16,185,129,0.2)]"
-                >
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
-                    <Icon className="h-5 w-5" />
+        {/* 6. Joined 2-Part Warm Cream Toolbox + Start Coding in Seconds (.dev-tools-card + .coding-ground-card) */}
+        <section className="overflow-hidden rounded-[16px] border border-[var(--tp-cream-border)] shadow-[0_2px_12px_rgba(0,0,0,0.04)]">
+          {/* Top Part: Yellow-Cream Toolbox Strip (#fffade) */}
+          <div className="bg-[var(--tp-yellow-cream)] px-6 py-8 sm:px-8">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-[26px] font-extrabold text-[var(--text)]">
+                {lang === "bn" ? "ইঞ্জিনিয়ারিং " : "Developer "}
+                <span className="text-[#00a651]">{lang === "bn" ? "টুলবক্স" : "Toolbox"}</span>
+              </h2>
+              <span className="text-xs font-semibold text-[var(--text-muted)]">
+                {lang === "bn" ? "হাতে-কলমে শেখার সব ল্যাব এক জায়গায়" : "Interactive labs & learning paths"}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-5">
+              {[
+                { href: "/practice", icon: FlaskConical, bn: "কোডিং প্র্যাকটিস", en: "Coding Ground" },
+                { href: "/projects", icon: FolderGit2, bn: "গাইডেড প্রজেক্ট", en: "Project Labs" },
+                { href: "/roles", icon: Briefcase, bn: "ক্যারিয়ার রোল", en: "Career Paths" },
+                { href: "/dashboard", icon: LayoutDashboard, bn: "প্রগ্রেস ট্র্যাকার", en: "Dashboard" },
+              ].map((tool) => {
+                const Icon = tool.icon;
+                return (
+                  <Link
+                    key={tool.href}
+                    href={tool.href}
+                    className="group flex flex-col items-center justify-center rounded-xl border border-[#e8e6d9] bg-[var(--surface)] p-5 text-center transition hover:-translate-y-0.5 hover:border-[#00a651] dark:border-[var(--border)]"
+                  >
+                    <Icon className="h-8 w-8 text-[#00a651] transition-transform group-hover:scale-110" />
+                    <span className="mt-2.5 text-[13.5px] font-semibold text-[var(--text)]">
+                      {tool[lang]}
+                    </span>
+                  </Link>
+                );
+              })}
+
+              <Link
+                href="/roadmap"
+                className="flex flex-col items-center justify-center rounded-xl bg-gradient-to-br from-[#00a651] to-[#059669] p-5 text-center text-white shadow-sm transition hover:-translate-y-0.5 hover:opacity-95"
+              >
+                <Compass className="h-8 w-8 text-white" />
+                <span className="mt-2.5 text-[13.5px] font-bold">
+                  {lang === "bn" ? "সব দেখো »" : "View Roadmap »"}
+                </span>
+              </Link>
+            </div>
+          </div>
+
+          {/* Bottom Part: Warm Cream Coding Ground 2-Col Live Preview (#fffef8) */}
+          <div className="border-t border-[var(--tp-cream-border)] bg-[var(--tp-cream)] px-6 py-12 sm:px-10">
+            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
+              {/* Left Code Preview Card */}
+              <div className="rounded-xl border border-[#d6d6d6] bg-[var(--surface)] p-4 shadow-sm dark:border-[var(--border)]">
+                <div className="mb-3 flex items-center justify-between gap-2">
+                  <span className="font-mono-code text-xs font-semibold text-[var(--text-muted)]">
+                    {pg.file}
                   </span>
-                  <h3 className="mt-4 flex items-center justify-between text-[16px] font-bold leading-[1.35] group-hover:text-emerald-600 dark:group-hover:text-emerald-400">
-                    <span>{f.title[lang]}</span>
-                    <ArrowRight className="h-4 w-4 opacity-60 transition-transform group-hover:translate-x-0.5" />
-                  </h3>
-                  <p className="mt-1.5 text-[14px] leading-[1.68] text-[var(--text-muted)]">
-                    <RichText text={f.desc[lang]} />
-                  </p>
-                </Link>
-              );
-            })}
+                  <Link
+                    href={pg.lessonHref}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#00a651] px-3.5 py-1.5 text-[12px] font-bold text-white transition hover:bg-[#059669]"
+                  >
+                    <Play className="h-3 w-3 fill-current" />
+                    <span>{lang === "bn" ? "এডিট ও রান" : "Edit & Run"}</span>
+                  </Link>
+                </div>
+
+                <div className="overflow-x-auto rounded-xl bg-[#1a1a2e] px-5 py-5 font-mono-code text-[13.5px] leading-[1.8] text-slate-100">
+                  {pg.lines.map((line, i) => (
+                    <div key={i} className="min-h-[1.35rem] whitespace-pre">
+                      {line.map((tok, ti) => (
+                        <span key={ti} className={tok.cls}>
+                          {tok.text}
+                        </span>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Right Copy + 2x2 Signature Pastel Pills */}
+              <div className="space-y-4">
+                <h2 className="text-3xl font-extrabold leading-tight text-[var(--text)] sm:text-[40px]">
+                  {lang === "bn" ? "কয়েক সেকেন্ডেই শুরু করো " : "Start Coding "}
+                  <span className="text-[#00a651]">
+                    {lang === "bn" ? "কোডিং!" : "in Seconds"}
+                  </span>
+                </h2>
+                <p className="text-[17px] font-semibold text-[var(--text)]/85">
+                  {lang === "bn"
+                    ? "নিচের ভাষা বেছে নিয়ে সাথে সাথে কোড প্রিভিউ ও লেসন খোলো।"
+                    : "Pick a language below to preview code and jump straight into the lab."}
+                </p>
+                <span className="inline-block rounded bg-[#00a651] px-3.5 py-1.5 text-[12.5px] font-bold text-white">
+                  {lang === "bn" ? "ইন-ব্রাউজার IDE ও ভিজ্যুয়ালাইজার" : "Interactive Labs & Visualizers"}
+                </span>
+
+                <div className="grid max-w-md grid-cols-2 gap-3 pt-2">
+                  {(["c", "rust", "python", "sql"] as PlaygroundKey[]).map((key) => {
+                    const sample = PLAYGROUND_SAMPLES[key];
+                    const selected = activePlayground === key;
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => setActivePlayground(key)}
+                        className={`rounded-[10px] border px-6 py-3.5 text-[15px] font-bold transition cursor-pointer ${
+                          sample.btnCls
+                        } ${selected ? "ring-2 ring-[#00a651] ring-offset-1 dark:ring-offset-[#1a1a1a]" : ""}`}
+                      >
+                        {sample.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
           </div>
         </section>
       </div>
+
+      {/* 7. Signature Dark Navy Lower Promo Band (.adv-section — #1b1a3e) */}
+      <section className="mt-10 w-full bg-[var(--tp-promo-navy)] px-5 py-16 text-white">
+        <div className="mx-auto flex max-w-[1400px] flex-col items-center justify-between gap-6 text-center md:flex-row md:text-left">
+          <div className="space-y-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#6fcf73]">
+              {lang === "bn" ? "ZERO → FELLOW ক্যারিয়ার প্ল্যাটফর্ম" : "ZERO → FELLOW ENGINEERING PLATFORM"}
+            </span>
+            <h2 className="text-3xl font-extrabold text-white sm:text-4xl">
+              {lang === "bn"
+                ? `${data.counts.liveRoles}টি ক্যারিয়ার রোল ও ${data.counts.projects}টি গাইডেড প্রজেক্ট`
+                : `${data.counts.liveRoles} Live Career Roles & ${data.counts.projects} Guided Projects`}
+            </h2>
+            <p className="max-w-2xl text-sm text-slate-300">
+              {lang === "bn"
+                ? "একটি গোছানো রোডম্যাপ ধরে C, Rust, Backend, PostgreSQL, DevOps ও System Design শেষ করো।"
+                : "Follow structured tracks from fundamentals to Staff+ systems engineering with real portfolio milestones."}
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-3">
+            <Link
+              href="/roles"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#40a944] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#369b3d]"
+            >
+              <Briefcase className="h-4 w-4" />
+              <span>{lang === "bn" ? "রোডম্যাপ দেখো" : "Explore Roles"}</span>
+            </Link>
+            <Link
+              href="/courses"
+              className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/20"
+            >
+              <BookOpen className="h-4 w-4" />
+              <span>{lang === "bn" ? "সব কোর্স" : "All Courses"}</span>
+            </Link>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

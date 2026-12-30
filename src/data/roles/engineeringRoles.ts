@@ -73,7 +73,7 @@ export const ENGINEERING_ROLES: RoleItem[] = [
     accent: "emerald",
     nativeStack: ["Python", "Go", "Java", "Node.js", "PostgreSQL", "Redis", "Docker"],
     roadmapRef: "https://roadmap.sh/backend",
-    deepContentStatus: "partial",
+    deepContentStatus: "live",
     waveNumber: 1,
     tagline: {
       bn: "ল্যাঙ্গুয়েজ-নিরপেক্ষ API ডিজাইন, ডেটাবেস, ক্যাশিং, মেসেজ কিউ ও স্কেলেবল সার্ভার আর্কিটেকচার।",
@@ -91,11 +91,13 @@ export const ENGINEERING_ROLES: RoleItem[] = [
         projectRef("cli-task-tracker-api", "প্রজেক্ট: CLI Task Tracker & JSON Store", "Project: CLI Task Tracker & JSON Store"),
       ]),
       buildLadderLevel("junior", { bn: "REST API, CRUD, অথেনটিকেশন ও রিলেশনাল ডেটাবেস (SQL)।", en: "REST APIs, CRUD, authentication & relational SQL databases." }, [
-        planned("REST API ডিজাইন, স্ট্যাটাস কোড, Pagination ও OpenAPI", "REST API Design, Status Codes, Pagination & OpenAPI"),
-        planned("Auth: Session, JWT, OAuth 2.0 ও Password Hashing (Argon2)", "Auth: Sessions, JWT, OAuth 2.0 & Argon2 Hashing"),
+        lessonRef("backend-rest-grpc-graphql", "REST (RFC 9457), gRPC ও GraphQL (Trusted Docs)", "REST (RFC 9457), gRPC & GraphQL (Trusted Docs)"),
+        lessonRef("backend-oauth2-oidc-jwt-sessions", "OAuth 2.1, OIDC, BFF, DPoP ও হার্ডেনড JWT", "OAuth 2.1, OIDC, BFF, DPoP & Hardened JWT"),
         lessonRef("ipv4-tcp-tls-handshake", "TCP/IP, DNS ও TLS 1.3 হ্যান্ডশেক", "TCP/IP, DNS & TLS 1.3 Handshake"),
       ]),
-      buildLadderLevel("mid", { bn: "ক্যাশিং, মেসেজ কিউ, ইনডেক্স টিউনিং, টেস্টিং ও Docker।", en: "Caching, queues, SQL indexing, automated testing & Docker." }, [
+      buildLadderLevel("mid", { bn: "ক্যাশিং, মেসেজ কিউ, ইনডেক্স টিউনিং, অবজারভেবিলিটি ও Docker।", en: "Caching, queues, SQL indexing, observability & Docker." }, [
+        lessonRef("backend-redis-caching-stampede", "Redis Caching, Stampede/XFetch ও Redis 8.6/8.12", "Redis Caching, Stampede/XFetch & Redis 8.6/8.12"),
+        lessonRef("backend-opentelemetry-structured-logs", "OpenTelemetry (Profiles/Baggage) ও Structured Logs", "OpenTelemetry (Profiles/Baggage) & Structured Logs"),
         lessonRef("ddia-data-models-encoding-evolution", "ডেটা মডেল ও স্কিমা ইভোলিউশন (DDIA)", "Data Models & Schema Evolution (DDIA)"),
         lessonRef("efcore-sql-query-tuning", "SQL কোয়েরি টিউনিং, ইনডেক্স ও N+1 নির্মূল", "SQL Query Tuning, Indexing & Killing N+1"),
         lessonRef("web-api-security-owasp", "OWASP API Top 10 ও ইনপুট ভ্যালিডেশন", "OWASP API Top 10 & Security Hardening"),

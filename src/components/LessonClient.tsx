@@ -541,6 +541,24 @@ export function LessonClient({
                 lang === "bn" ? "হাতে-কলমে C" : "Hands-On C"
               ) : lesson.codeMode === "rust-only" ? (
                 lang === "bn" ? "হাতে-কলমে Rust" : "Hands-On Rust"
+              ) : lesson.codeMode === "polyglot-backend" ? (
+                lang === "bn" ? (
+                  "হাতে-কলমে ৩টি ব্যাকএন্ড ভাষায় (Python | Go | Node.js)"
+                ) : (
+                  "Hands-On in 3 Backend Languages (Python | Go | Node.js)"
+                )
+              ) : lesson.codeMode === "devops-sre" ? (
+                lang === "bn" ? (
+                  "হাতে-কলমে DevOps স্ট্যাক (Bash | YAML | Docker/HCL)"
+                ) : (
+                  "Hands-On DevOps Stack (Bash | YAML | Docker/HCL)"
+                )
+              ) : lesson.codeMode === "postgres-dba" ? (
+                lang === "bn" ? (
+                  "হাতে-কলমে PostgreSQL 18/19 SQL"
+                ) : (
+                  "Hands-On PostgreSQL 18/19 SQL"
+                )
               ) : lang === "bn" ? (
                 "হাতে-কলমে ৩টি ভাষায় (C | Rust | C#)"
               ) : (
@@ -567,9 +585,36 @@ export function LessonClient({
                   <thead className="border-b border-[var(--border)] bg-[var(--surface-alt)]">
                     <tr>
                       <th className="p-3 font-semibold">{lang === "bn" ? "বৈশিষ্ট্য" : "Dimension"}</th>
-                      <th className="p-3 font-semibold text-rose-600 dark:text-rose-400">C (Manual)</th>
-                      <th className="p-3 font-semibold text-emerald-600 dark:text-emerald-400">Rust (Ownership)</th>
-                      <th className="p-3 font-semibold text-blue-600 dark:text-blue-400">C# (Managed GC)</th>
+                      <th className="p-3 font-semibold text-rose-600 dark:text-rose-400">
+                        {lesson.tradeoffColumns?.[0] ??
+                          (lesson.codeMode === "polyglot-backend"
+                            ? "Python (FastAPI)"
+                            : lesson.codeMode === "devops-sre"
+                              ? "Linux / Bash"
+                              : lesson.codeMode === "postgres-dba"
+                                ? "Option A"
+                                : "C (Manual)")}
+                      </th>
+                      <th className="p-3 font-semibold text-emerald-600 dark:text-emerald-400">
+                        {lesson.tradeoffColumns?.[1] ??
+                          (lesson.codeMode === "polyglot-backend"
+                            ? "Go (net/http · gRPC)"
+                            : lesson.codeMode === "devops-sre"
+                              ? "Kubernetes / YAML"
+                              : lesson.codeMode === "postgres-dba"
+                                ? "Option B"
+                                : "Rust (Ownership)")}
+                      </th>
+                      <th className="p-3 font-semibold text-blue-600 dark:text-blue-400">
+                        {lesson.tradeoffColumns?.[2] ??
+                          (lesson.codeMode === "polyglot-backend"
+                            ? "Node.js (TypeScript)"
+                            : lesson.codeMode === "devops-sre"
+                              ? "Docker / Terraform"
+                              : lesson.codeMode === "postgres-dba"
+                                ? "Option C"
+                                : "C# (Managed GC)")}
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border)]">
@@ -604,7 +649,13 @@ export function LessonClient({
         )}
 
         {deep && <AdvancedDiveSection dive={deep.advancedDive} />}
-        {deep?.practicePrompt && <PracticePromptBox prompt={deep.practicePrompt} />}
+        {deep?.practicePrompt && (
+          <PracticePromptBox
+            prompt={deep.practicePrompt}
+            practiceKey={lesson.slug}
+            contextTitle={lesson.title[lang]}
+          />
+        )}
 
         <hr className="border-[var(--border)]/70" />
 
@@ -692,10 +743,10 @@ export function LessonClient({
           />
         )}
 
-        {/* Sleek Single-Row 52px Sticky Bottom Bar */}
+        {/* Sleek Single-Row 52px Sticky Bottom Bar — TutorialsPoint Dashed Divider */}
         <nav
           aria-label={lang === "bn" ? "কোর্স অ্যাকশন বার" : "Course Action Bar"}
-          className="sticky bottom-0 z-20 flex h-[52px] items-center justify-between gap-2 border-t border-[var(--border)] bg-[var(--surface)]/95 px-2 sm:px-3 backdrop-blur"
+          className="sticky bottom-0 z-20 flex h-[54px] items-center justify-between gap-2 border-t border-dashed border-[var(--border)] bg-[var(--surface)]/95 px-2 sm:px-3 backdrop-blur"
         >
           {prevHref && resolvedPrev ? (
             <Link
@@ -750,7 +801,7 @@ export function LessonClient({
             type="button"
             onClick={handleCompleteAndNext}
             title={resolvedNext ? resolvedNext.shortTitle[lang] : undefined}
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 text-[13.5px] font-semibold text-white transition hover:bg-emerald-500 cursor-pointer whitespace-nowrap"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[#40a944] px-4 text-[13.5px] font-semibold text-white transition hover:bg-[#369b3d] cursor-pointer whitespace-nowrap"
           >
             <span className="sm:hidden">
               {ctx

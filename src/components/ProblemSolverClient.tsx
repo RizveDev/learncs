@@ -53,6 +53,8 @@ import type {
   ProblemLang,
 } from "@/types/content";
 import { RichText } from "./RichText";
+import { PracticeLoopBar } from "./PracticeLoopBar";
+import { AiTeacherPromptCard } from "./AiTeacherPromptCard";
 
 type LeftTab = "description" | "study" | "complexity" | "pitfalls" | "notes";
 type DrawerTab = "cases" | "result";
@@ -166,12 +168,16 @@ export function ProblemSolverClient({
     toggleProblemSolved,
     toggleProblemBookmark,
     saveProblemNote,
+    recordActiveRep,
   } = useApp();
 
   // Pane tabs
   const [leftTab, setLeftTab] = useState<LeftTab>("description");
   const [drawerTab, setDrawerTab] = useState<DrawerTab>("cases");
   const [mobilePane, setMobilePane] = useState<MobilePane>("left");
+  const [rebuildMode, setRebuildMode] = useState(false);
+  const [rebuildDoneMsg, setRebuildDoneMsg] = useState(false);
+  const [pendingLoad, setPendingLoad] = useState<{ lang: ProblemLang; code: string } | null>(null);
 
   // Resizable split panes (desktop)
   const workspaceRef = useRef<HTMLDivElement | null>(null);
@@ -311,9 +317,27 @@ export function ProblemSolverClient({
     }));
   };
 
-  const handleLoadIntoEditor = (targetLang: ProblemLang, code: string) => {
+  const handleLoadIntoEditor = (targetLang: ProblemLang, code: string, bypassGuard = false) => {
+    if (!bypassGuard) {
+      setPendingLoad({ lang: targetLang, code });
+      return;
+    }
+    setPendingLoad(null);
     setEditorLang(targetLang);
     setCodeByLang((prevMap) => ({ ...prevMap, [targetLang]: code }));
+    setMobilePane("editor");
+  };
+
+  const handleStartRebuild = () => {
+    setRebuildMode(true);
+    setRebuildDoneMsg(false);
+    setCodeByLang((prevMap) => ({
+      ...prevMap,
+      [editorLang]: problem.starterCode[editorLang],
+    }));
+    setLeftTab("description");
+    setElapsed(0);
+    setTimerRunning(true);
     setMobilePane("editor");
   };
 
@@ -343,6 +367,13 @@ export function ProblemSolverClient({
         }
         if (res.ok && res.totalCount > 0 && res.passedCount === res.totalCount) {
           toggleProblemSolved(problem.slug, true);
+          if (rebuildMode) {
+            recordActiveRep("rebuild");
+            setRebuildMode(false);
+            setRebuildDoneMsg(true);
+          } else {
+            recordActiveRep("build");
+          }
         }
       } catch (err) {
         setDrawerTab("result");
@@ -634,6 +665,24 @@ export function ProblemSolverClient({
           </button>
 
           <button
+            type="button"
+            onClick={handleStartRebuild}
+            title={
+              lang === "bn"
+                ? "এডিটর খালি করে নিজের মাথা থেকে আবার লেখো"
+                : "Clear editor and rebuild from memory"
+            }
+            className={`hidden sm:inline-flex h-7 items-center gap-1 rounded-md border px-2 text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
+              rebuildMode
+                ? "border-[#40a944] bg-[#40a944] text-white"
+                : "border-[var(--border)] bg-[var(--surface-alt)] text-[var(--text-muted)] hover:border-[#40a944] hover:text-[var(--text)]"
+            }`}
+          >
+            <RotateCcw className="h-3 w-3" />
+            <span>{lang === "bn" ? "রি-বিল্ড" : "Rebuild"}</span>
+          </button>
+
+          <button
             onClick={handleRunTests}
             disabled={running}
             className="inline-flex h-7 items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface-alt)] px-2.5 text-xs font-semibold text-[var(--text)] transition hover:border-emerald-500/60 hover:text-emerald-600 dark:hover:text-emerald-400 disabled:opacity-60 cursor-pointer whitespace-nowrap"
@@ -743,7 +792,74 @@ export function ProblemSolverClient({
                       {patternMeta.order}. {patternMeta.title[lang]}
                     </span>
                   )}
+                  {problem.frequency && (
+                    <span
+                      className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
+                        problem.frequency === "Very High"
+                          ? "border-rose-500/30 bg-rose-500/12 text-rose-700 dark:text-rose-300"
+                          : "border-sky-500/30 bg-sky-500/12 text-sky-700 dark:text-sky-300"
+                      }`}
+                    >
+                      {problem.frequency} {lang === "bn" ? "ফ্রিকোয়েন্সি" : "Frequency"}
+                    </span>
+                  )}
+                  {problem.tpNumber && (
+                    <span className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 font-mono-code text-[11px] font-bold text-indigo-700 dark:text-indigo-300">
+                      TP {problem.tpNumber}
+                    </span>
+                  )}
                 </div>
+
+                {/* Study Sheets, Asked-in Companies & Topics */}
+                {(problem.companyTags?.length || problem.sheets?.length || problem.topics?.length) ? (
+                  <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-alt)]/50 p-3 space-y-2.5 text-[11px]">
+                    {problem.companyTags && problem.companyTags.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-bold text-[var(--text-muted)] mr-1">
+                          {lang === "bn" ? "কোম্পানিতে জিজ্ঞাসিত:" : "Asked in:"}
+                        </span>
+                        {problem.companyTags.map((co) => (
+                          <span
+                            key={co}
+                            className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 font-semibold text-[var(--text)]"
+                          >
+                            {co}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    {problem.sheets && problem.sheets.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-bold text-[var(--text-muted)] mr-1">
+                          {lang === "bn" ? "স্টাডি শিট:" : "Sheets:"}
+                        </span>
+                        {problem.sheets.map((sh) => (
+                          <span
+                            key={sh}
+                            className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-bold text-emerald-700 dark:text-emerald-300"
+                          >
+                            {sh}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    {problem.topics && problem.topics.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-bold text-[var(--text-muted)] mr-1">
+                          {lang === "bn" ? "টপিক:" : "Topics:"}
+                        </span>
+                        {problem.topics.map((tp) => (
+                          <span
+                            key={tp}
+                            className="rounded-md border border-sky-500/25 bg-sky-500/10 px-2 py-0.5 font-medium text-sky-700 dark:text-sky-300"
+                          >
+                            {tp}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ) : null}
 
                 <p className="rounded-lg border border-emerald-500/25 bg-emerald-500/[0.06] px-4 py-3 text-[15px] sm:text-[15.5px] font-medium leading-[1.78] text-[var(--text)]">
                   <RichText text={problem.summary[lang]} />
@@ -854,6 +970,30 @@ export function ProblemSolverClient({
                     })}
                   </div>
                 )}
+
+                {/* 6-Step Practice Loop & AI Socratic Teacher */}
+                {rebuildMode && (
+                  <div className="rounded-lg border border-[#40a944]/40 bg-[#eef8ef] px-3.5 py-2.5 text-[12.5px] font-semibold text-[#2f8a33] dark:bg-[#1d311f] dark:text-[#6fcf73]">
+                    {lang === "bn"
+                      ? "Rebuild from Memory মোড চালু! স্টাডি ট্যাব না দেখে নিজের মাথা থেকে লিখে সব টেস্ট পাস করো।"
+                      : "Rebuild from Memory active! Write cold from your head without peeking at Study."}
+                  </div>
+                )}
+                {rebuildDoneMsg && (
+                  <div className="rounded-lg border border-[#40a944] bg-[#40a944]/12 px-3.5 py-2.5 text-[12.5px] font-bold text-[#2f8a33] dark:text-[#6fcf73]">
+                    {lang === "bn"
+                      ? "অসাধারণ! না দেখে রি-বিল্ড সম্পন্ন (+1 Rebuild Rep)।"
+                      : "Awesome! Cold rebuild verified (+1 Rebuild Rep)."}
+                  </div>
+                )}
+
+                <PracticeLoopBar itemKey={`problem:${problem.slug}`} compact />
+
+                <AiTeacherPromptCard
+                  topicTitle={problem.title[lang]}
+                  langLabel={editorLang.toUpperCase()}
+                  customSeedPrompt={`Function signature: ${problem.entryFn}. Do not solve the problem directly.`}
+                />
 
                 {/* Related Lesson Link */}
                 {problem.relatedLessonSlug && (
@@ -1082,6 +1222,36 @@ export function ProblemSolverClient({
                                   </button>
                                 </div>
                               </div>
+
+                              {pendingLoad && (
+                                <div className="border-b border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-[12px] text-amber-900 dark:text-amber-200 flex flex-wrap items-center justify-between gap-2">
+                                  <span>
+                                    {lang === "bn"
+                                      ? "কপি-লোড করলে তোমার নয়, ব্রাউজারের প্র্যাকটিস হবে! আগে হিন্ট ১ দেখে নিজে চেষ্টা করবে?"
+                                      : "Loading full code skips the mental rep. Try Hint 1 first?"}
+                                  </span>
+                                  <div className="flex items-center gap-2">
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setPendingLoad(null);
+                                        setLeftTab("description");
+                                        setOpenHints((p) => ({ ...p, 0: true }));
+                                      }}
+                                      className="rounded bg-[#40a944] px-2.5 py-1 text-[11px] font-bold text-white cursor-pointer"
+                                    >
+                                      {lang === "bn" ? "হিন্ট ১ দেখো" : "Read Hint 1"}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleLoadIntoEditor(pendingLoad.lang, pendingLoad.code, true)}
+                                      className="underline text-[11px] font-semibold cursor-pointer"
+                                    >
+                                      {lang === "bn" ? "তবু লোড করো" : "Load Anyway"}
+                                    </button>
+                                  </div>
+                                </div>
+                              )}
 
                               <div className="overflow-x-auto bg-[#1e1e1e] dark:bg-[#1a1a1a] text-xs">
                                 <Highlight
