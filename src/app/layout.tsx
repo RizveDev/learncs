@@ -3,8 +3,10 @@ import {
   Inter,
   Hind_Siliguri,
   Noto_Sans_Bengali,
+  Noto_Serif_Bengali,
   Anek_Bangla,
   JetBrains_Mono,
+  Fira_Code,
 } from "next/font/google";
 import "./globals.css";
 import { AppProvider } from "@/context/AppContext";
@@ -25,10 +27,20 @@ const notoBn = Noto_Sans_Bengali({
   weight: ["400", "500", "600", "700"],
   variable: "--font-noto-bn",
 });
+const notoSerifBn = Noto_Serif_Bengali({
+  subsets: ["bengali", "latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-noto-serif-bn",
+});
 const anekBn = Anek_Bangla({
   subsets: ["bengali"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-anek-bn",
+});
+const firaCode = Fira_Code({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-fira-code",
 });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains" });
 
@@ -92,8 +104,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f5f5" },
-    { media: "(prefers-color-scheme: dark)", color: "#1a1a1a" },
+    { media: "(prefers-color-scheme: light)", color: "#f7faf4" },
+    { media: "(prefers-color-scheme: dark)", color: "#101411" },
   ],
 };
 
@@ -117,7 +129,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="bn"
       data-bn-font="noto"
       suppressHydrationWarning
-      className={`${inter.variable} ${hind.variable} ${notoBn.variable} ${anekBn.variable} ${jetbrains.variable}`}
+      className={`${inter.variable} ${hind.variable} ${notoBn.variable} ${notoSerifBn.variable} ${anekBn.variable} ${firaCode.variable} ${jetbrains.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />

@@ -247,7 +247,7 @@ export function CourseReaderSidebar({
                     }`}
                   >
                     {open ? (
-                      <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#40a944]" />
+                      <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[var(--brand)]" />
                     ) : (
                       <ChevronRight className="h-3.5 w-3.5 shrink-0 text-white/70" />
                     )}
@@ -275,8 +275,8 @@ export function CourseReaderSidebar({
                             aria-current={active ? "page" : undefined}
                             className={`flex items-center justify-between gap-2 border-l-[3px] px-3.5 py-2 text-[13.5px] leading-snug transition ${
                               active
-                                ? "border-[#40a944] bg-[#eef8ef] font-semibold text-[#1a1a1a] dark:bg-[#1d311f] dark:text-[#b7e8bd]"
-                                : "border-transparent text-[var(--text-muted)] hover:bg-[var(--surface-alt)] hover:text-[#40a944]"
+                                ? "border-[var(--brand)] bg-[var(--brand-soft)] font-semibold text-[#1a1a1a] dark:bg-[#1d311f] dark:text-[#b7e8bd]"
+                                : "border-transparent text-[var(--text-muted)] hover:bg-[var(--surface-alt)] hover:text-[var(--brand)]"
                             }`}
                           >
                             <span className="truncate">

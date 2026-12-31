@@ -831,7 +831,7 @@ export function LessonClient({
             type="button"
             onClick={handleCompleteAndNext}
             title={resolvedNext ? resolvedNext.shortTitle[lang] : undefined}
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[#40a944] px-4 text-[13.5px] font-semibold text-white transition hover:bg-[#369b3d] cursor-pointer whitespace-nowrap"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[var(--brand)] px-4 text-[13.5px] font-semibold text-[var(--on-brand)] transition hover:bg-[var(--brand-hover)] cursor-pointer whitespace-nowrap"
           >
             <span className="sm:hidden">
               {ctx

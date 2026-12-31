@@ -5,35 +5,42 @@
 :root {
   --font-bn-active: var(--font-noto-bn);
   --reader-scale: 1;
-  --bg: #f5f5f5;
+  /* LearnCS Editorial System (Stitch — Forest Sage Light) */
+  --bg: #f7faf4;
   --surface: #ffffff;
-  --surface-alt: #f8f9fa;
-  --border: #e5e5e5;
-  --text: #1a1a1a;
-  --text-muted: #5a6675;
-  --brand: #40a944;
-  --brand-hover: #369b3d;
-  --brand-deep: #00a651;
-  --brand-soft: #eef8ef;
-  --tp-topbar: #000000;
-  --tp-cream: #fffef8;
-  --tp-cream-border: #f0eedf;
-  --tp-yellow-cream: #fffade;
-  --tp-table-border: #e8e4d9;
-  --tp-mint-from: #f0faf1;
-  --tp-mint-via: #e8f5e9;
-  --tp-mint-to: #f5faf5;
-  --tp-sage-border: #e2e8e2;
-  --tp-promo-navy: #1b1a3e;
-  --tp-pill-strip: #e9f1ff;
-  --tp-note-bg: #fefad8;
-  --tp-note-bar: #ffe529;
-  --tp-footer: #f8f9fa;
-  --tp-footer-legal: #eeeeee;
-  --accent-blue: #2563eb;
-  --accent-amber: #d97706;
-  --accent-rose: #e11d48;
-  --accent-violet: #7c3aed;
+  --surface-alt: #f1f5ee;
+  --surface-container: #ebefe9;
+  --surface-container-high: #e5e9e3;
+  --border: #bfc9bf;
+  --border-subtle: #dbe5db;
+  --text: #181d19;
+  --text-muted: #3f4941;
+  --brand: #005230;
+  --brand-hover: #146c43;
+  --brand-deep: #005230;
+  --brand-soft: #e5ece6;
+  --on-brand: #ffffff;
+  --code-surface: #121814;
+  --on-code-surface: #e0e4de;
+  --tp-topbar: #121814;
+  --tp-cream: #f7faf4;
+  --tp-cream-border: #bfc9bf;
+  --tp-yellow-cream: #f1f5ee;
+  --tp-table-border: #dbe5db;
+  --tp-mint-from: #f1f5ee;
+  --tp-mint-via: #ebefe9;
+  --tp-mint-to: #f7faf4;
+  --tp-sage-border: #bfc9bf;
+  --tp-promo-navy: #121814;
+  --tp-pill-strip: #ebefe9;
+  --tp-note-bg: #fff6ea;
+  --tp-note-bar: #d97706;
+  --tp-footer: #f1f5ee;
+  --tp-footer-legal: #e5e9e3;
+  --accent-blue: #146c43;
+  --accent-amber: #904d00;
+  --accent-rose: #782e35;
+  --accent-violet: #146c43;
 }
 
 html[data-bn-font="anek"] {
@@ -45,36 +52,42 @@ html[data-bn-font="hind"] {
 }
 
 .dark {
-  /* TutorialsPoint-matched dark palette */
-  --bg: #1a1a1a;
-  --surface: #2d2d2d;
-  --surface-alt: #333333;
-  --border: #444444;
-  --text: #e5e5e5;
-  --text-muted: #aaaaaa;
-  --brand: #40a944;
-  --brand-hover: #369b3d;
-  --brand-deep: #00a651;
-  --brand-soft: #1d311f;
-  --tp-topbar: #000000;
-  --tp-cream: #24231d;
-  --tp-cream-border: #3d3a2c;
-  --tp-yellow-cream: #2a271c;
-  --tp-table-border: #3d3a2c;
-  --tp-mint-from: #18241a;
-  --tp-mint-via: #1c2c1f;
-  --tp-mint-to: #171e18;
-  --tp-sage-border: #354236;
-  --tp-promo-navy: #14132e;
-  --tp-pill-strip: #1f2836;
-  --tp-note-bg: #2c2814;
-  --tp-note-bar: #d4b817;
-  --tp-footer: #242424;
-  --tp-footer-legal: #1a1a1a;
-  --accent-blue: #60a5fa;
-  --accent-amber: #ffc01e;
-  --accent-rose: #ff375f;
-  --accent-violet: #a78bfa;
+  /* LearnCS Editorial System (Stitch — Forest Charcoal Dark) */
+  --bg: #101411;
+  --surface: #181d19;
+  --surface-alt: #1c211d;
+  --surface-container: #272b27;
+  --surface-container-high: #313632;
+  --border: #3f4941;
+  --border-subtle: #2e362f;
+  --text: #e0e4de;
+  --text-muted: #bfc9bf;
+  --brand: #86d8a5;
+  --brand-hover: #98eab7;
+  --brand-deep: #146c43;
+  --brand-soft: #132a1e;
+  --on-brand: #00391f;
+  --code-surface: #0b0f0c;
+  --on-code-surface: #e0e4de;
+  --tp-topbar: #0b0f0c;
+  --tp-cream: #181d19;
+  --tp-cream-border: #3f4941;
+  --tp-yellow-cream: #1c211d;
+  --tp-table-border: #2e362f;
+  --tp-mint-from: #141a15;
+  --tp-mint-via: #181d19;
+  --tp-mint-to: #101411;
+  --tp-sage-border: #3f4941;
+  --tp-promo-navy: #0b0f0c;
+  --tp-pill-strip: #1c211d;
+  --tp-note-bg: #2a2115;
+  --tp-note-bar: #d97706;
+  --tp-footer: #181d19;
+  --tp-footer-legal: #0b0f0c;
+  --accent-blue: #86d8a5;
+  --accent-amber: #ffb77d;
+  --accent-rose: #ffb3b5;
+  --accent-violet: #98eab7;
 }
 
 html {
@@ -121,10 +134,17 @@ html[lang="bn"] .text-\[11px\] {
   line-height: 1.45;
 }
 
+/* Editorial Serif Display Headings (Stitch DESIGN.md) */
+h1,
+h2,
+.font-editorial {
+  font-family: var(--font-noto-serif-bn), var(--font-bn-active), var(--font-inter), Georgia, serif;
+}
+
 code,
 pre,
 .font-mono-code {
-  font-family: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-fira-code), var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 /* Subtle ambient aurora backdrop (light & dark aware, zero clutter) */

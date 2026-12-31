@@ -158,11 +158,11 @@ export function CoursesCatalogClient() {
           <h1 className="text-3xl font-extrabold tracking-tight text-[var(--text)] sm:text-[36px]">
             {lang === "bn" ? (
               <>
-                টিউটোরিয়াল ও <span className="text-[#40a944]">কোর্স লাইব্রেরি</span>
+                টিউটোরিয়াল ও <span className="text-[var(--brand)]">কোর্স লাইব্রেরি</span>
               </>
             ) : (
               <>
-                Tutorials <span className="text-[#40a944]">Library</span>
+                Tutorials <span className="text-[var(--brand)]">Library</span>
               </>
             )}
           </h1>
@@ -175,15 +175,15 @@ export function CoursesCatalogClient() {
           {/* 3 Metric Chips */}
           <div className="flex flex-wrap items-center justify-center gap-6 pt-1 text-[13.5px] text-[var(--text)]">
             <span className="inline-flex items-center gap-1.5 font-medium">
-              <BookOpen className="h-4 w-4 text-[#40a944]" />
+              <BookOpen className="h-4 w-4 text-[var(--brand)]" />
               <strong>{COURSES.length}</strong> {lang === "bn" ? "কোর্স" : "Courses"}
             </span>
             <span className="inline-flex items-center gap-1.5 font-medium">
-              <FolderOpen className="h-4 w-4 text-[#40a944]" />
+              <FolderOpen className="h-4 w-4 text-[var(--brand)]" />
               <strong>{COURSE_GROUPS.length}</strong> {lang === "bn" ? "ক্যাটাগরি" : "Categories"}
             </span>
             <span className="inline-flex items-center gap-1.5 font-medium">
-              <Sparkles className="h-4 w-4 text-[#40a944]" />
+              <Sparkles className="h-4 w-4 text-[var(--brand)]" />
               <strong>{liveTotal}</strong> {lang === "bn" ? "লাইভ ট্র্যাক" : "Live Tracks"}
             </span>
           </div>
@@ -201,7 +201,7 @@ export function CoursesCatalogClient() {
                   : "Search tutorials (C, Rust, Backend, K8s, PostgreSQL)..."
               }
               aria-label={lang === "bn" ? "কোর্স খুঁজো" : "Search courses"}
-              className="h-[50px] w-full rounded-[24px] border border-[#dfe1e5] bg-[var(--surface)] pl-11 pr-11 text-[15px] text-[var(--text)] shadow-[0_1px_6px_rgba(32,33,36,0.08)] outline-none transition focus:border-[#40a944] focus:shadow-[0_1px_8px_rgba(32,33,36,0.16)] dark:border-[var(--border)]"
+              className="h-[50px] w-full rounded-[24px] border border-[#dfe1e5] bg-[var(--surface)] pl-11 pr-11 text-[15px] text-[var(--text)] shadow-[0_1px_6px_rgba(32,33,36,0.08)] outline-none transition focus:border-[var(--brand)] focus:shadow-[0_1px_8px_rgba(32,33,36,0.16)] dark:border-[var(--border)]"
             />
             {query && (
               <button
@@ -225,7 +225,7 @@ export function CoursesCatalogClient() {
               <h2 className="shrink-0 text-[22px] font-bold text-[var(--text)]">
                 {lang === "bn" ? "ট্রেন্ডিং কোর্সসমূহ" : "Trending Tutorials"}
               </h2>
-              <span className="shrink-0 rounded-full bg-[#40a944] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">
+              <span className="shrink-0 rounded-full bg-[var(--brand)] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white">
                 {lang === "bn" ? "জনপ্রিয়" : "Popular"}
               </span>
               <span className="h-px flex-1 bg-[var(--tp-sage-border)]" aria-hidden="true" />
@@ -236,9 +236,9 @@ export function CoursesCatalogClient() {
                 <Link
                   key={course.slug}
                   href={`/courses/${course.slug}`}
-                  className="group relative flex items-center gap-3 rounded-xl border border-[var(--tp-sage-border)] bg-[var(--surface)] px-4 py-3.5 transition hover:-translate-y-0.5 hover:border-[#40a944] hover:shadow-[0_8px_30px_rgba(64,169,68,0.12)]"
+                  className="group relative flex items-center gap-3 rounded-xl border border-[var(--tp-sage-border)] bg-[var(--surface)] px-4 py-3.5 transition hover:-translate-y-0.5 hover:border-[var(--brand)] hover:shadow-[0_8px_30px_rgba(64,169,68,0.12)]"
                 >
-                  <span className="absolute right-2.5 top-2 font-mono-code text-[10.5px] font-extrabold text-[#40a944]/75">
+                  <span className="absolute right-2.5 top-2 font-mono-code text-[10.5px] font-extrabold text-[var(--brand)]/75">
                     #{idx + 1}
                   </span>
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center">
@@ -282,8 +282,8 @@ export function CoursesCatalogClient() {
                   onClick={() => setAvailability(opt.id)}
                   className={`rounded-full border px-3.5 py-1 text-xs font-bold transition cursor-pointer ${
                     availability === opt.id
-                      ? "border-[#40a944] bg-[#40a944] text-white"
-                      : "border-[var(--tp-sage-border)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-[#40a944]"
+                      ? "border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]"
+                      : "border-[var(--tp-sage-border)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-[var(--brand)]"
                   }`}
                 >
                   {opt[lang]}
@@ -294,7 +294,7 @@ export function CoursesCatalogClient() {
 
           <div className="grid grid-cols-1 gap-7 lg:grid-cols-[300px_1fr]">
             {/* Left Emerald Gradient Category Sidebar */}
-            <aside className="h-fit rounded-[20px] bg-gradient-to-b from-[#00a651] to-[#059669] p-5 text-white shadow-md">
+            <aside className="h-fit rounded-[20px] bg-gradient-to-b from-[var(--brand-deep)] to-[#146c43] p-5 text-white shadow-md">
               <h3 className="text-[20px] font-extrabold">
                 {lang === "bn" ? "ক্যাটাগরি" : "Categories"}
               </h3>
@@ -352,7 +352,7 @@ export function CoursesCatalogClient() {
                   <button
                     type="button"
                     onClick={resetFilters}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#40a944] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#369b3d] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--brand)] px-4 py-2 text-xs font-bold text-[var(--on-brand)] transition hover:bg-[var(--brand-hover)] cursor-pointer"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     {lang === "bn" ? "ফিল্টার রিসেট করো" : "Reset filters"}
@@ -371,7 +371,7 @@ export function CoursesCatalogClient() {
                       <Link
                         key={course.slug}
                         href={`/courses/${course.slug}`}
-                        className="group relative flex flex-col items-center rounded-2xl border border-[var(--tp-sage-border)] bg-[var(--surface)] px-5 pb-6 pt-7 text-center transition hover:-translate-y-0.5 hover:border-[#40a944] hover:shadow-[0_8px_30px_rgba(64,169,68,0.12)]"
+                        className="group relative flex flex-col items-center rounded-2xl border border-[var(--tp-sage-border)] bg-[var(--surface)] px-5 pb-6 pt-7 text-center transition hover:-translate-y-0.5 hover:border-[var(--brand)] hover:shadow-[0_8px_30px_rgba(64,169,68,0.12)]"
                       >
                         {isBlueprint ? (
                           <span className="absolute right-3 top-3 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-700 dark:text-amber-300">
@@ -379,11 +379,11 @@ export function CoursesCatalogClient() {
                           </span>
                         ) : isComplete ? (
                           <CheckCircle2
-                            className="absolute right-3 top-3 h-4 w-4 text-[#40a944]"
+                            className="absolute right-3 top-3 h-4 w-4 text-[var(--brand)]"
                             aria-label={lang === "bn" ? "সম্পন্ন" : "Completed"}
                           />
                         ) : mounted && prog && prog.done > 0 ? (
-                          <span className="absolute right-3 top-3 font-mono-code text-[10px] font-bold text-[#40a944]">
+                          <span className="absolute right-3 top-3 font-mono-code text-[10px] font-bold text-[var(--brand)]">
                             {prog.done}/{prog.total}
                           </span>
                         ) : null}
@@ -417,7 +417,7 @@ export function CoursesCatalogClient() {
                     <button
                       type="button"
                       onClick={resetFilters}
-                      className="font-bold text-[#40a944] hover:underline cursor-pointer"
+                      className="font-bold text-[var(--brand)] hover:underline cursor-pointer"
                     >
                       {lang === "bn" ? "ফিল্টার মুছো" : "Clear filters"}
                     </button>
@@ -425,7 +425,7 @@ export function CoursesCatalogClient() {
                 </div>
                 <Link
                   href="/roles"
-                  className="inline-flex items-center gap-1.5 font-bold text-[var(--text)] hover:text-[#40a944]"
+                  className="inline-flex items-center gap-1.5 font-bold text-[var(--text)] hover:text-[var(--brand)]"
                 >
                   <span>
                     {lang === "bn"

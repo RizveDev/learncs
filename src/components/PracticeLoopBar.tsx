@@ -89,7 +89,7 @@ export function PracticeLoopBar({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 text-[12px] font-bold text-[var(--text)]">
-          <RefreshCw className="h-3.5 w-3.5 text-[#40a944]" />
+          <RefreshCw className="h-3.5 w-3.5 text-[var(--brand)]" />
           <span>
             {lang === "bn"
               ? "৬-ধাপের প্র্যাকটিস লুপ (Blind Copy নয়)"
@@ -99,8 +99,8 @@ export function PracticeLoopBar({
         <span
           className={`rounded-full px-2.5 py-0.5 font-mono-code text-[11px] font-bold ${
             allDone
-              ? "bg-[#40a944] text-white"
-              : "bg-[#eef8ef] text-[#2f8a33] dark:bg-[#1d311f] dark:text-[#6fcf73]"
+              ? "bg-[var(--brand)] text-[var(--on-brand)]"
+              : "bg-[var(--brand-soft)] text-[var(--brand)] dark:bg-[#1d311f] dark:text-[var(--brand)]"
           }`}
         >
           {count}/6 {lang === "bn" ? "রেপ" : "reps"}
@@ -121,8 +121,8 @@ export function PracticeLoopBar({
               aria-pressed={done}
               className={`flex items-center justify-center gap-1 rounded-lg border px-2 py-2 text-[11.5px] font-semibold transition cursor-pointer ${
                 done
-                  ? "border-[#40a944] bg-[#40a944] text-white shadow-xs"
-                  : "border-[var(--tp-table-border)] bg-[var(--surface)] text-[var(--text)] hover:border-[#40a944]"
+                  ? "border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)] shadow-xs"
+                  : "border-[var(--tp-table-border)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--brand)]"
               }`}
             >
               {done ? (
@@ -138,7 +138,7 @@ export function PracticeLoopBar({
 
       {cueStep && (
         <p className="flex items-start gap-1.5 text-[12px] leading-relaxed text-[var(--text-muted)]">
-          <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#40a944]" />
+          <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--brand)]" />
           <span>
             <strong className="text-[var(--text)]">{cueStep[lang]}:</strong>{" "}
             {lang === "bn" ? cueStep.cueBn : cueStep.cueEn}

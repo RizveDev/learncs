@@ -674,8 +674,8 @@ export function ProblemSolverClient({
             }
             className={`hidden sm:inline-flex h-7 items-center gap-1 rounded-md border px-2 text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
               rebuildMode
-                ? "border-[#40a944] bg-[#40a944] text-white"
-                : "border-[var(--border)] bg-[var(--surface-alt)] text-[var(--text-muted)] hover:border-[#40a944] hover:text-[var(--text)]"
+                ? "border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]"
+                : "border-[var(--border)] bg-[var(--surface-alt)] text-[var(--text-muted)] hover:border-[var(--brand)] hover:text-[var(--text)]"
             }`}
           >
             <RotateCcw className="h-3 w-3" />
@@ -973,14 +973,14 @@ export function ProblemSolverClient({
 
                 {/* 6-Step Practice Loop & AI Socratic Teacher */}
                 {rebuildMode && (
-                  <div className="rounded-lg border border-[#40a944]/40 bg-[#eef8ef] px-3.5 py-2.5 text-[12.5px] font-semibold text-[#2f8a33] dark:bg-[#1d311f] dark:text-[#6fcf73]">
+                  <div className="rounded-lg border border-[var(--brand)]/40 bg-[var(--brand-soft)] px-3.5 py-2.5 text-[12.5px] font-semibold text-[var(--brand)] dark:bg-[#1d311f] dark:text-[var(--brand)]">
                     {lang === "bn"
                       ? "Rebuild from Memory মোড চালু! স্টাডি ট্যাব না দেখে নিজের মাথা থেকে লিখে সব টেস্ট পাস করো।"
                       : "Rebuild from Memory active! Write cold from your head without peeking at Study."}
                   </div>
                 )}
                 {rebuildDoneMsg && (
-                  <div className="rounded-lg border border-[#40a944] bg-[#40a944]/12 px-3.5 py-2.5 text-[12.5px] font-bold text-[#2f8a33] dark:text-[#6fcf73]">
+                  <div className="rounded-lg border border-[var(--brand)] bg-[var(--brand)]/12 px-3.5 py-2.5 text-[12.5px] font-bold text-[var(--brand)] dark:text-[var(--brand)]">
                     {lang === "bn"
                       ? "অসাধারণ! না দেখে রি-বিল্ড সম্পন্ন (+1 Rebuild Rep)।"
                       : "Awesome! Cold rebuild verified (+1 Rebuild Rep)."}
@@ -1238,7 +1238,7 @@ export function ProblemSolverClient({
                                         setLeftTab("description");
                                         setOpenHints((p) => ({ ...p, 0: true }));
                                       }}
-                                      className="rounded bg-[#40a944] px-2.5 py-1 text-[11px] font-bold text-white cursor-pointer"
+                                      className="rounded bg-[var(--brand)] px-2.5 py-1 text-[11px] font-bold text-[var(--on-brand)] cursor-pointer"
                                     >
                                       {lang === "bn" ? "হিন্ট ১ দেখো" : "Read Hint 1"}
                                     </button>

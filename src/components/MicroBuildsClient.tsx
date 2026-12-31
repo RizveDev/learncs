@@ -26,7 +26,7 @@ const TRACK_BADGE: Record<MicroBuildSpec["track"], string> = {
   js: "bg-amber-500/15 text-amber-800 dark:text-amber-300",
   python: "bg-sky-500/15 text-sky-700 dark:text-sky-300",
   sql: "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300",
-  backend: "bg-[#40a944]/15 text-[#2f8a33] dark:text-[#6fcf73]",
+  backend: "bg-[var(--brand)]/15 text-[var(--brand)] dark:text-[var(--brand)]",
 };
 
 export function MicroBuildsClient({ filterTrack }: { filterTrack?: string }) {
@@ -41,7 +41,7 @@ export function MicroBuildsClient({ filterTrack }: { filterTrack?: string }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--tp-cream-border)] bg-[var(--tp-cream)] p-5">
         <div className="space-y-1">
-          <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#2f8a33] dark:text-[#6fcf73]">
+          <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[var(--brand)] dark:text-[var(--brand)]">
             <Hammer className="h-3.5 w-3.5" />
             <span>
               {lang === "bn"
@@ -64,8 +64,8 @@ export function MicroBuildsClient({ filterTrack }: { filterTrack?: string }) {
               onClick={() => setTrack(t)}
               className={`rounded-full border px-3 py-1 text-[11.5px] font-bold uppercase transition cursor-pointer ${
                 track === t
-                  ? "border-[#40a944] bg-[#40a944] text-white"
-                  : "border-[var(--tp-table-border)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-[#40a944]"
+                  ? "border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]"
+                  : "border-[var(--tp-table-border)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-[var(--brand)]"
               }`}
             >
               {t}
@@ -84,8 +84,8 @@ export function MicroBuildsClient({ filterTrack }: { filterTrack?: string }) {
               key={mb.slug}
               className={`overflow-hidden rounded-2xl border bg-[var(--surface)] transition ${
                 isDone
-                  ? "border-[#40a944]/60 shadow-[0_2px_12px_rgba(64,169,68,0.12)]"
-                  : "border-[var(--tp-sage-border)] hover:border-[#40a944]/70"
+                  ? "border-[var(--brand)]/60 shadow-[0_2px_12px_rgba(64,169,68,0.12)]"
+                  : "border-[var(--tp-sage-border)] hover:border-[var(--brand)]/70"
               }`}
             >
               <div className="p-5 space-y-3">
@@ -98,7 +98,7 @@ export function MicroBuildsClient({ filterTrack }: { filterTrack?: string }) {
                       {mb.level}
                     </span>
                     <span className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[var(--text-muted)]">
-                      <Clock className="h-3 w-3 text-[#40a944]" />
+                      <Clock className="h-3 w-3 text-[var(--brand)]" />
                       {mb.estimatedMinutes} {lang === "bn" ? "মিনিট" : "min"}
                     </span>
                   </div>
@@ -108,8 +108,8 @@ export function MicroBuildsClient({ filterTrack }: { filterTrack?: string }) {
                     onClick={() => toggleMicroBuildDone(mb.slug)}
                     className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
                       isDone
-                        ? "border-[#40a944] bg-[#40a944] text-white"
-                        : "border-[var(--border)] bg-[var(--surface-alt)] text-[var(--text-muted)] hover:border-[#40a944] hover:text-[#40a944]"
+                        ? "border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]"
+                        : "border-[var(--border)] bg-[var(--surface-alt)] text-[var(--text-muted)] hover:border-[var(--brand)] hover:text-[var(--brand)]"
                     }`}
                   >
                     <CheckCircle2 className="h-3 w-3" />
@@ -131,7 +131,7 @@ export function MicroBuildsClient({ filterTrack }: { filterTrack?: string }) {
                     type="button"
                     onClick={() => setOpenSlug(isOpen ? null : mb.slug)}
                     aria-expanded={isOpen}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#40a944] px-3.5 py-1.5 text-[12.5px] font-bold text-white transition hover:bg-[#369b3d] cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--brand)] px-3.5 py-1.5 text-[12.5px] font-bold text-[var(--on-brand)] transition hover:bg-[var(--brand-hover)] cursor-pointer"
                   >
                     <span>
                       {isOpen
@@ -147,7 +147,7 @@ export function MicroBuildsClient({ filterTrack }: { filterTrack?: string }) {
 
                   <Link
                     href={`/courses/${mb.courseSlug}`}
-                    className="text-[12px] font-semibold text-[#40a944] hover:underline"
+                    className="text-[12px] font-semibold text-[var(--brand)] hover:underline"
                   >
                     {lang === "bn" ? "সংশ্লিষ্ট কোর্স →" : "Related course →"}
                   </Link>
@@ -160,7 +160,7 @@ export function MicroBuildsClient({ filterTrack }: { filterTrack?: string }) {
 
                   <div className="space-y-2">
                     <div className="flex items-center gap-1.5 text-[12px] font-bold text-[var(--text)]">
-                      <ShieldCheck className="h-3.5 w-3.5 text-[#40a944]" />
+                      <ShieldCheck className="h-3.5 w-3.5 text-[var(--brand)]" />
                       {lang === "bn" ? "ইচ্ছাকৃত শর্ত (No Tutorial Shortcuts):" : "Constraints (Force Real Thinking):"}
                     </div>
                     <ul className="list-disc space-y-1 pl-5 text-[12.5px] text-[var(--text-muted)]">
@@ -190,7 +190,7 @@ export function MicroBuildsClient({ filterTrack }: { filterTrack?: string }) {
 
                   <div className="space-y-1.5 rounded-lg border border-[var(--tp-table-border)] bg-[var(--tp-cream)] p-3.5">
                     <div className="flex items-center gap-1.5 text-[12px] font-bold text-[var(--text)]">
-                      <Repeat className="h-3.5 w-3.5 text-[#40a944]" />
+                      <Repeat className="h-3.5 w-3.5 text-[var(--brand)]" />
                       {lang === "bn" ? "৬. Change & Vary টুইস্ট:" : "6. Change & Vary Twists:"}
                     </div>
                     <ul className="space-y-1 text-[12.5px] text-[var(--text-muted)]">
@@ -210,7 +210,7 @@ export function MicroBuildsClient({ filterTrack }: { filterTrack?: string }) {
                     <ul className="space-y-1 text-[12.5px] text-[var(--text-muted)]">
                       {mb.verificationChecklist.map((vc, i) => (
                         <li key={i} className="flex items-start gap-1.5">
-                          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#40a944]" />
+                          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--brand)]" />
                           <span><RichText text={vc[lang]} /></span>
                         </li>
                       ))}

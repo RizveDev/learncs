@@ -129,16 +129,16 @@ export function BuilderMindsetCard() {
   const dayCapped = Math.min(100, builderDayNumber);
 
   return (
-    <section className="rounded-2xl border border-[#40a944]/35 bg-[var(--tp-cream)] p-5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] sm:p-6 space-y-5">
+    <section className="rounded-2xl border border-[var(--brand)]/35 bg-[var(--tp-cream)] p-5 shadow-[0_2px_12px_rgba(0,0,0,0.04)] sm:p-6 space-y-5">
       {/* Header: 100-Day Builder Identity */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1.5 max-w-2xl">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#40a944] px-3 py-0.5 font-mono-code text-[11px] font-extrabold text-white">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--brand)] px-3 py-0.5 font-mono-code text-[11px] font-extrabold text-[var(--on-brand)]">
               <Sparkles className="h-3 w-3" />
               DAY {dayCapped} / 100 BUILDER
             </span>
-            <span className="text-[11.5px] font-semibold text-[#2f8a33] dark:text-[#6fcf73]">
+            <span className="text-[11.5px] font-semibold text-[var(--brand)] dark:text-[var(--brand)]">
               {lang === "bn" ? "Active Reps > Passive Reading" : "Active Reps > Passive Reading"}
             </span>
           </div>
@@ -187,8 +187,8 @@ export function BuilderMindsetCard() {
                   onClick={() => setDailyMinGoal(g.id)}
                   className={`rounded-xl border px-3 py-2.5 text-left transition cursor-pointer ${
                     active
-                      ? "border-[#40a944] bg-[#40a944] text-white shadow-xs"
-                      : "border-[var(--tp-table-border)] bg-[var(--surface)] text-[var(--text)] hover:border-[#40a944]"
+                      ? "border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)] shadow-xs"
+                      : "border-[var(--tp-table-border)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--brand)]"
                   }`}
                 >
                   <div className="text-[12.5px] font-bold">{g[lang]}</div>
@@ -225,7 +225,7 @@ export function BuilderMindsetCard() {
                 ? "যেমন: রাতের খাবারের পর → ১টা বাগ ফিক্স / ১০ মিনিট"
                 : "e.g. After morning tea → 10 min on 1 bug"
             }
-            className="w-full rounded-xl border border-[var(--tp-table-border)] bg-[var(--surface)] px-3.5 py-3 text-[13px] text-[var(--text)] outline-none focus:border-[#40a944]"
+            className="w-full rounded-xl border border-[var(--tp-table-border)] bg-[var(--surface)] px-3.5 py-3 text-[13px] text-[var(--text)] outline-none focus:border-[var(--brand)]"
           />
         </div>
       </div>
@@ -234,11 +234,11 @@ export function BuilderMindsetCard() {
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
         <div className="rounded-xl border border-[var(--tp-table-border)] bg-[var(--surface)] p-3">
           <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text-muted)]">
-            <Hammer className="h-3.5 w-3.5 text-[#40a944]" />
+            <Hammer className="h-3.5 w-3.5 text-[var(--brand)]" />
             {lang === "bn" ? "বিল্ড রেপ" : "Build Reps"}
           </div>
           <div className="mt-1 text-xl font-extrabold text-[var(--text)]">
-            {totals.builds} <span className="text-[11px] font-medium text-[#40a944]">({microBuildsDone.length}/12)</span>
+            {totals.builds} <span className="text-[11px] font-medium text-[var(--brand)]">({microBuildsDone.length}/12)</span>
           </div>
         </div>
 
@@ -283,7 +283,7 @@ export function BuilderMindsetCard() {
           <span>{lang === "bn" ? "১০০-দিনের Builder Consistency ম্যাপ" : "100-Day Builder Consistency Grid"}</span>
           <div className="flex items-center gap-3 text-[11px]">
             <span className="inline-flex items-center gap-1">
-              <span className="h-2.5 w-2.5 rounded-xs bg-[#40a944]" />
+              <span className="h-2.5 w-2.5 rounded-xs bg-[var(--brand)]" />
               {lang === "bn" ? "Active Rep" : "Active Rep"}
             </span>
             <span className="inline-flex items-center gap-1">
@@ -303,7 +303,7 @@ export function BuilderMindsetCard() {
               title={`${cell.key} · ${cell.kind}`}
               className={`h-3 rounded-[3px] ${
                 cell.kind === "rep"
-                  ? "bg-[#40a944]"
+                  ? "bg-[var(--brand)]"
                   : cell.kind === "read"
                     ? "bg-sky-400/70"
                     : cell.kind === "rest"
@@ -316,7 +316,7 @@ export function BuilderMindsetCard() {
         <div className="pt-1 flex justify-end">
           <Link
             href="/projects?view=micro"
-            className="text-xs font-bold text-[#40a944] hover:underline"
+            className="text-xs font-bold text-[var(--brand)] hover:underline"
           >
             {lang === "bn"
               ? "আজই একটি ২০-মিনিটের Boring Starter বানাও →"

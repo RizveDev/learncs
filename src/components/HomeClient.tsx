@@ -57,7 +57,7 @@ const HERO_SLIDES: HeroSlide[] = [
     primaryLabel: { bn: "২০-মিনিটের প্রজেক্ট বানাও", en: "Start a 20-Min Micro-Build" },
     secondaryHref: "/courses",
     secondaryLabel: { bn: "কোর্স লাইব্রেরি দেখো", en: "Browse Tutorials" },
-    gradient: "from-[#0b2a1e] via-[#0f3d28] to-[#00a651]",
+    gradient: "from-[#0b2a1e] via-[#0f3d28] to-[var(--brand-deep)]",
     accentText: "text-[#c8f7d0]",
     highlights: [
       { label: "C & Pointers", href: "/courses/c" },
@@ -309,7 +309,7 @@ function getTierBadge(tier: SkillTier, lang: "bn" | "en") {
   if (tier === "Apprentice") {
     return {
       label: lang === "bn" ? "সহজ" : "Easy",
-      cls: "bg-[#40a944]/12 text-[#2d8a34] dark:text-[#6fcf73]",
+      cls: "bg-[var(--brand)]/12 text-[var(--brand)] dark:text-[var(--brand)]",
     };
   }
   if (tier === "Practitioner") {
@@ -375,87 +375,83 @@ export function HomeClient({ data }: { data: HomeViewData }) {
 
   return (
     <div className="w-full pb-0">
-      <div className="mx-auto max-w-[1400px] space-y-12 px-4 py-6 sm:px-5 sm:py-8">
-        {/* 1. Authentic TutorialsPoint Rounded Hero Carousel (.tp-hero-slider) */}
-        <section className="relative overflow-hidden rounded-[20px] shadow-[0_6px_28px_rgba(15,27,45,0.12)]">
-          <div className={`bg-gradient-to-r ${slide.gradient} px-8 py-11 text-white sm:px-16 sm:py-14 lg:px-20`}>
-            <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[1.35fr_0.9fr]">
-              <div className="space-y-4">
-                <span className="inline-block rounded-full bg-white/15 px-3.5 py-1 text-[11.5px] font-bold uppercase tracking-wider text-white">
-                  {slide.badge[lang]}
-                </span>
-                <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-[40px]">
-                  {slide.title[lang]}
-                </h1>
-                <p className={`max-w-2xl text-[15px] leading-relaxed ${slide.accentText} sm:text-[16px]`}>
-                  {slide.subtitle[lang]}
-                </p>
+      {/* 1. Calm Editorial Hero (Stitch LearnCSHomeDesktop.html) */}
+      <section className="w-full border-b border-[var(--border)] bg-[var(--surface)]">
+        <div className="mx-auto flex max-w-4xl flex-col items-center gap-6 px-4 py-12 text-center sm:px-6 sm:py-16">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-alt)] px-4 py-1 text-[12px] font-semibold text-[var(--brand)]">
+            {slide.badge[lang]}
+          </span>
+          <h1 className="font-editorial text-[32px] font-bold leading-[1.24] tracking-[-0.015em] text-[var(--text)] text-balance sm:text-[46px]">
+            {slide.title[lang]}
+          </h1>
+          <p className="max-w-2xl text-[15px] leading-[1.7] text-[var(--text-muted)] text-pretty sm:text-[17px]">
+            {slide.subtitle[lang]}
+          </p>
 
-                <div className="flex flex-wrap items-center gap-3 pt-2">
-                  <Link
-                    href={slide.primaryHref}
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#40a944] px-5 py-2.5 text-[14px] font-bold text-white shadow-sm transition hover:bg-[#369b3d]"
-                  >
-                    <span>{slide.primaryLabel[lang]}</span>
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                  <Link
-                    href={slide.secondaryHref}
-                    className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-white/10 px-5 py-2.5 text-[14px] font-semibold text-white transition hover:bg-white/20"
-                  >
-                    <span>{slide.secondaryLabel[lang]}</span>
-                  </Link>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                {slide.highlights.map((chip) => (
-                  <Link
-                    key={chip.label}
-                    href={chip.href}
-                    className="flex items-center justify-between rounded-xl border border-white/15 bg-white/10 px-4 py-3.5 text-[13.5px] font-semibold text-white backdrop-blur-xs transition hover:-translate-y-0.5 hover:bg-white/20"
-                  >
-                    <span className="truncate">{chip.label}</span>
-                    <ArrowRight className="h-3.5 w-3.5 shrink-0 opacity-80" />
-                  </Link>
-                ))}
-              </div>
-            </div>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+            <Link
+              href={slide.primaryHref}
+              className="inline-flex items-center gap-2 rounded border border-[var(--brand)] bg-[var(--brand)] px-5 py-2.5 text-[14px] font-semibold text-[var(--on-brand)] transition hover:bg-[var(--brand-hover)]"
+            >
+              <span>{slide.primaryLabel[lang]}</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href={slide.secondaryHref}
+              className="inline-flex items-center gap-2 rounded border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-[14px] font-semibold text-[var(--text)] transition hover:border-[var(--brand)] hover:text-[var(--brand)]"
+            >
+              <span>{slide.secondaryLabel[lang]}</span>
+            </Link>
           </div>
 
-          {/* Circular Prev/Next Buttons */}
-          <button
-            type="button"
-            onClick={() => setSlideIdx((i) => (i - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
-            aria-label="Previous slide"
-            className="absolute left-3 top-1/2 hidden h-[42px] w-[42px] -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#10355f] shadow-[0_4px_14px_rgba(20,30,50,0.18)] transition hover:bg-[#f4f7fc] sm:flex cursor-pointer"
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setSlideIdx((i) => (i + 1) % HERO_SLIDES.length)}
-            aria-label="Next slide"
-            className="absolute right-3 top-1/2 hidden h-[42px] w-[42px] -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#10355f] shadow-[0_4px_14px_rgba(20,30,50,0.18)] transition hover:bg-[#f4f7fc] sm:flex cursor-pointer"
-          >
-            <ChevronRight className="h-5 w-5" />
-          </button>
+          {/* Quick-Start Editorial Chips */}
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+            {slide.highlights.map((chip) => (
+              <Link
+                key={chip.label}
+                href={chip.href}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-alt)] px-3.5 py-1.5 text-[12.5px] font-semibold text-[var(--text)] transition hover:border-[var(--brand)] hover:text-[var(--brand)]"
+              >
+                <span>{chip.label}</span>
+                <ArrowRight className="h-3 w-3 opacity-70" />
+              </Link>
+            ))}
+          </div>
 
-          {/* Pagination Dots (active stretches 24px emerald #40a944) */}
-          <div className="flex items-center justify-center gap-2 bg-[var(--surface)] py-3">
+          {/* Subtle Editorial Slide Switcher */}
+          <div className="flex items-center justify-center gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => setSlideIdx((i) => (i - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
+              aria-label="Previous slide"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-alt)] text-[var(--text-muted)] transition hover:border-[var(--brand)] hover:text-[var(--brand)] cursor-pointer"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" />
+            </button>
             {HERO_SLIDES.map((s, idx) => (
               <button
                 key={s.id}
                 type="button"
                 onClick={() => setSlideIdx(idx)}
                 aria-label={`Slide ${idx + 1}`}
-                className={`h-2 rounded-full transition-all cursor-pointer ${
-                  idx === slideIdx ? "w-6 bg-[#40a944]" : "w-2 bg-[#c9ced6] hover:bg-[#9aa3b2]"
+                className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                  idx === slideIdx ? "w-6 bg-[var(--brand)]" : "w-1.5 bg-[var(--border)] hover:bg-[var(--brand)]/60"
                 }`}
               />
             ))}
+            <button
+              type="button"
+              onClick={() => setSlideIdx((i) => (i + 1) % HERO_SLIDES.length)}
+              aria-label="Next slide"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-alt)] text-[var(--text-muted)] transition hover:border-[var(--brand)] hover:text-[var(--brand)] cursor-pointer"
+            >
+              <ChevronRight className="h-3.5 w-3.5" />
+            </button>
           </div>
-        </section>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-7xl space-y-12 px-4 py-10 sm:px-6 sm:py-12">
 
         {/* 2. Featured Deep Engineering Tracks (.tpx-courses style) */}
         <section className="space-y-5">
@@ -472,7 +468,7 @@ export function HomeClient({ data }: { data: HomeViewData }) {
             </div>
             <Link
               href="/courses"
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#40a944] bg-[#eef8ef] px-4 py-1.5 text-xs font-bold text-[#2f8a33] transition hover:bg-[#40a944] hover:text-white dark:bg-[#1d311f] dark:text-[#6fcf73]"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--brand)] bg-[var(--brand-soft)] px-4 py-1.5 text-xs font-bold text-[var(--brand)] transition hover:bg-[var(--brand)] hover:text-[var(--on-brand)] dark:bg-[#1d311f] dark:text-[var(--brand)]"
             >
               <span>{lang === "bn" ? `সব ${data.counts.courses}টি কোর্স` : `All ${data.counts.courses} Courses`}</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -496,7 +492,7 @@ export function HomeClient({ data }: { data: HomeViewData }) {
                   <div className="p-5 pb-4">
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#2f8f34] dark:text-[#6fcf73]">
+                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--brand)] dark:text-[var(--brand)]">
                           {course.contentStatus === "blueprint"
                             ? lang === "bn"
                               ? "ব্লুপ্রিন্ট"
@@ -539,7 +535,7 @@ export function HomeClient({ data }: { data: HomeViewData }) {
                   </div>
 
                   <div className="flex items-center justify-between gap-2 border-t border-[var(--border)] px-5 py-3.5">
-                    <span className="text-[13px] font-bold text-[#2f8f34] dark:text-[#6fcf73]">
+                    <span className="text-[13px] font-bold text-[var(--brand)] dark:text-[var(--brand)]">
                       {mounted && done > 0
                         ? `${done}/${course.lessonCount} ${lang === "bn" ? "সম্পন্ন" : "done"}`
                         : lang === "bn"
@@ -548,7 +544,7 @@ export function HomeClient({ data }: { data: HomeViewData }) {
                     </span>
                     <Link
                       href={`/courses/${course.slug}`}
-                      className="rounded-lg bg-[#40a944] px-4 py-2 text-[13px] font-bold text-white transition hover:bg-[#369b3d]"
+                      className="rounded-lg bg-[var(--brand)] px-4 py-2 text-[13px] font-bold text-[var(--on-brand)] transition hover:bg-[var(--brand-hover)]"
                     >
                       {lang === "bn" ? "শুরু করো" : "Start Track"}
                     </Link>
@@ -577,16 +573,16 @@ export function HomeClient({ data }: { data: HomeViewData }) {
                 <Link
                   key={topic.href}
                   href={topic.href}
-                  className="group flex items-center gap-3.5 rounded-[14px] border border-[var(--border)]/60 bg-[var(--surface)] p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition hover:-translate-y-0.5 hover:border-[#40a944]/50 hover:shadow-[0_6px_20px_rgba(0,0,0,0.08)]"
+                  className="group flex items-center gap-3.5 rounded-[14px] border border-[var(--border)]/60 bg-[var(--surface)] p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition hover:-translate-y-0.5 hover:border-[var(--brand)]/50 hover:shadow-[0_6px_20px_rgba(0,0,0,0.08)]"
                 >
                   <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#1a1a1a] text-white dark:bg-[#3a3a3a]">
                     <Icon className="h-5 w-5" />
                   </span>
                   <div className="min-w-0">
-                    <div className="truncate text-[14.5px] font-semibold text-[var(--text)] group-hover:text-[#00a651]">
+                    <div className="truncate text-[14.5px] font-semibold text-[var(--text)] group-hover:text-[var(--brand-deep)]">
                       {topic.title}
                     </div>
-                    <div className="text-[12px] font-semibold text-[#00a651] dark:text-[#6fcf73]">
+                    <div className="text-[12px] font-semibold text-[var(--brand-deep)] dark:text-[var(--brand)]">
                       {topic.count}
                     </div>
                   </div>
@@ -597,16 +593,16 @@ export function HomeClient({ data }: { data: HomeViewData }) {
             {/* 8th Emerald "See All" Card */}
             <Link
               href="/courses"
-              className="flex items-center gap-3.5 rounded-[14px] border border-[#00a651]/30 bg-[var(--surface)] p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition hover:-translate-y-0.5 hover:border-[#00a651] hover:shadow-[0_6px_20px_rgba(0,166,81,0.12)]"
+              className="flex items-center gap-3.5 rounded-[14px] border border-[var(--brand-deep)]/30 bg-[var(--surface)] p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)] transition hover:-translate-y-0.5 hover:border-[var(--brand-deep)] hover:shadow-[0_6px_20px_rgba(0,166,81,0.12)]"
             >
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#00a651] text-white">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--brand)] text-[var(--on-brand)]">
                 <ArrowRight className="h-5 w-5" />
               </span>
               <div>
                 <div className="text-[14.5px] font-semibold text-[var(--text)]">
                   {lang === "bn" ? "সব কোর্স দেখো" : "See All Courses"}
                 </div>
-                <div className="text-[12px] font-semibold text-[#00a651] dark:text-[#6fcf73]">
+                <div className="text-[12px] font-semibold text-[var(--brand-deep)] dark:text-[var(--brand)]">
                   {data.counts.courses} {lang === "bn" ? "টি ট্র্যাক" : "Tracks"}
                 </div>
               </div>
@@ -615,10 +611,10 @@ export function HomeClient({ data }: { data: HomeViewData }) {
         </section>
 
         {/* 3.5. The Boring Secret: 6-Step Practice Loop & 100-Day Mindset Strip */}
-        <section className="rounded-[16px] border border-[#40a944]/35 bg-[#eef8ef]/60 p-6 dark:bg-[#1d311f]/35 sm:p-7">
+        <section className="rounded-[16px] border border-[var(--brand)]/35 bg-[var(--brand-soft)]/60 p-6 dark:bg-[#1d311f]/35 sm:p-7">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#2f8a33] dark:text-[#6fcf73]">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--brand)] dark:text-[var(--brand)]">
                 {lang === "bn" ? "টিউটোরিয়াল-হেল থেকে বেরিয়ে আসার ফর্মুলা" : "ANTI-TUTORIAL-HELL METHOD"}
               </span>
               <h2 className="mt-1 text-xl font-extrabold text-[var(--text)] sm:text-2xl">
@@ -629,7 +625,7 @@ export function HomeClient({ data }: { data: HomeViewData }) {
             </div>
             <Link
               href="/projects?view=micro"
-              className="rounded-lg bg-[#40a944] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#369b3d]"
+              className="rounded-lg bg-[var(--brand)] px-4 py-2 text-xs font-bold text-[var(--on-brand)] transition hover:bg-[var(--brand-hover)]"
             >
               {lang === "bn" ? "১২টি Boring Starter দেখো »" : "Try 12 Boring Starters »"}
             </Link>
@@ -647,7 +643,7 @@ export function HomeClient({ data }: { data: HomeViewData }) {
                 key={s.n}
                 className="flex items-center gap-2 rounded-xl border border-[var(--tp-sage-border)] bg-[var(--surface)] px-3.5 py-3 shadow-xs"
               >
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#40a944] font-mono-code text-[11px] font-extrabold text-white">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--brand)] font-mono-code text-[11px] font-extrabold text-[var(--on-brand)]">
                   {s.n}
                 </span>
                 <span className="text-[12.5px] font-bold text-[var(--text)]">{s[lang]}</span>
@@ -679,7 +675,7 @@ export function HomeClient({ data }: { data: HomeViewData }) {
             </div>
             <Link
               href="/practice"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#40a944] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#369b3d]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--brand)] px-4 py-2 text-xs font-bold text-[var(--on-brand)] transition hover:bg-[var(--brand-hover)]"
             >
               <FlaskConical className="h-3.5 w-3.5" />
               <span>{lang === "bn" ? "ফুল IDE খোলো" : "Open Full IDE"}</span>
@@ -695,7 +691,7 @@ export function HomeClient({ data }: { data: HomeViewData }) {
                 value={practiceQuery}
                 onChange={(e) => setPracticeQuery(e.target.value)}
                 placeholder={lang === "bn" ? "এক্সারসাইজ খুঁজো..." : "Search exercises..."}
-                className="w-full rounded-lg border border-[var(--tp-table-border)] bg-[var(--surface)] py-2.5 pl-10 pr-4 text-sm text-[var(--text)] outline-none focus:border-[#40a944]"
+                className="w-full rounded-lg border border-[var(--tp-table-border)] bg-[var(--surface)] py-2.5 pl-10 pr-4 text-sm text-[var(--text)] outline-none focus:border-[var(--brand)]"
               />
             </div>
 
@@ -725,8 +721,8 @@ export function HomeClient({ data }: { data: HomeViewData }) {
                     onClick={() => setPracticeTier(tier)}
                     className={`rounded-lg border px-4 py-2 text-xs font-bold transition cursor-pointer ${
                       active
-                        ? "border-[#40a944] bg-[#40a944] text-white"
-                        : "border-[var(--tp-table-border)] bg-[var(--surface)] text-[var(--text)] hover:border-[#40a944]"
+                        ? "border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]"
+                        : "border-[var(--tp-table-border)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--brand)]"
                     }`}
                   >
                     {label}
@@ -760,14 +756,14 @@ export function HomeClient({ data }: { data: HomeViewData }) {
                     return (
                       <tr
                         key={item.id}
-                        className={`border-t border-[var(--tp-table-border)] transition hover:bg-[#40a944]/[0.06] ${
+                        className={`border-t border-[var(--tp-table-border)] transition hover:bg-[var(--brand)]/[0.06] ${
                           i % 2 === 1 ? "bg-black/[0.015] dark:bg-white/[0.02]" : ""
                         }`}
                       >
                         <td className="px-4 py-3 font-semibold text-[var(--text)]">
                           <Link
                             href={`/lessons/${item.lessonSlug}`}
-                            className="hover:text-[#00a651]"
+                            className="hover:text-[var(--brand-deep)]"
                           >
                             {stripMd(item.title[lang])}
                           </Link>
@@ -785,7 +781,7 @@ export function HomeClient({ data }: { data: HomeViewData }) {
                         <td className="px-4 py-3 text-right">
                           <Link
                             href={`/lessons/${item.lessonSlug}`}
-                            className="inline-flex items-center gap-1 text-xs font-bold text-[#00a651] hover:underline dark:text-[#6fcf73]"
+                            className="inline-flex items-center gap-1 text-xs font-bold text-[var(--brand-deep)] hover:underline dark:text-[var(--brand)]"
                           >
                             {lang === "bn" ? "সমাধান করো »" : "Solve »"}
                           </Link>
@@ -802,7 +798,7 @@ export function HomeClient({ data }: { data: HomeViewData }) {
         {/* 5. Signature TutorialsPoint .proto6-layout Tutorials Library Split Showcase */}
         <section className="grid grid-cols-1 gap-7 py-2 lg:grid-cols-[310px_1fr]">
           {/* Left Emerald Gradient Category Sidebar */}
-          <aside className="rounded-[20px] bg-gradient-to-b from-[#00a651] to-[#059669] p-6 text-white shadow-md">
+          <aside className="rounded-[20px] bg-gradient-to-b from-[var(--brand-deep)] to-[#146c43] p-6 text-white shadow-md">
             <h2 className="text-[26px] font-extrabold leading-tight">
               {lang === "bn" ? "টিউটোরিয়াল লাইব্রেরি" : "Tutorials Library"}
             </h2>
@@ -855,7 +851,7 @@ export function HomeClient({ data }: { data: HomeViewData }) {
               <Link
                 key={course.slug}
                 href={`/courses/${course.slug}`}
-                className="group relative flex flex-col items-center rounded-2xl border border-[#ececec] bg-[var(--surface)] px-4 py-6 text-center transition hover:-translate-y-0.5 hover:border-[#00a651] hover:shadow-[0_8px_25px_rgba(0,0,0,0.08)] dark:border-[var(--border)] dark:hover:border-[#40a944]"
+                className="group relative flex flex-col items-center rounded-2xl border border-[#ececec] bg-[var(--surface)] px-4 py-6 text-center transition hover:-translate-y-0.5 hover:border-[var(--brand-deep)] hover:shadow-[0_8px_25px_rgba(0,0,0,0.08)] dark:border-[var(--border)] dark:hover:border-[var(--brand)]"
               >
                 {course.contentStatus === "blueprint" && (
                   <span className="absolute right-2 top-2 rounded bg-amber-500/15 px-1.5 py-0.5 text-[9.5px] font-bold uppercase text-amber-700 dark:text-amber-300">
@@ -889,7 +885,7 @@ export function HomeClient({ data }: { data: HomeViewData }) {
             <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-[26px] font-extrabold text-[var(--text)]">
                 {lang === "bn" ? "ইঞ্জিনিয়ারিং " : "Developer "}
-                <span className="text-[#00a651]">{lang === "bn" ? "টুলবক্স" : "Toolbox"}</span>
+                <span className="text-[var(--brand-deep)]">{lang === "bn" ? "টুলবক্স" : "Toolbox"}</span>
               </h2>
               <span className="text-xs font-semibold text-[var(--text-muted)]">
                 {lang === "bn" ? "হাতে-কলমে শেখার সব ল্যাব এক জায়গায়" : "Interactive labs & learning paths"}
@@ -908,9 +904,9 @@ export function HomeClient({ data }: { data: HomeViewData }) {
                   <Link
                     key={tool.href}
                     href={tool.href}
-                    className="group flex flex-col items-center justify-center rounded-xl border border-[#e8e6d9] bg-[var(--surface)] p-5 text-center transition hover:-translate-y-0.5 hover:border-[#00a651] dark:border-[var(--border)]"
+                    className="group flex flex-col items-center justify-center rounded-xl border border-[#e8e6d9] bg-[var(--surface)] p-5 text-center transition hover:-translate-y-0.5 hover:border-[var(--brand-deep)] dark:border-[var(--border)]"
                   >
-                    <Icon className="h-8 w-8 text-[#00a651] transition-transform group-hover:scale-110" />
+                    <Icon className="h-8 w-8 text-[var(--brand-deep)] transition-transform group-hover:scale-110" />
                     <span className="mt-2.5 text-[13.5px] font-semibold text-[var(--text)]">
                       {tool[lang]}
                     </span>
@@ -920,7 +916,7 @@ export function HomeClient({ data }: { data: HomeViewData }) {
 
               <Link
                 href="/roadmap"
-                className="flex flex-col items-center justify-center rounded-xl bg-gradient-to-br from-[#00a651] to-[#059669] p-5 text-center text-white shadow-sm transition hover:-translate-y-0.5 hover:opacity-95"
+                className="flex flex-col items-center justify-center rounded-xl bg-gradient-to-br from-[var(--brand-deep)] to-[#146c43] p-5 text-center text-white shadow-sm transition hover:-translate-y-0.5 hover:opacity-95"
               >
                 <Compass className="h-8 w-8 text-white" />
                 <span className="mt-2.5 text-[13.5px] font-bold">
@@ -941,7 +937,7 @@ export function HomeClient({ data }: { data: HomeViewData }) {
                   </span>
                   <Link
                     href={pg.lessonHref}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#00a651] px-3.5 py-1.5 text-[12px] font-bold text-white transition hover:bg-[#059669]"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[var(--brand-deep)] px-3.5 py-1.5 text-[12px] font-bold text-white transition hover:bg-[#146c43]"
                   >
                     <Play className="h-3 w-3 fill-current" />
                     <span>{lang === "bn" ? "এডিট ও রান" : "Edit & Run"}</span>
@@ -965,7 +961,7 @@ export function HomeClient({ data }: { data: HomeViewData }) {
               <div className="space-y-4">
                 <h2 className="text-3xl font-extrabold leading-tight text-[var(--text)] sm:text-[40px]">
                   {lang === "bn" ? "কয়েক সেকেন্ডেই শুরু করো " : "Start Coding "}
-                  <span className="text-[#00a651]">
+                  <span className="text-[var(--brand-deep)]">
                     {lang === "bn" ? "কোডিং!" : "in Seconds"}
                   </span>
                 </h2>
@@ -974,7 +970,7 @@ export function HomeClient({ data }: { data: HomeViewData }) {
                     ? "নিচের ভাষা বেছে নিয়ে সাথে সাথে কোড প্রিভিউ ও লেসন খোলো।"
                     : "Pick a language below to preview code and jump straight into the lab."}
                 </p>
-                <span className="inline-block rounded bg-[#00a651] px-3.5 py-1.5 text-[12.5px] font-bold text-white">
+                <span className="inline-block rounded bg-[var(--brand-deep)] px-3.5 py-1.5 text-[12.5px] font-bold text-white">
                   {lang === "bn" ? "ইন-ব্রাউজার IDE ও ভিজ্যুয়ালাইজার" : "Interactive Labs & Visualizers"}
                 </span>
 
@@ -989,7 +985,7 @@ export function HomeClient({ data }: { data: HomeViewData }) {
                         onClick={() => setActivePlayground(key)}
                         className={`rounded-[10px] border px-6 py-3.5 text-[15px] font-bold transition cursor-pointer ${
                           sample.btnCls
-                        } ${selected ? "ring-2 ring-[#00a651] ring-offset-1 dark:ring-offset-[#1a1a1a]" : ""}`}
+                        } ${selected ? "ring-2 ring-[var(--brand-deep)] ring-offset-1 dark:ring-offset-[#1a1a1a]" : ""}`}
                       >
                         {sample.label}
                       </button>
@@ -1023,7 +1019,7 @@ export function HomeClient({ data }: { data: HomeViewData }) {
           <div className="flex shrink-0 flex-wrap gap-3">
             <Link
               href="/roles"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#40a944] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#369b3d]"
+              className="inline-flex items-center gap-2 rounded-lg bg-[var(--brand)] px-6 py-3 text-sm font-bold text-[var(--on-brand)] transition hover:bg-[var(--brand-hover)]"
             >
               <Briefcase className="h-4 w-4" />
               <span>{lang === "bn" ? "রোডম্যাপ দেখো" : "Explore Roles"}</span>

@@ -61,7 +61,7 @@ export function ProjectsClient() {
         }}
       >
         <div className="mx-auto max-w-[1400px] space-y-4">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#40a944]/15 px-3 py-1 font-mono-code text-xs font-bold text-[#2f8a33] dark:text-[#6fcf73]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--brand)]/15 px-3 py-1 font-mono-code text-xs font-bold text-[var(--brand)] dark:text-[var(--brand)]">
             <FolderGit2 className="h-3.5 w-3.5" />
             GUIDED REAL-WORLD PROJECT WORKSPACES
           </span>
@@ -88,7 +88,7 @@ export function ProjectsClient() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={lang === "bn" ? "প্রজেক্ট বা স্কিল খুঁজো..." : "Search projects or tech..."}
-                className="h-[48px] w-full rounded-[24px] border border-[#dfe1e5] bg-[var(--surface)] pl-11 pr-10 text-sm text-[var(--text)] shadow-[0_1px_6px_rgba(32,33,36,0.08)] outline-none focus:border-[#40a944] dark:border-[var(--border)]"
+                className="h-[48px] w-full rounded-[24px] border border-[#dfe1e5] bg-[var(--surface)] pl-11 pr-10 text-sm text-[var(--text)] shadow-[0_1px_6px_rgba(32,33,36,0.08)] outline-none focus:border-[var(--brand)] dark:border-[var(--border)]"
               />
               {query && (
                 <button
@@ -107,8 +107,8 @@ export function ProjectsClient() {
                 onClick={() => setViewMode("micro")}
                 className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-bold transition cursor-pointer ${
                   viewMode === "micro"
-                    ? "border-[#40a944] bg-[#40a944] text-white"
-                    : "border-[var(--tp-sage-border)] bg-[var(--surface)] text-[var(--text)] hover:border-[#40a944]"
+                    ? "border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]"
+                    : "border-[var(--tp-sage-border)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--brand)]"
                 }`}
               >
                 <Hammer className="h-3.5 w-3.5" />
@@ -123,8 +123,8 @@ export function ProjectsClient() {
                 onClick={() => setViewMode("full")}
                 className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-bold transition cursor-pointer ${
                   viewMode === "full"
-                    ? "border-[#40a944] bg-[#40a944] text-white"
-                    : "border-[var(--tp-sage-border)] bg-[var(--surface)] text-[var(--text)] hover:border-[#40a944]"
+                    ? "border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]"
+                    : "border-[var(--tp-sage-border)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--brand)]"
                 }`}
               >
                 <FolderGit2 className="h-3.5 w-3.5" />
@@ -147,8 +147,8 @@ export function ProjectsClient() {
                       onClick={() => setLevelFilter(lvl)}
                       className={`rounded-full border px-4 py-1.5 text-xs font-bold transition cursor-pointer ${
                         active
-                          ? "border-[#40a944] bg-[#40a944] text-white"
-                          : "border-[var(--tp-sage-border)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-[#40a944]"
+                          ? "border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]"
+                          : "border-[var(--tp-sage-border)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-[var(--brand)]"
                       }`}
                     >
                       {lvl}
@@ -238,7 +238,7 @@ export function ProjectsClient() {
                   </span>
                 </div>
                 <div className="h-1.5 overflow-hidden rounded-full bg-[var(--surface-alt)]">
-                  <div className="h-full rounded-full bg-[#40a944] transition-all" style={{ width: `${pct}%` }} />
+                  <div className="h-full rounded-full bg-[var(--brand)] transition-all" style={{ width: `${pct}%` }} />
                 </div>
               </div>
             </Link>

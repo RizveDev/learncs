@@ -445,7 +445,7 @@ export function TrapsSection({ traps }: { traps: DeepTrapItem[] }) {
                   {!revealedFixes.has(i) ? (
                     <div className="space-y-3">
                       <CodeWithOutput code={t.incorrectCode} langKey={t.lang} output={t.errorOutput} label="✗ Broken Code — Diagnose First!" />
-                      <div className="rounded-xl border border-[#40a944]/30 bg-[var(--tp-cream)] p-4 space-y-2.5">
+                      <div className="rounded-xl border border-[var(--brand)]/30 bg-[var(--tp-cream)] p-4 space-y-2.5">
                         <p className="text-[13px] font-bold text-[var(--text)]">
                           {lang === "bn"
                             ? "সমাধান দেখার আগে অনুমান করো — এটা কোন ধরনের এরর / ফাঁদ?"
@@ -464,7 +464,7 @@ export function TrapsSection({ traps }: { traps: DeepTrapItem[] }) {
                               key={opt.id}
                               type="button"
                               onClick={() => handleGuessCause(i, opt.id)}
-                              className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-[12px] font-semibold text-[var(--text)] transition hover:border-[#40a944] hover:bg-[#eef8ef] cursor-pointer"
+                              className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-[12px] font-semibold text-[var(--text)] transition hover:border-[var(--brand)] hover:bg-[var(--brand-soft)] cursor-pointer"
                             >
                               {opt[lang]}
                             </button>
@@ -485,7 +485,7 @@ export function TrapsSection({ traps }: { traps: DeepTrapItem[] }) {
                         <div
                           className={`rounded-lg px-3.5 py-2 text-[12.5px] font-semibold ${
                             guessedCause[i] === t.severity
-                              ? "bg-[#eef8ef] text-[#2f8a33] dark:bg-[#1d311f] dark:text-[#6fcf73]"
+                              ? "bg-[var(--brand-soft)] text-[var(--brand)] dark:bg-[#1d311f] dark:text-[var(--brand)]"
                               : "bg-amber-500/12 text-amber-800 dark:text-amber-300"
                           }`}
                         >
@@ -619,9 +619,9 @@ export function PracticePromptBox({
   const loopKey = practiceKey ? `lesson:${practiceKey}` : `prompt:${prompt.title.en}`;
 
   return (
-    <section className="rounded-xl border border-[#40a944]/35 bg-[#eef8ef]/35 dark:bg-[#1d311f]/20 p-5 sm:p-6 space-y-4">
+    <section className="rounded-xl border border-[var(--brand)]/35 bg-[var(--brand-soft)]/35 dark:bg-[#1d311f]/20 p-5 sm:p-6 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-[13px] font-semibold text-[#2f8a33] dark:text-[#6fcf73]">
+        <div className="flex items-center gap-2 text-[13px] font-semibold text-[var(--brand)] dark:text-[var(--brand)]">
           <Wrench className="h-4 w-4" />
           {lang === "bn" ? "নিজে চেষ্টা করো · মিনি কোডিং চ্যালেঞ্জ" : "Try It Yourself · Mini Challenge"}
         </div>
@@ -671,7 +671,7 @@ export function PracticePromptBox({
           type="button"
           aria-expanded={showSol}
           onClick={handleRevealClick}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#40a944] px-3.5 py-2 text-[13.5px] font-semibold text-white transition hover:bg-[#369b3d] cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--brand)] px-3.5 py-2 text-[13.5px] font-semibold text-[var(--on-brand)] transition hover:bg-[var(--brand-hover)] cursor-pointer"
         >
           <Eye className="h-4 w-4" />
           <span>

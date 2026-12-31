@@ -140,7 +140,7 @@ export function RolesClient() {
       >
         <div className="mx-auto max-w-[1400px] space-y-4">
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#40a944]/15 px-3 py-1 font-mono-code text-xs font-bold text-[#2f8a33] dark:text-[#6fcf73]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--brand)]/15 px-3 py-1 font-mono-code text-xs font-bold text-[var(--brand)] dark:text-[var(--brand)]">
               <Briefcase className="h-3.5 w-3.5" />
               {lang === "bn" ? "গ্লোবাল CS ক্যারিয়ার রোডম্যাপ" : "GLOBAL CS CAREER ROADMAPS"}
             </span>
@@ -177,7 +177,7 @@ export function RolesClient() {
                   : "Search roles or skills (Frontend, AI, Rust, Kubernetes, PM, SEO)..."
               }
               aria-label="Search career roles"
-              className="h-[48px] w-full rounded-[24px] border border-[#dfe1e5] bg-[var(--surface)] pl-11 pr-10 text-sm text-[var(--text)] shadow-[0_1px_6px_rgba(32,33,36,0.08)] outline-none transition focus:border-[#40a944] dark:border-[var(--border)]"
+              className="h-[48px] w-full rounded-[24px] border border-[#dfe1e5] bg-[var(--surface)] pl-11 pr-10 text-sm text-[var(--text)] shadow-[0_1px_6px_rgba(32,33,36,0.08)] outline-none transition focus:border-[var(--brand)] dark:border-[var(--border)]"
             />
             {query && (
               <button
@@ -198,8 +198,8 @@ export function RolesClient() {
               onClick={() => setCategory("All")}
               className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
                 category === "All"
-                  ? "border-[#40a944] bg-[#40a944] text-white"
-                  : "border-[var(--tp-sage-border)] bg-[var(--surface)] text-[var(--text)] hover:border-[#40a944]"
+                  ? "border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]"
+                  : "border-[var(--tp-sage-border)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--brand)]"
               }`}
             >
               <span>{lang === "bn" ? "সব রোল" : "All Roles"}</span>
@@ -215,8 +215,8 @@ export function RolesClient() {
                   onClick={() => setCategory(cat.id)}
                   className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
                     active
-                      ? "border-[#40a944] bg-[#40a944] text-white"
-                      : "border-[var(--tp-sage-border)] bg-[var(--surface)] text-[var(--text)] hover:border-[#40a944]"
+                      ? "border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]"
+                      : "border-[var(--tp-sage-border)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--brand)]"
                   }`}
                 >
                   <span>{cat.label[lang]}</span>

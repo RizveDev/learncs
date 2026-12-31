@@ -59,14 +59,14 @@ export function AiTeacherPromptCard({
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border border-[#40a944]/35 bg-[#eef8ef]/60 dark:bg-[#1d311f]/40">
+    <div className="overflow-hidden rounded-xl border border-[var(--brand)]/35 bg-[var(--brand-soft)]/60 dark:bg-[#1d311f]/40">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left transition hover:bg-[#eef8ef] dark:hover:bg-[#1d311f]/70 cursor-pointer"
+        className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left transition hover:bg-[var(--brand-soft)] dark:hover:bg-[#1d311f]/70 cursor-pointer"
       >
-        <span className="flex items-center gap-2 text-[13px] font-bold text-[#2f8a33] dark:text-[#6fcf73]">
+        <span className="flex items-center gap-2 text-[13px] font-bold text-[var(--brand)] dark:text-[var(--brand)]">
           <Bot className="h-4 w-4 shrink-0" />
           <span>
             {lang === "bn"
@@ -75,14 +75,14 @@ export function AiTeacherPromptCard({
           </span>
         </span>
         {open ? (
-          <ChevronUp className="h-4 w-4 shrink-0 text-[#40a944]" />
+          <ChevronUp className="h-4 w-4 shrink-0 text-[var(--brand)]" />
         ) : (
-          <ChevronDown className="h-4 w-4 shrink-0 text-[#40a944]" />
+          <ChevronDown className="h-4 w-4 shrink-0 text-[var(--brand)]" />
         )}
       </button>
 
       {open && (
-        <div className="space-y-3 border-t border-[#40a944]/25 bg-[var(--surface)] p-4">
+        <div className="space-y-3 border-t border-[var(--brand)]/25 bg-[var(--surface)] p-4">
           <p className="text-[12px] leading-relaxed text-[var(--text-muted)]">
             {lang === "bn"
               ? "AI যদি সব কোড লিখে দেয়, প্র্যাকটিসটা AI করছে — তুমি না। নিচের যেকোনো মোড বেছে প্রম্পট কপি করে ChatGPT/Claude/Gemini-তে পেস্ট করো:"
@@ -97,8 +97,8 @@ export function AiTeacherPromptCard({
                 onClick={() => setMode(m.id)}
                 className={`rounded-full border px-3 py-1 text-[11.5px] font-semibold transition cursor-pointer ${
                   mode === m.id
-                    ? "border-[#40a944] bg-[#40a944] text-white"
-                    : "border-[var(--border)] bg-[var(--surface-alt)] text-[var(--text)] hover:border-[#40a944]"
+                    ? "border-[var(--brand)] bg-[var(--brand)] text-[var(--on-brand)]"
+                    : "border-[var(--border)] bg-[var(--surface-alt)] text-[var(--text)] hover:border-[var(--brand)]"
                 }`}
               >
                 {m[lang]}
@@ -115,7 +115,7 @@ export function AiTeacherPromptCard({
                 ? "(ঐচ্ছিক) তোমার কোড বা এরর মেসেজ এখানে পেস্ট করো..."
                 : "(Optional) Paste your current code attempt or error message..."
             }
-            className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 font-mono-code text-[12px] text-[var(--text)] outline-none focus:border-[#40a944]"
+            className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 font-mono-code text-[12px] text-[var(--text)] outline-none focus:border-[var(--brand)]"
           />
 
           <pre className="max-h-36 overflow-auto rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] p-3 font-mono-code text-[11.5px] leading-relaxed text-[var(--text-muted)] whitespace-pre-wrap">
@@ -131,7 +131,7 @@ export function AiTeacherPromptCard({
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#40a944] px-3.5 py-1.5 text-[12px] font-bold text-white transition hover:bg-[#369b3d] cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--brand)] px-3.5 py-1.5 text-[12px] font-bold text-[var(--on-brand)] transition hover:bg-[var(--brand-hover)] cursor-pointer"
             >
               {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
               <span>

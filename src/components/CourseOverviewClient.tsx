@@ -490,10 +490,10 @@ export function CourseOverviewClient({ course }: CourseOverviewClientProps) {
 
       {/* Build-First Micro-Build Strip (Anti-Tutorial-Hell Entry) */}
       {courseMicroBuilds.length > 0 && (
-        <section className="rounded-2xl border border-[#40a944]/35 bg-[var(--tp-cream)] p-5 sm:p-6 space-y-4">
+        <section className="rounded-2xl border border-[var(--brand)]/35 bg-[var(--tp-cream)] p-5 sm:p-6 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="text-[11.5px] font-extrabold uppercase tracking-wider text-[#2f8a33] dark:text-[#6fcf73]">
+              <div className="text-[11.5px] font-extrabold uppercase tracking-wider text-[var(--brand)] dark:text-[var(--brand)]">
                 {lang === "bn"
                   ? "টিউটোরিয়াল দেখার আগে — ছোট কিছু বানাও!"
                   : "START BUILDING FIRST · 15–45 MIN REPS"}
@@ -506,7 +506,7 @@ export function CourseOverviewClient({ course }: CourseOverviewClientProps) {
             </div>
             <Link
               href="/projects?view=micro"
-              className="rounded-full bg-[#40a944] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#369b3d]"
+              className="rounded-full bg-[var(--brand)] px-3.5 py-1.5 text-xs font-bold text-[var(--on-brand)] transition hover:bg-[var(--brand-hover)]"
             >
               {lang === "bn" ? `সব ${MICRO_BUILDS.length}টি দেখো →` : `See all ${MICRO_BUILDS.length} →`}
             </Link>
@@ -516,13 +516,13 @@ export function CourseOverviewClient({ course }: CourseOverviewClientProps) {
               <Link
                 key={mb.slug}
                 href="/projects?view=micro"
-                className="group rounded-xl border border-[var(--tp-table-border)] bg-[var(--surface)] p-4 transition hover:-translate-y-0.5 hover:border-[#40a944]"
+                className="group rounded-xl border border-[var(--tp-table-border)] bg-[var(--surface)] p-4 transition hover:-translate-y-0.5 hover:border-[var(--brand)]"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono-code text-[10.5px] font-bold uppercase text-[#40a944]">
+                  <span className="font-mono-code text-[10.5px] font-bold uppercase text-[var(--brand)]">
                     {mb.estimatedMinutes} {lang === "bn" ? "মিনিট" : "min"} · {mb.level}
                   </span>
-                  <ArrowRight className="h-3.5 w-3.5 text-[var(--text-muted)] group-hover:text-[#40a944]" />
+                  <ArrowRight className="h-3.5 w-3.5 text-[var(--text-muted)] group-hover:text-[var(--brand)]" />
                 </div>
                 <div className="mt-1.5 text-[14.5px] font-bold text-[var(--text)]">
                   <RichText text={mb.title[lang]} />
