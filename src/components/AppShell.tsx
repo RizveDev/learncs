@@ -180,11 +180,7 @@ export function AppShell({
       {/* Single Calm Editorial Sticky Header (Stitch DESIGN.md) */}
       {!isIdeFullScreen && (
         <header className="sticky top-0 z-40 h-16 border-b border-[var(--border)] bg-[var(--bg)]/95 backdrop-blur-sm">
-          <div
-            className={`mx-auto flex h-full items-center justify-between gap-3 px-4 sm:px-6 ${
-              showCourseSidebar ? "max-w-full" : "max-w-7xl"
-            }`}
-          >
+          <div className="mx-auto flex h-full w-full max-w-full items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
             {/* Left Cluster: Mobile/Sidebar Toggle + Brand + Editorial Nav */}
             <div className="flex items-center gap-3 lg:gap-7">
               {showCourseSidebar ? (
@@ -281,7 +277,7 @@ export function AppShell({
                 </button>
 
                 {categoriesOpen && (
-                  <div className="fixed inset-x-0 top-16 z-50 mx-auto max-w-7xl px-4 sm:px-6">
+                  <div className="fixed inset-x-0 top-16 z-50 mx-auto w-full max-w-full px-4 sm:px-6 lg:px-8">
                     <div className="rounded-b-lg border border-t-0 border-[var(--border)] bg-[var(--surface)] px-5 py-6 shadow-lg">
                       <div className="mb-4 flex items-center justify-between">
                         <h2 className="text-sm font-bold text-[var(--text)]">

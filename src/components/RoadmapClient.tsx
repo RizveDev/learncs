@@ -116,7 +116,7 @@ export function RoadmapClient() {
 
   return (
     <>
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-8 space-y-8 text-[var(--text)]">
+      <div className="mx-auto w-full max-w-full px-4 py-8 sm:px-6 lg:px-8 space-y-8 text-[var(--text)]">
         <header className="space-y-2 border-b border-[var(--border)] pb-6">
           <span className="font-mono-code text-xs font-bold text-emerald-600 dark:text-emerald-400">
             INTERACTIVE PREREQUISITE DAG

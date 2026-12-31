@@ -60,7 +60,7 @@ export function ProjectsClient() {
             "linear-gradient(135deg, var(--tp-mint-from) 0%, var(--tp-mint-via) 45%, var(--tp-mint-to) 100%)",
         }}
       >
-        <div className="mx-auto max-w-[1400px] space-y-4">
+        <div className="mx-auto w-full max-w-full px-4 sm:px-6 lg:px-8 space-y-4">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--brand)]/15 px-3 py-1 font-mono-code text-xs font-bold text-[var(--brand)] dark:text-[var(--brand)]">
             <FolderGit2 className="h-3.5 w-3.5" />
             GUIDED REAL-WORLD PROJECT WORKSPACES
@@ -161,7 +161,7 @@ export function ProjectsClient() {
         </div>
       </header>
 
-      <div className="mx-auto max-w-[1400px] px-4 pt-9 sm:px-5">
+      <div className="mx-auto w-full max-w-full px-4 pt-9 sm:px-6 lg:px-8">
       {viewMode === "micro" ? (
         <MicroBuildsClient />
       ) : (

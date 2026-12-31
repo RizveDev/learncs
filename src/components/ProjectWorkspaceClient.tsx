@@ -67,7 +67,7 @@ export function ProjectWorkspaceClient({ project }: { project: PortfolioProject 
   };
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:px-8">
+    <div className="mx-auto w-full max-w-full space-y-8 px-4 py-8 sm:px-6 lg:px-8">
       <Link
         href="/projects"
         className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--text-muted)] transition hover:text-emerald-600 dark:hover:text-emerald-400"

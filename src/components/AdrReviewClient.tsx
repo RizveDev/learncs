@@ -117,7 +117,7 @@ export function AdrReviewClient({ lab }: { lab: AdrLabItem }) {
   const pickedRecommended = selectedOption === lab.recommendedIndex;
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-full px-4 py-8 sm:px-6 lg:px-8">
       {/* Breadcrumb */}
       <nav
         aria-label="Breadcrumb"

@@ -12,7 +12,7 @@ export default function CoursesPage() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-8 text-sm text-[var(--text-muted)]">
+        <div className="mx-auto w-full max-w-full px-4 py-12 sm:px-6 lg:px-8 text-sm text-[var(--text-muted)]">
           Loading courses.
         </div>
       }

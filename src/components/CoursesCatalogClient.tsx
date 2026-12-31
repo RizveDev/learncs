@@ -217,7 +217,7 @@ export function CoursesCatalogClient() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-[1400px] space-y-10 px-4 pt-9 sm:px-5">
+      <div className="mx-auto w-full max-w-full space-y-10 px-4 pt-9 sm:px-6 lg:px-8">
         {/* 2. Trending Courses Grid with #1..#6 Rank Tags (.tl-trending-grid) */}
         {!hasActiveFilters && (
           <section className="space-y-4">

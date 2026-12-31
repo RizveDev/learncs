@@ -30,7 +30,7 @@ export function ProfileClient({ username }: { username: string }) {
   const verificationId = `LCS-${username.slice(0, 6).toUpperCase()}-${doneLessons}${mounted ? solvedExercises.length : 0}`;
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-8 space-y-8">
+    <div className="mx-auto w-full max-w-full px-4 py-10 sm:px-6 lg:px-8 space-y-8">
       {/* Header Card */}
       <section className="viz-grid rounded-3xl border-2 border-emerald-500/40 bg-[var(--surface)] p-6 sm:p-8 shadow-sm space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-4">

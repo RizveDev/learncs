@@ -207,7 +207,7 @@ export function WarRoomClient({ scenario }: { scenario: WarRoomScenario }) {
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-7 sm:px-6 lg:px-8 space-y-7">
+    <div className="mx-auto w-full max-w-full px-4 py-7 sm:px-6 lg:px-8 space-y-7">
       {/* Breadcrumb + Top Back Nav */}
       <nav
         aria-label="Breadcrumb"

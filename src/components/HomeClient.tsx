@@ -451,7 +451,7 @@ export function HomeClient({ data }: { data: HomeViewData }) {
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl space-y-12 px-4 py-10 sm:px-6 sm:py-12">
+      <div className="mx-auto w-full max-w-full space-y-12 px-4 py-10 sm:px-6 lg:px-8 sm:py-12">
 
         {/* 2. Featured Deep Engineering Tracks (.tpx-courses style) */}
         <section className="space-y-5">
@@ -1000,7 +1000,7 @@ export function HomeClient({ data }: { data: HomeViewData }) {
 
       {/* 7. Signature Dark Navy Lower Promo Band (.adv-section — #1b1a3e) */}
       <section className="mt-10 w-full bg-[var(--tp-promo-navy)] px-5 py-16 text-white">
-        <div className="mx-auto flex max-w-[1400px] flex-col items-center justify-between gap-6 text-center md:flex-row md:text-left">
+        <div className="mx-auto flex w-full max-w-full flex-col items-center justify-between gap-6 px-4 sm:px-6 lg:px-8 text-center md:flex-row md:text-left">
           <div className="space-y-2">
             <span className="text-xs font-bold uppercase tracking-wider text-[#6fcf73]">
               {lang === "bn" ? "ZERO → FELLOW ক্যারিয়ার প্ল্যাটফর্ম" : "ZERO → FELLOW ENGINEERING PLATFORM"}

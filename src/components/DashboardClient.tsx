@@ -316,7 +316,7 @@ export function DashboardClient({ data }: { data: DashboardViewData }) {
   ];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-8 space-y-8 text-[var(--text)]">
+    <div className="mx-auto w-full max-w-full px-4 py-8 sm:px-6 lg:px-8 space-y-8 text-[var(--text)]">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border)] pb-6">
         <div>

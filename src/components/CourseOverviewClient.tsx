@@ -318,7 +318,7 @@ export function CourseOverviewClient({ course }: CourseOverviewClientProps) {
     "bg-[var(--surface-alt)] text-[var(--text-muted)]";
 
   return (
-    <div className="w-full max-w-[1160px] px-5 py-8 sm:px-8 lg:px-12 space-y-10">
+    <div className="w-full max-w-full px-4 py-8 sm:px-6 lg:px-10 space-y-10">
       {/* Calm Editorial Hero (Zero nested stat-card clutter) */}
       <header className="space-y-5">
         <nav

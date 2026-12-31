@@ -26,7 +26,7 @@ export function Footer() {
   return (
     <footer className="border-t border-[var(--border)] bg-[var(--tp-footer)] text-[var(--text)]">
       {/* Top Centered Editorial Links */}
-      <div className="mx-auto max-w-7xl px-5 pt-7 pb-6">
+      <div className="mx-auto w-full max-w-full px-4 sm:px-6 lg:px-8 pt-7 pb-6">
         <nav
           aria-label={lang === "bn" ? "ফুটার লিংক" : "Footer links"}
           className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-[11px] font-semibold uppercase tracking-[0.4px] text-[var(--text-muted)]"
@@ -48,7 +48,7 @@ export function Footer() {
 
       {/* Middle Brand & Quick Action Pills */}
       <div className="border-t border-[var(--border)]">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-5 py-7 sm:flex-row">
+        <div className="mx-auto flex w-full max-w-full flex-col items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 py-7 sm:flex-row">
           <Link href="/" className="inline-flex items-center gap-2.5 font-bold tracking-tight">
             <span className="flex h-8 w-8 items-center justify-center rounded bg-[var(--brand)] text-[var(--on-brand)]">
               <Terminal className="h-4 w-4" />

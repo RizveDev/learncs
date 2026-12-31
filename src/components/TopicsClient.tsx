@@ -376,7 +376,7 @@ function TopicsInner() {
   );
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-8 space-y-7">
+    <div className="mx-auto w-full max-w-full px-4 py-8 sm:px-6 lg:px-8 space-y-7">
       <header className="space-y-3 border-b border-[var(--border)] pb-6">
         <span className="inline-flex items-center gap-1.5 font-mono-code text-xs font-bold text-cyan-600 dark:text-cyan-400">
           <BookOpen className="h-3.5 w-3.5" />
@@ -601,7 +601,7 @@ export function TopicsClient() {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-8 text-sm text-[var(--text-muted)]">
+        <div className="mx-auto w-full max-w-full px-4 py-12 sm:px-6 lg:px-8 text-sm text-[var(--text-muted)]">
           Loading topics…
         </div>
       }
