@@ -34,6 +34,7 @@ import {
   type WarRoomSeverity,
 } from "@/data/warRoom";
 import { RichText } from "./RichText";
+import { SocraticCoach } from "./SocraticCoach";
 
 type TelemetryTab = "metrics" | "logs" | "trace";
 
@@ -814,7 +815,7 @@ export function WarRoomClient({ scenario }: { scenario: WarRoomScenario }) {
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-2.5">
               <Link
-                href="/practice?mode=principal"
+                href="/war-room"
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-xs sm:text-sm font-bold text-[var(--text)] hover:border-emerald-500/45 transition-colors"
               >
                 <ArrowLeft className="h-4 w-4" />
@@ -834,6 +835,12 @@ export function WarRoomClient({ scenario }: { scenario: WarRoomScenario }) {
           </div>
         </section>
       )}
+
+      <SocraticCoach
+        contextType="war-room"
+        contextTitle={scenario.title[lang]}
+        contextSummary={scenario.alertSummary[lang]}
+      />
     </div>
   );
 }

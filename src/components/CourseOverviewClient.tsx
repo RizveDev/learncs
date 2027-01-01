@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  Award,
   BookMarked,
   BookOpen,
   CheckCircle2,
@@ -14,8 +15,10 @@ import {
   Code2,
   FolderGit2,
   Search,
+  ShieldCheck,
   Sparkles,
   Terminal,
+  Video,
   X,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
@@ -37,6 +40,7 @@ import type {
   LessonData,
 } from "@/types/content";
 import { RichText } from "./RichText";
+import { RightRailBanners } from "./RightRailBanners";
 
 const LESSON_MAP = new Map<string, LessonData>(
   ALL_LESSONS.map((lesson) => [lesson.slug, lesson]),
@@ -318,7 +322,9 @@ export function CourseOverviewClient({ course }: CourseOverviewClientProps) {
     "bg-[var(--surface-alt)] text-[var(--text-muted)]";
 
   return (
-    <div className="w-full max-w-full px-4 py-8 sm:px-6 lg:px-10 space-y-10">
+    <div className="w-full max-w-full px-4 py-8 sm:px-6 lg:px-10">
+      <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_280px] xl:items-start">
+        <div className="min-w-0 space-y-10">
       {/* Calm Editorial Hero (Zero nested stat-card clutter) */}
       <header className="space-y-5">
         <nav
@@ -904,6 +910,143 @@ export function CourseOverviewClient({ course }: CourseOverviewClientProps) {
           </div>
         )}
       </section>
+
+      <hr className="border-[var(--border)]" />
+
+      {/* Course Certification & Final Exam Section */}
+      <section
+        id="course-certification"
+        className="rounded-2xl border border-[var(--brand)]/35 bg-gradient-to-br from-[var(--brand)]/[0.06] via-[var(--surface)] to-[var(--surface-alt)] p-6 sm:p-7 space-y-6"
+      >
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="space-y-2 max-w-2xl">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--brand)]/12 px-3 py-1 text-xs font-bold text-[var(--brand)]">
+              <Award className="h-3.5 w-3.5" />
+              {lang === "bn"
+                ? "কোর্স সার্টিফিকেশন ও ফাইনাল এক্সাম"
+                : "COURSE CERTIFICATION & FINAL EXAM"}
+            </div>
+            <h2 className="text-[22px] sm:text-[24px] font-bold leading-snug text-[var(--text)]">
+              {lang === "bn"
+                ? "তোমার দক্ষতা প্রমাণ করো — ভেরিফায়েড সার্টিফিকেট অর্জন করো"
+                : "Prove Your Mastery — Earn a Verified Certificate"}
+            </h2>
+            <p className="text-[14.5px] leading-relaxed text-[var(--text-muted)]">
+              {lang === "bn"
+                ? "কোর্সের অন্তত ৮০% লেসন সম্পন্ন করে সার্ভার-ভেরিফায়েড অনলাইন এক্সাম দাও (১০০% ফ্রি), অথবা সিনিয়র ইঞ্জিনিয়ারের সাথে লাইভ জুম টেকনিক্যাল ইন্টারভিউ দিয়ে অর্জন করো প্রিমিয়াম গোল্ড সিল।"
+                : "Complete at least 80% of lessons to take our free server-verified online exam, or book a live Zoom technical interview for the Gold Seal credential."}
+            </p>
+          </div>
+
+          <div className="shrink-0 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-left sm:text-right space-y-1">
+            <div className="text-xs font-semibold text-[var(--text-muted)]">
+              {lang === "bn" ? "বর্তমান অগ্রগতি" : "Your Progress"}
+            </div>
+            <div className="font-mono-code text-xl font-bold tabular-nums text-[var(--text)]">
+              {pct}%{" "}
+              <span className="text-xs font-medium text-[var(--text-muted)]">
+                ({doneCount}/{allCourseSlugs.length})
+              </span>
+            </div>
+            <div className="text-[11.5px] font-semibold text-emerald-700 dark:text-emerald-400">
+              {pct >= 80
+                ? lang === "bn"
+                  ? "এক্সাম আনলক হয়েছে ✓"
+                  : "Exam Unlocked ✓"
+                : lang === "bn"
+                  ? "৮০% হলে অফিশিয়াল আনলক"
+                  : "80% required to unlock"}
+            </div>
+          </div>
+        </div>
+
+        {/* Progress Bar */}
+        <div className="space-y-1.5">
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--surface-alt)]">
+            <div
+              className="h-full rounded-full bg-[var(--brand)] transition-all duration-300"
+              style={{ width: `${Math.min(100, pct)}%` }}
+            />
+          </div>
+        </div>
+
+        {/* Two-Tier Certification Cards */}
+        <div className="grid gap-4 md:grid-cols-2">
+          {/* Tier 1: Free Verified Online Exam */}
+          <div className="flex flex-col justify-between gap-4 rounded-xl border border-[var(--brand)]/35 bg-[var(--surface)] p-5">
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--brand)]">
+                <ShieldCheck className="h-4 w-4" />
+                {lang === "bn" ? "টিয়ার ১ · ১০০% ফ্রি" : "TIER 1 · 100% FREE"}
+              </div>
+              <h3 className="text-[17px] font-bold text-[var(--text)]">
+                {lang === "bn"
+                  ? "ফ্রি ভেরিফায়েড অনলাইন এক্সাম"
+                  : "Free Verified Online Exam"}
+              </h3>
+              <p className="text-[13.5px] leading-relaxed text-[var(--text-muted)]">
+                {lang === "bn"
+                  ? "৩৫টি র‍্যান্ডম অ-পুনরাবৃত্ত MCQ · ৭৫% পাস মার্ক · ইনস্ট্যান্ট QR ভেরিফিকেশন (/verify), প্রিন্টেবল PDF, LinkedIn ও Open Badges 3.0।"
+                  : "35 randomized non-repeating MCQs · 75% pass threshold · instant QR verification (/verify), printable PDF, LinkedIn & Open Badges 3.0."}
+              </p>
+            </div>
+            <Link
+              href={`/courses/${course.slug}/exam`}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--brand)] px-4 py-2.5 text-[14px] font-semibold text-[var(--on-brand)] transition hover:bg-[var(--brand-hover)]"
+            >
+              <Award className="h-4 w-4" />
+              <span>
+                {lang === "bn" ? "ফাইনাল এক্সাম দাও" : "Take Free Final Exam"}
+              </span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          {/* Tier 2: Paid Live Zoom Interview Gold Certificate */}
+          <div className="flex flex-col justify-between gap-4 rounded-xl border border-amber-500/45 bg-gradient-to-br from-amber-500/[0.08] via-[var(--surface)] to-amber-500/[0.03] p-5">
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 dark:text-amber-300">
+                <Sparkles className="h-4 w-4" />
+                {lang === "bn"
+                  ? "টিয়ার ২ · প্রো গোল্ড সিল"
+                  : "TIER 2 · PRO GOLD SEAL"}
+              </div>
+              <h3 className="text-[17px] font-bold text-[var(--text)]">
+                {lang === "bn"
+                  ? "পেইড লাইভ জুম ইন্টারভিউ গোল্ড সার্টিফিকেট"
+                  : "Paid Live Zoom Interview Gold Certificate"}
+              </h3>
+              <p className="text-[13.5px] leading-relaxed text-[var(--text-muted)]">
+                {lang === "bn"
+                  ? "লাইভ জুম টেকনিক্যাল ইন্টারভিউ + প্রোক্টরড অ্যাসেসমেন্ট → গোল্ড সিল সার্টিফিকেট, ইন্টারভিউয়ারের অফিসিয়াল রিভিউ নোট ও প্রো ব্যাজ।"
+                  : "Live 1-on-1 Zoom technical interview + proctored exam → Gold Seal credential with verified interviewer notes & pro badge."}
+              </p>
+            </div>
+            <Link
+              href={`/mentorship?plan=live-interview-cert&course=${encodeURIComponent(course.slug)}`}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-amber-600 px-4 py-2.5 text-[14px] font-semibold text-white transition hover:bg-amber-500 dark:bg-amber-500 dark:text-slate-950"
+            >
+              <Video className="h-4 w-4" />
+              <span>
+                {lang === "bn"
+                  ? "লাইভ জুম গোল্ড সিল বুক করো"
+                  : "Book Live Zoom Gold Seal"}
+              </span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
+        </div>
+
+        {/* W3Schools-Style Sticky Right-Rail Banners */}
+        <aside className="xl:sticky xl:top-[78px]">
+          <RightRailBanners
+            courseSlug={course.slug}
+            placement="course_right_rail"
+          />
+        </aside>
+      </div>
     </div>
   );
 }

@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { COURSES, getCourseBySlug } from "@/data/courses";
+import { COURSES } from "@/data/courses";
+import { getEffectiveCourseBySlug } from "@/lib/cms-store";
 import { CourseOverviewClient } from "@/components/CourseOverviewClient";
+
+export const dynamicParams = true;
 
 export function generateStaticParams() {
   return COURSES.map((course) => ({ slug: course.slug }));
@@ -13,7 +16,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const course = getCourseBySlug(slug);
+  const course = await getEffectiveCourseBySlug(slug);
   if (!course) {
     return { title: "Course Not Found" };
   }
@@ -33,7 +36,7 @@ export default async function CourseOverviewPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const course = getCourseBySlug(slug);
+  const course = await getEffectiveCourseBySlug(slug);
   if (!course) notFound();
   return <CourseOverviewClient course={course} />;
 }

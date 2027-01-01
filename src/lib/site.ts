@@ -1,7 +1,7 @@
-export const SITE_NAME = "LearnCS";
-export const SITE_TITLE = "LearnCS — Interactive Computer Science, Systems & AI-Era Security";
+export const SITE_NAME = "KarmoLabs";
+export const SITE_TITLE = "KarmoLabs — Engineering Academy, Software Studio & Mentorship";
 export const SITE_DESCRIPTION =
-  "Bilingual (বাংলা + English) visual learning platform from fundamentals to mastery — Computer Science, Systems Engineering (C · Rust · C#), DSA, Security, and beyond.";
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://learncs.vercel.app")
+  "KarmoLabs (karmolabs.com) combines structured bilingual CS & Systems education (Academy), custom software engineering solutions (Studio), and 1:1 verified mentorship.";
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://karmolabs.com")
   .trim()
   .replace(/\/+$/, "");

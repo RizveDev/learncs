@@ -48,13 +48,13 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default: SITE_TITLE,
-    template: "%s | LearnCS",
+    template: "%s | KarmoLabs",
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  authors: [{ name: "LearnCS" }],
-  creator: "LearnCS",
-  publisher: "LearnCS",
+  authors: [{ name: "KarmoLabs" }],
+  creator: "KarmoLabs",
+  publisher: "KarmoLabs",
   keywords: [
     "Computer Science",
     "Systems Engineering",
@@ -71,6 +71,7 @@ export const metadata: Metadata = {
     "Bangla",
     "বাংলা",
     "interactive visualizer",
+    "KarmoLabs",
     "LearnCS",
   ],
   openGraph: {

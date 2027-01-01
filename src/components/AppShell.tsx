@@ -1,10 +1,11 @@
 "use client";
 
-import React, { Suspense, useEffect, useRef, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  ArrowRight,
   BookOpen,
   Briefcase,
   ChevronDown,
@@ -21,16 +22,19 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Search,
+  ShieldCheck,
   Sun,
   Terminal,
   UserCircle2,
+  Users,
+  Wrench,
   X,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import type { CourseMenuGroup } from "@/lib/navigation";
+import type { SiteConfigResponse, SiteSettings } from "@/types/cms";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { Footer } from "./Footer";
-import { SyncStatusBadge } from "./SyncStatusBadge";
 
 const SearchModal = dynamic(
   () => import("./SearchModal").then((mod) => mod.SearchModal),
@@ -73,9 +77,28 @@ export function AppShell({
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [siteSettings, setSiteSettings] = useState<SiteSettings | null>(null);
+  const [announcementDismissed, setAnnouncementDismissed] = useState(false);
 
   const sidebarDrawerRef = useRef<HTMLElement>(null);
   const categoriesRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/site-config")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: SiteConfigResponse | null) => {
+        if (!cancelled && data?.settings) {
+          setSiteSettings(data.settings);
+        }
+      })
+      .catch(() => {
+        // Keep built-in defaults silently for zero layout shift
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const showCourseSidebar =
     pathname.startsWith("/lessons/") ||
@@ -148,21 +171,115 @@ export function AppShell({
     return () => window.removeEventListener("keydown", onKey);
   }, [showCourseSidebar]);
 
-  const primaryLinks = [
-    { href: "/courses", icon: BookOpen, bn: "কোর্স", en: "Courses" },
-    { href: "/practice", icon: FlaskConical, bn: "প্র্যাকটিস", en: "Practice" },
-    { href: "/roadmap", icon: Compass, bn: "রোডম্যাপ", en: "Roadmap" },
-    { href: "/roles", icon: Briefcase, bn: "ক্যারিয়ার রোল", en: "Roles" },
-    { href: "/projects", icon: FolderGit2, bn: "প্রজেক্ট", en: "Projects" },
-  ];
+  const primaryLinks = useMemo(() => {
+    const defaults = [
+      { href: "/roles", icon: Briefcase, bn: "ক্যারিয়ার রোল", en: "Roles" },
+      { href: "/courses", icon: BookOpen, bn: "কোর্স", en: "Courses" },
+      { href: "/practice", icon: FlaskConical, bn: "প্র্যাকটিস", en: "Practice" },
+      { href: "/roadmap", icon: Compass, bn: "রোডম্যাপ", en: "Roadmap" },
+      { href: "/projects", icon: FolderGit2, bn: "প্রজেক্ট", en: "Projects" },
+      { href: "/services", icon: Wrench, bn: "সার্ভিসেস", en: "Services" },
+      { href: "/mentorship", icon: Users, bn: "মেন্টরশিপ", en: "Mentorship" },
+    ];
+    const navItems = siteSettings?.navigation;
+    if (!Array.isArray(navItems) || navItems.length === 0) {
+      return defaults;
+    }
+    const iconByHref = new Map(defaults.map((d) => [d.href, d.icon]));
+    const configured = [...navItems]
+      .filter((item) => item.visible !== false)
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+      .map((item) => ({
+        href: item.href,
+        icon: iconByHref.get(item.href) ?? BookOpen,
+        bn: item.bn,
+        en: item.en,
+      }));
+    return configured.length > 0 ? configured : defaults;
+  }, [siteSettings?.navigation]);
 
-  const mobileLinks = [
-    { href: "/", icon: Home, bn: "হোম", en: "Home" },
-    ...primaryLinks,
-    { href: "/dashboard", icon: LayoutDashboard, bn: "ড্যাশবোর্ড", en: "Dashboard" },
-  ];
+  const mobileLinks = useMemo(
+    () => [
+      { href: "/", icon: Home, bn: "হোম", en: "Home" },
+      ...primaryLinks,
+      { href: "/dashboard", icon: LayoutDashboard, bn: "ড্যাশবোর্ড", en: "Dashboard" },
+      { href: "/admin", icon: ShieldCheck, bn: "অ্যাডমিন", en: "Admin" },
+    ],
+    [primaryLinks],
+  );
 
   const totalCourseCount = courseMenuGroups.reduce((sum, g) => sum + g.courses.length, 0);
+
+  const isMaintenanceBlocked =
+    Boolean(siteSettings?.featureFlags?.maintenanceMode) &&
+    !pathname.startsWith("/admin");
+
+  if (isMaintenanceBlocked) {
+    const siteName = siteSettings?.general?.siteName || "KarmoLabs";
+    const supportEmail = siteSettings?.general?.supportEmail;
+    return (
+      <div
+        className={`min-h-screen w-full flex items-center justify-center bg-[var(--bg)] px-4 py-12 text-[var(--text)] ${
+          lang === "bn" ? "font-bn" : ""
+        }`}
+      >
+        <div className="w-full max-w-lg rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-8 text-center shadow-lg space-y-5">
+          <div className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--brand)]/12 text-[var(--brand)]">
+            <Wrench className="h-7 w-7" />
+          </div>
+          <div className="space-y-2">
+            <span className="inline-block rounded-full bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-800 dark:text-amber-300">
+              {lang === "bn" ? "মেইনটেন্যান্স মোড চালু আছে" : "SCHEDULED MAINTENANCE"}
+            </span>
+            <h1 className="font-editorial text-2xl sm:text-3xl font-bold text-[var(--text)]">
+              {lang === "bn"
+                ? `${siteName} এখন আপগ্রেড হচ্ছে`
+                : `${siteName} Is Under Maintenance`}
+            </h1>
+            <p className="text-[14.5px] leading-relaxed text-[var(--text-muted)]">
+              {lang === "bn"
+                ? "আমরা প্ল্যাটফর্মের নতুন আপডেট ও কোর্স কন্টেন্ট প্রস্তুত করছি। খুব শীঘ্রই আবার স্বাভাবিকভাবে ফিরে আসব।"
+                : "We are deploying platform improvements and fresh course content. We will be back online shortly."}
+            </p>
+            {supportEmail && (
+              <p className="text-xs text-[var(--text-muted)]">
+                {lang === "bn" ? "যোগাযোগ:" : "Contact:"}{" "}
+                <a
+                  href={`mailto:${supportEmail}`}
+                  className="font-semibold text-[var(--brand)] hover:underline"
+                >
+                  {supportEmail}
+                </a>
+              </p>
+            )}
+          </div>
+          <div className="flex items-center justify-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={toggleLang}
+              className="rounded-lg border border-[var(--border)] bg-[var(--surface-alt)] px-3.5 py-2 text-xs font-semibold text-[var(--text)] hover:border-[var(--brand)] cursor-pointer"
+            >
+              {lang === "bn" ? "English" : "বাংলা"}
+            </button>
+            <Link
+              href="/admin"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--brand)] px-4 py-2 text-xs font-bold text-[var(--on-brand)] hover:bg-[var(--brand-hover)]"
+            >
+              <ShieldCheck className="h-3.5 w-3.5" />
+              <span>{lang === "bn" ? "অ্যাডমিন লগইন" : "Admin Login"}</span>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const announcement = siteSettings?.announcementBar;
+  const showAnnouncement =
+    !isIdeFullScreen &&
+    Boolean(announcement?.enabled) &&
+    !announcementDismissed &&
+    Boolean(announcement?.text?.[lang] || announcement?.text?.en);
 
   return (
     <div
@@ -176,6 +293,45 @@ export function AppShell({
       >
         {lang === "bn" ? "মূল কন্টেন্টে যাও" : "Skip to main content"}
       </a>
+
+      {/* Admin-Controlled Top Announcement Bar */}
+      {showAnnouncement && announcement && (
+        <div className="w-full border-b border-black/10 bg-[var(--brand)] px-4 py-2 text-[var(--on-brand)]">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 text-xs sm:text-[13px]">
+            <div className="flex flex-1 flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-center">
+              {(announcement.badge?.[lang] || announcement.badge?.en) && (
+                <span className="rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide">
+                  {announcement.badge[lang] || announcement.badge.en}
+                </span>
+              )}
+              <span className="font-medium">
+                {announcement.text[lang] || announcement.text.en}
+              </span>
+              {announcement.href && (
+                <Link
+                  href={announcement.href}
+                  className="inline-flex items-center gap-1 font-bold underline decoration-white/60 underline-offset-2 hover:decoration-white"
+                >
+                  <span>
+                    {announcement.ctaLabel?.[lang] ||
+                      announcement.ctaLabel?.en ||
+                      (lang === "bn" ? "দেখো" : "Explore")}
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => setAnnouncementDismissed(true)}
+              aria-label={lang === "bn" ? "বার্তা বন্ধ করো" : "Dismiss announcement"}
+              className="shrink-0 rounded p-1 opacity-80 transition hover:bg-white/15 hover:opacity-100 cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Single Calm Editorial Sticky Header (Stitch DESIGN.md) */}
       {!isIdeFullScreen && (
@@ -231,7 +387,7 @@ export function AppShell({
                   <Terminal className="h-4 w-4" />
                 </span>
                 <span className="text-[19px] font-bold tracking-tight">
-                  Learn<span className="text-[var(--brand)]">CS</span>
+                  Karmo<span className="text-[var(--brand)]">Labs</span>
                 </span>
               </Link>
 
@@ -314,10 +470,8 @@ export function AppShell({
               </div>
             </div>
 
-            {/* Right Cluster: Sync, Streak, Search, Lang, Theme, Auth */}
+            {/* Right Cluster: Streak, Search, Lang, Theme, Auth */}
             <div className="flex items-center gap-2">
-              <SyncStatusBadge />
-
               {mounted && currentStreak > 0 && (
                 <Link
                   href="/dashboard"
@@ -363,6 +517,21 @@ export function AppShell({
                   <Moon className="h-4 w-4" />
                 )}
               </button>
+
+              {(user || process.env.NODE_ENV !== "production") && (
+                <Link
+                  href="/admin"
+                  title={lang === "bn" ? "অ্যাডমিন প্যানেল" : "Admin Panel"}
+                  aria-label={lang === "bn" ? "অ্যাডমিন প্যানেল" : "Admin Panel"}
+                  className={`hidden h-9 w-9 items-center justify-center rounded border transition sm:inline-flex ${
+                    pathname === "/admin" || pathname.startsWith("/admin/")
+                      ? "border-[var(--brand)] bg-[var(--brand-soft)] text-[var(--brand)]"
+                      : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] hover:border-[var(--brand)] hover:text-[var(--brand)]"
+                  }`}
+                >
+                  <ShieldCheck className="h-4 w-4" />
+                </Link>
+              )}
 
               <Link
                 href={user ? `/u/${profile.username}` : "/auth"}

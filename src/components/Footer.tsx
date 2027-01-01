@@ -2,22 +2,24 @@
 
 import React from "react";
 import Link from "next/link";
-import { Terminal, FlaskConical, FolderGit2, Compass, Briefcase, BookOpen } from "lucide-react";
+import { Terminal, FlaskConical, FolderGit2, Compass, Briefcase, BookOpen, Wrench, Users } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 
 const FOOTER_LINKS = [
-  { href: "/courses", bn: "সব কোর্স", en: "ALL COURSES" },
+  { href: "/courses", bn: "সব কোর্স", en: "ACADEMY" },
+  { href: "/services", bn: "সফটওয়্যার স্টুডিও", en: "STUDIO & SERVICES" },
+  { href: "/playbook", bn: "প্লেবুক", en: "PLAYBOOK" },
+  { href: "/war-room", bn: "ওয়ার-রুম", en: "WAR-ROOM" },
+  { href: "/mentorship", bn: "মেন্টরশিপ", en: "MENTORSHIP" },
   { href: "/roles", bn: "ক্যারিয়ার রোল", en: "CAREER ROLES" },
   { href: "/practice", bn: "প্র্যাকটিস IDE", en: "PRACTICE IDE" },
   { href: "/projects", bn: "গাইডেড প্রজেক্ট", en: "PROJECTS" },
-  { href: "/roadmap", bn: "১১-ট্র্যাক রোডম্যাপ", en: "ROADMAP" },
+  { href: "/roadmap", bn: "রোডম্যাপ", en: "ROADMAP" },
   { href: "/dashboard", bn: "ড্যাশবোর্ড", en: "DASHBOARD" },
   { href: "/courses/c", bn: "C", en: "C TUTORIAL" },
   { href: "/courses/rust", bn: "Rust", en: "RUST TUTORIAL" },
   { href: "/courses/csharp-dotnet", bn: "C# & .NET", en: "C# / .NET" },
-  { href: "/courses/backend-engineering-polyglot", bn: "ব্যাকএন্ড", en: "BACKEND" },
-  { href: "/courses/devops-cloud-kubernetes", bn: "DevOps ও K8s", en: "DEVOPS & K8S" },
-  { href: "/courses/postgresql-internals-dba", bn: "PostgreSQL", en: "POSTGRESQL" },
+  { href: "/courses/system-design", bn: "System Design", en: "SYSTEM DESIGN" },
 ];
 
 export function Footer() {
@@ -54,7 +56,7 @@ export function Footer() {
               <Terminal className="h-4 w-4" />
             </span>
             <span className="text-lg text-[var(--text)]">
-              Learn<span className="text-[var(--brand)]">CS</span>
+              Karmo<span className="text-[var(--brand)]">Labs</span>
             </span>
           </Link>
 
@@ -64,7 +66,21 @@ export function Footer() {
               className="inline-flex items-center gap-1.5 rounded border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-[var(--text)] transition hover:border-[var(--brand)] hover:text-[var(--brand)]"
             >
               <BookOpen className="h-3.5 w-3.5 text-[var(--brand)]" />
-              <span>{lang === "bn" ? "কোর্স লাইব্রেরি" : "Course Library"}</span>
+              <span>{lang === "bn" ? "একাডেমি" : "Academy"}</span>
+            </Link>
+            <Link
+              href="/services"
+              className="inline-flex items-center gap-1.5 rounded border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-[var(--text)] transition hover:border-[var(--brand)] hover:text-[var(--brand)]"
+            >
+              <Wrench className="h-3.5 w-3.5 text-[var(--brand)]" />
+              <span>{lang === "bn" ? "স্টুডিও ও সার্ভিসেস" : "Studio & Services"}</span>
+            </Link>
+            <Link
+              href="/mentorship"
+              className="inline-flex items-center gap-1.5 rounded border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-[var(--text)] transition hover:border-[var(--brand)] hover:text-[var(--brand)]"
+            >
+              <Users className="h-3.5 w-3.5 text-[var(--brand)]" />
+              <span>{lang === "bn" ? "মেন্টরশিপ" : "Mentorship"}</span>
             </Link>
             <Link
               href="/practice"
@@ -102,11 +118,11 @@ export function Footer() {
       <div className="border-t border-[var(--border)] bg-[var(--tp-footer-legal)] px-5 py-6 text-center">
         <p className="text-[13px] font-medium text-[var(--text-muted)]">
           {lang === "bn"
-            ? "LearnCS — সিস্টেমস, ব্যাকএন্ড, ডেটাবেস, DevOps ও সিকিউরিটির সহজ বাংলা ও ইংরেজি লার্নিং প্ল্যাটফর্ম।"
-            : "LearnCS — Editorial, deep, bilingual learning for Systems, Backend, Databases, DevOps & Security."}
+            ? "KarmoLabs — ইঞ্জিনিয়ারিং একাডেমি, সফটওয়্যার সলিউশন স্টুডিও এবং ভেরিফায়েড মেন্টরশিপ প্ল্যাটফর্ম।"
+            : "KarmoLabs — Engineering Academy, Software Solutions Studio & Verified Mentorship."}
         </p>
         <p className="mt-1.5 text-[12px] text-[var(--text-muted)]">
-          © {new Date().getFullYear()} LearnCS. All rights reserved.
+          © {new Date().getFullYear()} KarmoLabs (karmolabs.com). All rights reserved.
         </p>
       </div>
     </footer>

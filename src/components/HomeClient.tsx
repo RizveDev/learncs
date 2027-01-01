@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -21,9 +21,12 @@ import {
   Server,
   ShieldAlert,
   Terminal,
+  Users,
+  Wrench,
 } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import type { HomeViewData } from "@/lib/home-view";
+import type { SiteConfigResponse } from "@/types/cms";
 import type { CourseGroup, SkillTier } from "@/types/content";
 import { CourseBrandIcon } from "./CourseBrandIcon";
 
@@ -44,7 +47,7 @@ interface HeroSlide {
 const HERO_SLIDES: HeroSlide[] = [
   {
     id: "engineering",
-    badge: { bn: "সম্পূর্ণ ফ্রি ও বাংলা + ইংরেজি", en: "FREE & BILINGUAL CS PLATFORM" },
+    badge: { bn: "নতুন — ২০-মিনিটের প্রজেক্ট", en: "NEW — 20-Min Micro-Builds" },
     title: {
       bn: "সহজ ভাষায় শেখো আসল কম্পিউটার সায়েন্স ও সিস্টেমস",
       en: "Master Real Computer Science & Systems Engineering",
@@ -326,13 +329,53 @@ function getTierBadge(tier: SkillTier, lang: "bn" | "en") {
 
 export function HomeClient({ data }: { data: HomeViewData }) {
   const { lang, lessonStatus, mounted } = useApp();
+  const [heroSlides, setHeroSlides] = useState<HeroSlide[]>(HERO_SLIDES);
   const [slideIdx, setSlideIdx] = useState(0);
   const [activeLibGroup, setActiveLibGroup] = useState<CourseGroup | "all">("all");
   const [practiceQuery, setPracticeQuery] = useState("");
   const [practiceTier, setPracticeTier] = useState<SkillTier | "All">("All");
   const [activePlayground, setActivePlayground] = useState<PlaygroundKey>("c");
 
-  const slide = HERO_SLIDES[slideIdx];
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/site-config")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload: SiteConfigResponse | null) => {
+        if (cancelled) return;
+        const rawSlides = payload?.settings?.homepageHero;
+        if (!Array.isArray(rawSlides) || rawSlides.length === 0) return;
+        const activeSlides: HeroSlide[] = rawSlides
+          .filter((s) => s && s.isActive !== false && (s.title?.en || s.title?.bn))
+          .map((s, idx) => {
+            const fallback = HERO_SLIDES[idx % HERO_SLIDES.length];
+            return {
+              id: s.id || `cms-slide-${idx}`,
+              badge: s.badge ?? fallback.badge,
+              title: s.title ?? fallback.title,
+              subtitle: s.subtitle ?? fallback.subtitle,
+              primaryHref: s.primaryHref || fallback.primaryHref,
+              primaryLabel: s.primaryLabel ?? fallback.primaryLabel,
+              secondaryHref: s.secondaryHref || fallback.secondaryHref,
+              secondaryLabel: s.secondaryLabel ?? fallback.secondaryLabel,
+              gradient: s.gradient || fallback.gradient,
+              accentText: s.accentText || fallback.accentText,
+              highlights: Array.isArray(s.highlights) ? s.highlights : fallback.highlights,
+            };
+          });
+        if (activeSlides.length > 0) {
+          setHeroSlides(activeSlides);
+          setSlideIdx((prev) => (prev < activeSlides.length ? prev : 0));
+        }
+      })
+      .catch(() => {
+        // Keep built-in HERO_SLIDES silently for zero CLS
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const slide = heroSlides[slideIdx] ?? heroSlides[0] ?? HERO_SLIDES[0];
 
   const featuredCourses = useMemo(() => {
     const bySlug = new Map(data.courses.map((c) => [c.slug, c]));
@@ -378,9 +421,6 @@ export function HomeClient({ data }: { data: HomeViewData }) {
       {/* 1. Calm Editorial Hero (Stitch LearnCSHomeDesktop.html) */}
       <section className="w-full border-b border-[var(--border)] bg-[var(--surface)]">
         <div className="mx-auto flex max-w-4xl flex-col items-center gap-6 px-4 py-12 text-center sm:px-6 sm:py-16">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-alt)] px-4 py-1 text-[12px] font-semibold text-[var(--brand)]">
-            {slide.badge[lang]}
-          </span>
           <h1 className="font-editorial text-[32px] font-bold leading-[1.24] tracking-[-0.015em] text-[var(--text)] text-balance sm:text-[46px]">
             {slide.title[lang]}
           </h1>
@@ -422,13 +462,13 @@ export function HomeClient({ data }: { data: HomeViewData }) {
           <div className="flex items-center justify-center gap-2 pt-1">
             <button
               type="button"
-              onClick={() => setSlideIdx((i) => (i - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
+              onClick={() => setSlideIdx((i) => (i - 1 + heroSlides.length) % heroSlides.length)}
               aria-label="Previous slide"
               className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-alt)] text-[var(--text-muted)] transition hover:border-[var(--brand)] hover:text-[var(--brand)] cursor-pointer"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
             </button>
-            {HERO_SLIDES.map((s, idx) => (
+            {heroSlides.map((s, idx) => (
               <button
                 key={s.id}
                 type="button"
@@ -441,12 +481,49 @@ export function HomeClient({ data }: { data: HomeViewData }) {
             ))}
             <button
               type="button"
-              onClick={() => setSlideIdx((i) => (i + 1) % HERO_SLIDES.length)}
+              onClick={() => setSlideIdx((i) => (i + 1) % heroSlides.length)}
               aria-label="Next slide"
               className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface-alt)] text-[var(--text-muted)] transition hover:border-[var(--brand)] hover:text-[var(--brand)] cursor-pointer"
             >
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Signature Dark Navy Promo Band (Zero -> Fellow Engineering Platform) */}
+      <section className="w-full bg-[var(--tp-promo-navy)] px-5 py-12 text-white">
+        <div className="mx-auto flex w-full max-w-full flex-col items-center justify-between gap-6 px-4 sm:px-6 lg:px-8 text-center md:flex-row md:text-left">
+          <div className="space-y-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#6fcf73]">
+              {lang === "bn" ? "ZERO → FELLOW ক্যারিয়ার প্ল্যাটফর্ম" : "ZERO → FELLOW ENGINEERING PLATFORM"}
+            </span>
+            <h2 className="text-3xl font-extrabold text-white sm:text-4xl">
+              {lang === "bn"
+                ? `${data.counts.liveRoles}টি ক্যারিয়ার রোল ও ${data.counts.projects}টি গাইডেড প্রজেক্ট`
+                : `${data.counts.liveRoles} Live Career Roles & ${data.counts.projects} Guided Projects`}
+            </h2>
+            <p className="max-w-2xl text-sm text-slate-300">
+              {lang === "bn"
+                ? "একটি গোছানো রোডম্যাপ ধরে C, Rust, Backend, PostgreSQL, DevOps ও System Design শেষ করো।"
+                : "Follow structured tracks from fundamentals to Staff+ systems engineering with real portfolio milestones."}
+            </p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-3">
+            <Link
+              href="/roles"
+              className="inline-flex items-center gap-2 rounded-lg bg-[var(--brand)] px-6 py-3 text-sm font-bold text-[var(--on-brand)] transition hover:bg-[var(--brand-hover)]"
+            >
+              <Briefcase className="h-4 w-4" />
+              <span>{lang === "bn" ? "রোডম্যাপ দেখো" : "Explore Roles"}</span>
+            </Link>
+            <Link
+              href="/courses"
+              className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/20"
+            >
+              <BookOpen className="h-4 w-4" />
+              <span>{lang === "bn" ? "সব কোর্স" : "All Courses"}</span>
+            </Link>
           </div>
         </div>
       </section>
@@ -996,44 +1073,106 @@ export function HomeClient({ data }: { data: HomeViewData }) {
             </div>
           </div>
         </section>
-      </div>
 
-      {/* 7. Signature Dark Navy Lower Promo Band (.adv-section — #1b1a3e) */}
-      <section className="mt-10 w-full bg-[var(--tp-promo-navy)] px-5 py-16 text-white">
-        <div className="mx-auto flex w-full max-w-full flex-col items-center justify-between gap-6 px-4 sm:px-6 lg:px-8 text-center md:flex-row md:text-left">
-          <div className="space-y-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#6fcf73]">
-              {lang === "bn" ? "ZERO → FELLOW ক্যারিয়ার প্ল্যাটফর্ম" : "ZERO → FELLOW ENGINEERING PLATFORM"}
-            </span>
-            <h2 className="text-3xl font-extrabold text-white sm:text-4xl">
-              {lang === "bn"
-                ? `${data.counts.liveRoles}টি ক্যারিয়ার রোল ও ${data.counts.projects}টি গাইডেড প্রজেক্ট`
-                : `${data.counts.liveRoles} Live Career Roles & ${data.counts.projects} Guided Projects`}
-            </h2>
-            <p className="max-w-2xl text-sm text-slate-300">
-              {lang === "bn"
-                ? "একটি গোছানো রোডম্যাপ ধরে C, Rust, Backend, PostgreSQL, DevOps ও System Design শেষ করো।"
-                : "Follow structured tracks from fundamentals to Staff+ systems engineering with real portfolio milestones."}
-            </p>
+        {/* KarmoLabs 3-Pillar Ecosystem Band (Academy · Studio · Mentorship) */}
+        <section className="mx-auto w-full max-w-full px-4 py-12 sm:px-6 lg:px-8">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm sm:p-10">
+            <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border)] pb-6">
+              <div className="space-y-1.5">
+                <span className="inline-block rounded-full bg-[var(--brand)]/12 px-3 py-1 font-mono-code text-[11px] font-bold uppercase tracking-wide text-[var(--brand)]">
+                  KarmoLabs Ecosystem · karmolabs.com
+                </span>
+                <h2 className="text-2xl font-extrabold text-[var(--text)] sm:text-3xl">
+                  {lang === "bn"
+                    ? "শুধু কোর্স নয় — পূর্ণাঙ্গ ইঞ্জিনিয়ারিং প্ল্যাটফর্ম"
+                    : "More Than Courses — A Complete Engineering House"}
+                </h2>
+                <p className="max-w-2xl text-sm text-[var(--text-muted)]">
+                  {lang === "bn"
+                    ? "একই ইন্ডাস্ট্রি স্ট্যান্ডার্ডে শেখা (Academy), সফটওয়্যার তৈরি করা (Studio) এবং ক্যারিয়ার গড়া (Mentorship)।"
+                    : "Consistent industry standards across structured learning (Academy), real software delivery (Studio), and 1:1 guidance (Mentorship)."}
+                </p>
+              </div>
+              <Link
+                href="/playbook"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-4 py-2 text-xs font-bold text-[var(--text)] transition hover:border-[var(--brand)] hover:text-[var(--brand)]"
+              >
+                <BookOpen className="h-3.5 w-3.5 text-[var(--brand)]" />
+                <span>{lang === "bn" ? "ওপেন প্লেবুক পড়ুন" : "Read Open Playbook"}</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+
+            <div className="mt-6 grid gap-5 md:grid-cols-3">
+              <Link
+                href="/courses"
+                className="group flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] p-5 transition hover:border-[var(--brand)]"
+              >
+                <div className="space-y-2">
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--brand)]/12 text-[var(--brand)]">
+                    <BookOpen className="h-4.5 w-4.5" />
+                  </span>
+                  <h3 className="text-base font-bold text-[var(--text)]">
+                    {lang === "bn" ? "১. KarmoLabs Academy" : "1. KarmoLabs Academy"}
+                  </h3>
+                  <p className="text-xs leading-relaxed text-[var(--text-muted)]">
+                    {lang === "bn"
+                      ? "বাংলা ও ইংরেজিতে ৭-লেভেল কোর্স, ইন্টারঅ্যাক্টিভ ভিজ্যুয়ালাইজার ও অ্যান্টি-চিটিং সার্টিফিকেশন এক্সাম।"
+                      : "Bilingual 7-level curriculum, interactive visualizers, and anti-cheat certification exams."}
+                  </p>
+                </div>
+                <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[var(--brand)] group-hover:translate-x-0.5 transition">
+                  {lang === "bn" ? "কোর্স দেখুন" : "Explore Academy"} <ArrowRight className="h-3.5 w-3.5" />
+                </span>
+              </Link>
+
+              <Link
+                href="/services"
+                className="group flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] p-5 transition hover:border-[var(--brand)]"
+              >
+                <div className="space-y-2">
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--brand)]/12 text-[var(--brand)]">
+                    <Wrench className="h-4.5 w-4.5" />
+                  </span>
+                  <h3 className="text-base font-bold text-[var(--text)]">
+                    {lang === "bn" ? "২. KarmoLabs Studio" : "2. KarmoLabs Studio"}
+                  </h3>
+                  <p className="text-xs leading-relaxed text-[var(--text-muted)]">
+                    {lang === "bn"
+                      ? "কাস্টম SaaS (.NET Core, Angular, Next.js), আর্কিটেকচার অডিট ও ক্লায়েন্ট প্রজেক্ট ডেলিভারি।"
+                      : "Custom SaaS (.NET Core, Angular, Next.js), architecture audits, and client delivery."}
+                  </p>
+                </div>
+                <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[var(--brand)] group-hover:translate-x-0.5 transition">
+                  {lang === "bn" ? "প্রজেক্ট সাবমিট করুন" : "Submit a Project"} <ArrowRight className="h-3.5 w-3.5" />
+                </span>
+              </Link>
+
+              <Link
+                href="/mentorship"
+                className="group flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] p-5 transition hover:border-[var(--brand)]"
+              >
+                <div className="space-y-2">
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--brand)]/12 text-[var(--brand)]">
+                    <Users className="h-4.5 w-4.5" />
+                  </span>
+                  <h3 className="text-base font-bold text-[var(--text)]">
+                    {lang === "bn" ? "৩. Mentorship & Talent Loop" : "3. Mentorship & Talent Loop"}
+                  </h3>
+                  <p className="text-xs leading-relaxed text-[var(--text-muted)]">
+                    {lang === "bn"
+                      ? "১:১ লাইভ মেন্টরশিপ, মক ইন্টারভিউ এবং টপ সার্টিফায়েড স্টুডেন্টদের জন্য রিয়েল প্রজেক্টে কাজের সুযোগ।"
+                      : "1:1 mentorship, live mock interviews, and real project paths for top certified learners."}
+                  </p>
+                </div>
+                <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[var(--brand)] group-hover:translate-x-0.5 transition">
+                  {lang === "bn" ? "মেন্টরশিপ দেখুন" : "Join Mentorship"} <ArrowRight className="h-3.5 w-3.5" />
+                </span>
+              </Link>
+            </div>
           </div>
-          <div className="flex shrink-0 flex-wrap gap-3">
-            <Link
-              href="/roles"
-              className="inline-flex items-center gap-2 rounded-lg bg-[var(--brand)] px-6 py-3 text-sm font-bold text-[var(--on-brand)] transition hover:bg-[var(--brand-hover)]"
-            >
-              <Briefcase className="h-4 w-4" />
-              <span>{lang === "bn" ? "রোডম্যাপ দেখো" : "Explore Roles"}</span>
-            </Link>
-            <Link
-              href="/courses"
-              className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/20"
-            >
-              <BookOpen className="h-4 w-4" />
-              <span>{lang === "bn" ? "সব কোর্স" : "All Courses"}</span>
-            </Link>
-          </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </div>
   );
 }

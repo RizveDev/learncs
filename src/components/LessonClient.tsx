@@ -41,6 +41,8 @@ import {
   PrimerBox,
   TrapsSection,
 } from "./DeepChapterSections";
+import { RightRailBanners } from "./RightRailBanners";
+import { SocraticCoach } from "./SocraticCoach";
 
 const READER_SCALES = [0.95, 1, 1.1, 1.2] as const;
 
@@ -872,7 +874,22 @@ export function LessonClient({
         </nav>
       </article>
 
-      <OnThisPageToc hasDeep={Boolean(deep)} codeMode={lesson.codeMode} />
+      <div className="sticky top-[78px] hidden w-56 shrink-0 self-start xl:flex xl:flex-col gap-6 max-h-[calc(100vh-92px)] overflow-y-auto sidebar-flat-scroll pb-6">
+        <div className="[&>aside]:static [&>aside]:w-full">
+          <OnThisPageToc hasDeep={Boolean(deep)} codeMode={lesson.codeMode} />
+        </div>
+        <RightRailBanners
+          courseSlug={ctx?.course.slug}
+          compact
+          placement="lesson_right_rail"
+        />
+      </div>
+
+      <SocraticCoach
+        contextType="lesson"
+        contextTitle={lesson.title[lang]}
+        contextSummary={lesson.summary[lang]}
+      />
     </div>
   );
 }
