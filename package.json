@@ -1,8 +1,8 @@
 {
-  "name": "learncs-platform",
+  "name": "karmolabs-platform",
   "version": "1.0.0",
   "private": true,
-  "description": "Bilingual (Bangla + English) interactive Systems Engineering learning platform with step-by-step visualizers and C / Rust / C# comparisons.",
+  "description": "KarmoLabs (karmolabs.com) — Bilingual (Bangla + English) Engineering Academy, Software Solutions Studio & Verified Mentorship platform.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
