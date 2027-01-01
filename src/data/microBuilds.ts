@@ -1772,6 +1772,225 @@ export const MICRO_BUILDS: MicroBuildSpec[] = [
     variations: [{ title: { bn: "Convex Hull", en: "Monotone Chain" }, twist: { bn: "Andrew's hull লিখে পেরিমিটার বের করো।", en: "Verify outer hull vertices." } }],
     verificationChecklist: [{ bn: "৩টি মডিউলের এজ-কেস টেস্ট পাস।", en: "All 3 classics verified." }],
   },
+  {
+    id: "mb-fe-ang-queue",
+    slug: "angular-signal-order-queue",
+    track: "js",
+    courseSlug: "angular-enterprise-fullstack",
+    estimatedMinutes: 30,
+    level: "Boring Starter",
+    title: { bn: "Angular Standalone Order Queue (`@for` + Signals)", en: "Angular Signal Order Queue" },
+    boringGoal: {
+      bn: "খালি Standalone কম্পোনেন্টে `signal`, `computed`, `@for (track row.id)` ও রো-ভিত্তিক `<input>` নোট বানিয়ে `track $index` বাগ নিজেই দেখে ফিক্স করো।",
+      en: "Build a zoneless standalone order queue with prepend, delete, live search, and per-row notes to internalize `track row.id` and immutable updates.",
+    },
+    constraints: [
+      { bn: "`NgModule` ও `zone.js` ব্যবহার করবে না।", en: "Zero `NgModule` and zoneless change detection only." },
+      { bn: "প্রতি রো-তে একটি আন-সাবমিটেড `<input>` নোট থাকবে।", en: "Each row holds an editable inline note input." },
+    ],
+    stuckScenarios: [
+      { bn: "`track $index` দিলে উপরে নতুন অর্ডার আসতেই নোট ভুল রো-তে চলে যায়!", en: "`track $index` scrambles typed notes on prepend." },
+      { bn: "`orders().push(...)` দিলে UI আপডেটই হয় না!", en: "In-place array `.push()` never fires Signal subscribers." },
+    ],
+    aiTeacherPrompt: {
+      bn: "I am building a zoneless Angular order queue with signals. Do NOT write code. Ask me 2 questions about why tracking by $index corrupts editable rows.",
+      en: "I am building a zoneless Angular order queue with signals. Do NOT write code. Ask me 2 questions about why tracking by $index corrupts editable rows.",
+    },
+    variations: [
+      { title: { bn: "Computed Badge", en: "Zero-Safe Badge" }, twist: { bn: "`0` আইটেম হলেও ব্যাজটি যেন লুকিয়ে না যায় (`!== null`)।", en: "Render `0` count cleanly inside `@if`." } },
+      { title: { bn: "`@empty` Reset", en: "Empty Reset UX" }, twist: { bn: "সার্চ ফাঁকা হলে 'Clear Search' বাটন দেখাও।", en: "Add filter reset inside `@empty`." } },
+    ],
+    verificationChecklist: [
+      { bn: "নতুন অর্ডার উপরে এলেও টাইপ করা নোট সঠিক আইটেমেই থাকে।", en: "Notes stay pinned to the right `row.id` on prepend/delete." },
+      { bn: "মোট সংখ্যা ও টোটাল `computed()` দিয়ে চলে।", en: "Totals derived purely via `computed()`." },
+    ],
+  },
+  {
+    id: "mb-fe-ang-bff-bridge",
+    slug: "angular-rfc9457-bff-bridge",
+    track: "backend",
+    courseSlug: "angular-enterprise-fullstack",
+    estimatedMinutes: 35,
+    level: "Core Rep",
+    title: { bn: "Angular RFC 9457 Mapper + `HttpTestingController`", en: "Angular ProblemDetails & HTTP Test" },
+    boringGoal: {
+      bn: ".NET `ProblemDetails` JSON পার্স করে Reactive Form-এ ফিল্ড এরর ও নিরাপদ `traceId` দেখাও এবং `httpMock.verify()` দিয়ে টেস্ট করো।",
+      en: "Connect a typed Reactive Form to RFC 9457 errors, guard submit with `exhaustMap`, and verify zero stray requests with `HttpTestingController`.",
+    },
+    constraints: [
+      { bn: "`localStorage`-এ কোনো টোকেন রাখবে না।", en: "Zero tokens stored in `localStorage`." },
+      { bn: "সব টেস্টের `afterEach`-এ `httpMock.verify()` থাকবে।", en: "Include `httpMock.verify()` in every test teardown." },
+    ],
+    stuckScenarios: [
+      { bn: "PascalCase `.NET` ফিল্ড (`Qty`) আর camelCase কন্ট্রোল (`qty`) ম্যাচ করে না।", en: "Case mismatch drops backend field errors." },
+      { bn: "outer `catchError` দিলে ১টি 500 এররের পর সাবমিট বাটন চিরতরে মরে যায়।", en: "Outer `catchError` kills the submit stream after one failure." },
+    ],
+    aiTeacherPrompt: {
+      bn: "Challenge my Angular exhaustMap submit handler. Ask me what happens if a 500 error escapes outside the inner observable.",
+      en: "Challenge my Angular exhaustMap submit handler. Ask me what happens if a 500 error escapes outside the inner observable.",
+    },
+    variations: [
+      { title: { bn: "Double Click", en: "2× Click Test" }, twist: { bn: "১ ক্লিকের পর ২য় ক্লিক উপেক্ষিত হয়েছে `httpMock` দিয়ে প্রমাণ করো।", en: "Prove only 1 POST fires under rapid double-click." } },
+    ],
+    verificationChecklist: [
+      { bn: "400 এরর সরাসরি ফিল্ডের নিচে দেখা যায় ও 500-এ শুধু `traceId`।", en: "Clean 400 field errors + safe 500 `traceId`." },
+    ],
+  },
+  {
+    id: "mb-fe-nx-boundary",
+    slug: "nextjs-rsc-leaf-refactor",
+    track: "js",
+    courseSlug: "react-nextjs-fullstack",
+    estimatedMinutes: 25,
+    level: "Boring Starter",
+    title: { bn: "Next.js Leaf `'use client'` + Async `params`", en: "Next.js RSC Boundary Refactor" },
+    boringGoal: {
+      bn: "একটি মোটা `'use client'` পেজ ভেঙে সার্ভার পেজ + `children` স্লট + `Promise.all` + `<Suspense>` স্ট্রিমিং বানিয়ে ফার্স্ট-লোড JS কমাও।",
+      en: "Shrink client JS by converting a client page into an async RSC shell wrapping a tiny leaf via `children` and streaming slow data with `<Suspense>`.",
+    },
+    constraints: [
+      { bn: "`params` ও `searchParams` অবশ্যই `await` করবে।", en: "Await `params` and `searchParams` explicitly." },
+      { bn: "Client Component-এ কোনো raw DB/secret ফিল্ড পাস করবে না।", en: "Project clean minimal DTO props across boundary." },
+    ],
+    stuckScenarios: [
+      { bn: "`try/catch`-এ `notFound()` আটকে গেলে 404 কাজ করে না।", en: "Swallowing `notFound()` breaks real HTTP 404 status." },
+      { bn: "`await` যদি `<Suspense>`-এর বাইরে থাকে তবে fallback দেখায়ই না।", en: "Awaiting too high blocks progressive streaming." },
+    ],
+    aiTeacherPrompt: {
+      bn: "I refactored a Next.js page to use Server Components and Suspense. Ask me 2 tricky questions about Flight payload leaks and soft-404 status codes.",
+      en: "I refactored a Next.js page to use Server Components and Suspense. Ask me 2 tricky questions about Flight payload leaks and soft-404 status codes.",
+    },
+    variations: [
+      { title: { bn: "`server-only` Gate", en: "Add `server-only`" }, twist: { bn: "DAL ফাইলে `import 'server-only'` বসিয়ে ক্লায়েন্ট ইমপোর্ট টেস্ট করো।", en: "Prove client import fails at build time." } },
+    ],
+    verificationChecklist: [
+      { bn: "`next build` সফল এবং View Source-এ কোনো প্রাইভেট ফিল্ড নেই।", en: "Clean build & zero leaked fields in Flight payload." },
+    ],
+  },
+  {
+    id: "mb-fe-nx-action",
+    slug: "nextjs-zero-trust-action-bff",
+    track: "backend",
+    courseSlug: "react-nextjs-fullstack",
+    estimatedMinutes: 35,
+    level: "Core Rep",
+    title: { bn: "Next.js Hardened Server Action + `proxy.ts` BFF", en: "Hardened Server Action & `proxy.ts`" },
+    boringGoal: {
+      bn: "Zod + `requireSession()` + `useActionState` + `updateTag` দিয়ে জিরো-ট্রাস্ট ফর্ম এবং স্ট্রিপড-হেডার BFF রুট বানাও।",
+      en: "Build a zero-trust Server Action with Zod validation and `updateTag`, paired with a thin `proxy.ts` injecting CSP nonce and `x-request-id`.",
+    },
+    constraints: [
+      { bn: "ক্লায়েন্ট থেকে `price` বা `userId` গ্রহণ করবে না।", en: "Never trust hidden `price` or `userId` inputs." },
+      { bn: "ভ্যালিডেশন এররে `throw` না করে `{ ok: false, fieldErrors }` রিটার্ন করো।", en: "Return structured validation errors as data." },
+    ],
+    stuckScenarios: [
+      { bn: "ব্রাউজার থেকে পাঠানো `X-Tenant-Id` strip না করলে হেডার স্পুফিং সম্ভব!", en: "Forwarding raw headers enables tenant spoofing." },
+      { bn: "`proxy.ts` ম্যাচারে `_next/static` বাদ না দিলে CPU বেড়ে যায়।", en: "Missing matcher exclusions runs proxy on every asset." },
+    ],
+    aiTeacherPrompt: {
+      bn: "Audit my Next.js Server Action and proxy.ts design. Do NOT write code. Ask 3 attacker questions to try to bypass my authorization or spoof tenant headers.",
+      en: "Audit my Next.js Server Action and proxy.ts design. Do NOT write code. Ask 3 attacker questions to try to bypass my authorization or spoof tenant headers.",
+    },
+    variations: [
+      { title: { bn: "Webhook SWR", en: "HMAC Revalidate" }, twist: { bn: "HMAC-সুরক্ষিত `/api/revalidate` রুট যোগ করে `revalidateTag(tag, 'max')` চালাও।", en: "Add signed webhook using 2-arg `revalidateTag`." } },
+    ],
+    verificationChecklist: [
+      { bn: "অবৈধ ইনপুটে ফর্ম রিসেট না হয়ে ইনলাইন এরর দেখায়।", en: "Inline validation preserves typed user input." },
+      { bn: "`curl` স্পুফড হেডার দিয়েও ডেটা অ্যাক্সেস ব্লক হয়।", en: "Direct spoofed calls safely denied." },
+    ],
+  },
+  {
+    id: "mb-ru-alphabet-signs",
+    slug: "russian-33-letters-street-signs",
+    track: "js",
+    courseSlug: "russian-language",
+    estimatedMinutes: 20,
+    level: "Boring Starter",
+    title: { bn: "২০ মিনিটে ৩৩ অক্ষর ও ১০টি মস্কো সাইনবোর্ড পড়া", en: "Decode 33 Cyrillic Letters & 10 Moscow Signs" },
+    boringGoal: {
+      bn: "কাগজে-কলমে ৭টি ছদ্মবেশী অক্ষর (`В, Е, Н, Р, С, У, Х`) ও ১০টি আসল রাশিয়ান সাইনবোর্ড বাংলা উচ্চারণসহ লিখে আজই সিরিলিকের ভয় কাটাও।",
+      en: "Eliminate Cyrillic hesitation in 20 minutes by hand-decoding the 7 False Friends and 10 real street signs.",
+    },
+    constraints: [
+      { bn: "ট্রান্সলেটর ছাড়াই শুধু বর্ণমালা দেখে ১০টি শব্দ পড়বে।", en: "Decode all 10 signs without a translator app." },
+      { bn: "প্রতিটি শব্দ জোরে জোরে ৩ বার উচ্চারণ করবে।", en: "Speak every decoded word aloud 3 times." },
+    ],
+    stuckScenarios: [
+      { bn: "`ВХОД` কে 'বক্সড' বা `РЕСТОРАН` কে 'পেস্তোপাহ' পড়া।", en: "Misreading `В`, `Р`, `Н`, `С`, `Х` as Latin letters." },
+      { bn: "`молоко́` কে 'মোলোকো' পড়া (`Аканье` ভুলে যাওয়া)।", en: "Forgetting unstressed `о` reduces to 'a'." },
+    ],
+    aiTeacherPrompt: {
+      bn: "Quiz me on 5 real Russian street signs in Cyrillic one by one (without giving answers first). Correct my Bengali pronunciation gently.",
+      en: "Quiz me on 5 real Russian street signs in Cyrillic one by one (without giving answers first). Correct my pronunciation gently.",
+    },
+    variations: [
+      { title: { bn: "নিজের নাম", en: "Write Your Name" }, twist: { bn: "নিজের নাম, শহর ও পেশা সিরিলিক অক্ষরে খাতায় লেখো।", en: "Transliterate your name and city into Cyrillic." } },
+    ],
+    verificationChecklist: [
+      { bn: "`ВХОД`, `ВЫХОД`, `АПТЕКА`, `МЕТРО`, `ВОКЗАЛ` এক পলকে পড়তে পারো।", en: "Read 5 core signs under 2 seconds each." },
+    ],
+  },
+  {
+    id: "mb-ru-self-intro-cases",
+    slug: "russian-60sec-intro-6cases",
+    track: "js",
+    courseSlug: "russian-language",
+    estimatedMinutes: 25,
+    level: "Core Rep",
+    title: { bn: "১-মিনিটের রাশিয়ান পরিচয় + ৬-কেস শিট", en: "60-Second Self-Intro & 6-Case Sheet" },
+    boringGoal: {
+      bn: "নিজের নাম, দেশ, বয়স (`Мне ... лет`), পেশা (`рабо́таю ...-ом`), কোথায় থাকো ও কোথায় যাচ্ছো — সব ৬ কেস মিলিয়ে ১ মিনিটের স্পিচ তৈরি করো।",
+      en: "Combine all 6 Russian cases into a natural 60-second personal bio you can actually deliver on arrival.",
+    },
+    constraints: [
+      { bn: "৬টি কেসের প্রতিটি অন্তত ১ বার করে ব্যবহার করবে।", en: "Use every one of the 6 cases at least once." },
+      { bn: "নিজের ফোনে রেকর্ড করে `Аканье` ও স্ট্রেস শুনবে।", en: "Record a 60s voice memo and self-check stress." },
+    ],
+    stuckScenarios: [
+      { bn: "বয়সে `Я 25` বলে ফেলা (`Мне 25 лет` না বলে)।", en: "Saying `Я` instead of Dative `Мне` for age." },
+      { bn: "`нет`-এর পর Nominative রাখা।", en: "Forgetting Genitive after `нет`." },
+    ],
+    aiTeacherPrompt: {
+      bn: "I will send my 6-sentence Russian self-introduction. Check only my gender, case endings, and verb tense, and explain mistakes in simple Bengali.",
+      en: "I will send my 6-sentence Russian self-introduction. Check only my gender, case endings, and verb tense, and explain mistakes simply.",
+    },
+    variations: [
+      { title: { bn: "অতীত ও ভবিষ্যৎ", en: "3-Tense Twist" }, twist: { bn: "গতকাল কী করেছ ও রাশিয়ায় কী করবে যোগ করো।", en: "Add past `-л/-ла` and future sentences." } },
+    ],
+    verificationChecklist: [
+      { bn: "না দেখে ১ মিনিট একটানা নিজের পরিচয় বলতে পারো।", en: "Deliver the 60s bio cold without reading notes." },
+    ],
+  },
+  {
+    id: "mb-ru-arrival-roleplay",
+    slug: "russian-airport-metro-cafe-roleplay",
+    track: "js",
+    courseSlug: "russian-language",
+    estimatedMinutes: 30,
+    level: "Twist Rep",
+    title: { bn: "রাশিয়া এয়ারপোর্ট → মেট্রো → ক্যাফে রোলপ্লে", en: "Airport → Metro → Cafe Roleplay" },
+    boringGoal: {
+      bn: "পাসপোর্ট কন্ট্রোল, ট্রয়কা কার্ড, সিম কার্ড, হালাল/খাবার ফিল্টার (`Я не ем свини́ну`) ও কার্ড পেমেন্ট — বাস্তব ৪ দৃশ্য মুখে বলার অনুশীলন।",
+      en: "Rehearse the exact 4 arrival scenes so your first 24 hours in Russia feel effortless.",
+    },
+    constraints: [
+      { bn: "সব দৃশ্যে বিনয়ী `Вы` ও `Пожа́луйста` ব্যবহার করবে।", en: "Use polite `Вы` and `Мо́жно ..., пожа́луйста?` throughout." },
+      { bn: "Aspect (`сде́лаю` vs `бу́ду де́лать`) ও `Вы выхо́дите?` যুক্ত করো।", en: "Include `Вы выхо́дите?` and a polite `Я бы хоте́л`." },
+    ],
+    stuckScenarios: [
+      { bn: "ক্যাশিয়ার দ্রুত `Паке́т ну́жен? Ка́ртой и́ли нали́чными?` বললে থতমত খাওয়া।", en: "Freezing at rapid supermarket checkout questions." },
+    ],
+    aiTeacherPrompt: {
+      bn: "Act as a Moscow airport officer, then a Troika metro cashier, then a cafe waiter. Speak simple Russian one turn at a time and help me in Bengali if I get stuck.",
+      en: "Act as a Moscow airport officer, then a Troika metro cashier, then a cafe waiter. Speak simple Russian one turn at a time.",
+    },
+    variations: [
+      { title: { bn: "বাসা ও ডাক্তার", en: "Flat & Clinic Scene" }, twist: { bn: "বাসা ভাড়া (`коммуна́льные услу́ги`) ও ফার্মেসি দৃশ্য যোগ করো।", en: "Add rental and pharmacy dialogue turns." } },
+    ],
+    verificationChecklist: [
+      { bn: "সব ৪ দৃশ্যে ইংরেজি ছাড়াই উত্তর দিতে পারো।", en: "Complete all 4 scenes purely in Russian." },
+    ],
+  },
 ];
 
 export function getMicroBuildsForCourse(courseSlug: string): MicroBuildSpec[] {

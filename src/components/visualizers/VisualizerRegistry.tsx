@@ -156,6 +156,10 @@ const VISUALIZERS: Record<VisualizerId, React.ComponentType> = {
     () => import("./DeployRolloutStrategiesViz"),
     "DeployRolloutStrategiesViz"
   ),
+  "russian-cyrillic-cases": lazyVisualizer(
+    () => import("./RussianCyrillicCasesViz"),
+    "RussianCyrillicCasesViz"
+  ),
 };
 
 export function VisualizerRegistry({ id }: { id: VisualizerId }) {

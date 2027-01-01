@@ -147,6 +147,7 @@ export const COURSES: CourseDef[] = [
       CSHARP_LEGACY_TIER_MAP,
     ),
     relatedProjectSlugs: [
+      "dotnet-modular-monolith-angular-nextjs",
       "gateway-rate-limiter",
       "deadlock-free-worker-pool",
       "mini-kv-wal-engine",

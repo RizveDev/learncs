@@ -849,7 +849,7 @@ export function CourseOverviewClient({ course }: CourseOverviewClientProps) {
             {relatedProjects.map((project) => (
               <Link
                 key={project.slug}
-                href="/projects"
+                href={`/projects/${project.slug}`}
                 className="group flex h-full flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 transition hover:border-violet-500/60"
               >
                 <div className="space-y-2.5">

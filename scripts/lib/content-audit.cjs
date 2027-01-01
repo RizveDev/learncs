@@ -237,7 +237,7 @@ function runAudit(options = {}) {
     }
 
     const requiredCodeLangs =
-      lesson.codeMode === "polyglot-backend"
+      lesson.codeMode === "polyglot-backend" || lesson.codeMode === "russian-lang"
         ? ["python", "go", "typescript"]
         : lesson.codeMode === "devops-sre"
           ? ["bash", "yaml", "hcl"]

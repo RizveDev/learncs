@@ -23,6 +23,7 @@ export const EXTRA_COURSE_GROUPS: { id: CourseGroup; label: BiText }[] = [
   { id: "ai-data", label: { bn: "AI, ML ও ডেটা", en: "AI, ML & Data" } },
   { id: "specialized", label: { bn: "গেম, গ্রাফিক্স ও Web3", en: "Game, Graphics & Web3" } },
   { id: "product-leadership", label: { bn: "প্রোডাক্ট, ডিজাইন ও লিডারশিপ", en: "Product, Design & Leadership" } },
+  { id: "world-languages", label: { bn: "বিশ্ব ভাষা ও কমিউনিকেশন", en: "World Languages" } },
 ];
 
 export const CATALOG_BLUEPRINT_COURSES: CourseDef[] = [
@@ -70,37 +71,84 @@ export const CATALOG_BLUEPRINT_COURSES: CourseDef[] = [
   {
     slug: "react-nextjs-fullstack",
     group: "web-mobile",
-    level: "Intermediate",
+    level: "Zero → Top 1%",
     accent: "blue",
-    contentStatus: "blueprint",
+    contentStatus: "complete",
     waveNumber: 1,
-    nativeStack: ["React", "Next.js", "TypeScript", "TanStack Query", "PostgreSQL", "Zod"],
+    nativeStack: ["React 19", "Next.js 16", "TypeScript", "Zod", "RSC", "Playwright", ".NET BFF"],
     title: { bn: "React, Next.js ও ফুল-স্ট্যাক ওয়েব অ্যাপ", en: "React, Next.js & Full-Stack Web" },
     shortTitle: "React & Next.js",
     tagline: {
-      bn: "RSC, SSR/ISR, ক্যাশিং, অথেনটিকেশন, ফর্ম ও প্রোডাকশন ফুল-স্ট্যাক আর্কিটেকচার।",
-      en: "Ship production full-stack apps with React, Next.js App Router, RSC, caching, auth & SQL.",
+      bn: "App Router, RSC vs `'use client'`, `\"use cache\"`, Server Actions, `proxy.ts` ও .NET Core Native BFF — Zero থেকে Production পর্যন্ত।",
+      en: "Complete 7-level Next.js 15/16 mastery: App Router, RSC boundaries, explicit `use cache`, hardened Server Actions, `proxy.ts`, .NET BFF & CWV.",
     },
     description: {
-      bn: "আধুনিক React ও Next.js ব্যবহার করে সার্ভার-সাইড রেন্ডারিং, রিয়েল-টাইম UI, স্টেট আর্কিটেকচার, সেশন/OAuth অথেনটিকেশন এবং এন্ড-টু-এন্ড ফুল-স্ট্যাক অ্যাপ্লিকেশন তৈরি।",
-      en: "Build modern full-stack products with React Server Components, App Router caching, mutations, auth, database modeling, and automated E2E tests.",
+      bn: "আধুনিক Next.js 15/16 ও React 19 দিয়ে শূন্য (L0–L1) থেকে প্রোডাকশন ওয়ার-রুম (L8–L9+) পর্যন্ত পূর্ণাঙ্গ সিলেবাস — async `params`/`cookies()`, Streaming Suspense, `cacheComponents`/`updateTag`, জিরো-ট্রাস্ট Server Actions, `proxy.ts` CSP nonces, ASP.NET Core Modular Monolith BFF ইন্টিগ্রেশন এবং Core Web Vitals টিউনিংসহ।",
+      en: "A complete 7-level bilingual curriculum covering Next.js 15/16 App Router, RSC leaf boundaries, zero-waterfall Suspense streaming, explicit `use cache` + `updateTag`, zero-trust Server Actions, `proxy.ts` CSP nonces, ASP.NET Core BFF integration, Turbopack, and Core Web Vitals war-room drills.",
     },
     outcomes: [
-      { bn: "RSC, SSR, SSG ও ISR-এর সঠিক ট্রেড-অফ নির্ধারণ", en: "Choose rightly between RSC, SSR, SSG & ISR" },
-      { bn: "সিকিউর অথেনটিকেশন, ভ্যালিডেশন ও রিয়ায়েবল মিউটেশন", en: "Implement auth, validation & resilient mutations" },
+      { bn: "App Router Route Groups, `error.tsx`/`not-found.tsx` ও async `params`/`cookies()` আয়ত্ত করা", en: "Structure nested App Router layouts, safe error boundaries & async request APIs" },
+      { bn: "RSC Flight লিক ঠেকিয়ে `Promise.all` + `<Suspense>` স্ট্রিমিং ও `\"use cache\"`/`updateTag` বাস্তবায়ন", en: "Eliminate waterfalls & prevent cross-tenant leaks with explicit `use cache`" },
+      { bn: "জিরো-ট্রাস্ট Server Actions, `proxy.ts` CSP nonces এবং .NET Core Native BFF প্রোডাকশনে চালানো", en: "Ship zero-trust Server Actions, `proxy.ts` & `.NET` `HttpOnly`-cookie BFF flows" },
     ],
     prerequisites: { bn: "HTML/CSS, JavaScript ও TypeScript বেসিক।", en: "HTML/CSS, JavaScript & TypeScript basics." },
     modules: [
-      mod("rn-m1", 1, "REACT", { bn: "React আর্কিটেকচার ও স্টেট", en: "React Architecture & State" }, { bn: "হুকস, রেন্ডারিং ও প্যাটার্ন", en: "Hooks, rendering & patterns" }, [
-        pl("React Reconciliation ও Re-Render Control", "Reconciliation & Render Optimization", "স্টেট কোলোকেশন ও মেমোয়াইজেশন।", "State colocation & avoiding wasted renders."),
-        pl("TanStack Query, Optimistic UI ও Forms", "Server State, Optimistic UI & Zod", "রেসিলিয়েন্ট ডেটা ফেচিং ও ভ্যালিডেশন।", "Robust client-server sync & validation."),
+      mod("rn-m1", 1, "L0–L2", { bn: "App Router, RSC ও Streaming", en: "App Router, RSC & Streaming" }, { bn: "লেআউট, ক্লায়েন্ট বাউন্ডারি ও ওয়াটারফল ফিক্স", en: "Layouts, client leaves & streaming" }, [], [
+        "nextjs-app-router-setup-layouts",
+        "nextjs-rsc-client-boundaries-async-apis",
+        "nextjs-streaming-suspense-waterfalls",
       ]),
-      mod("rn-m2", 2, "NEXT", { bn: "Next.js App Router ও ক্যাশিং", en: "Next.js App Router & Caching" }, { bn: "সার্ভার ও ক্লায়েন্ট বাউন্ডারি", en: "Server/client boundaries" }, [
-        pl("Server Components, Streaming ও Suspense", "RSC, Streaming & Suspense", "শূন্য-ওয়াটারফল লেআউট ও ডেটা লোডিং।", "Eliminate waterfalls with streaming."),
-        pl("Caching, Revalidation ও Edge Delivery", "Caching, Revalidation & Edge", "হাইব্রিড স্ট্যাটিক + ডায়নামিক স্কেলিং।", "Tag-based invalidation & CDN caching."),
-      ], ["sysdesign-scale-zero-to-millions"]),
+      mod("rn-m2", 2, "L4–L6", { bn: "Caching, Server Actions ও BFF", en: "Caching, Server Actions & BFF" }, { bn: "`use cache`, Zod, `proxy.ts` ও .NET ইন্টিগ্রেশন", en: "Explicit caching, security & .NET BFF" }, [], [
+        "nextjs-caching-use-cache-revalidatetag",
+        "nextjs-server-actions-validation-security",
+        "nextjs-proxy-bff-dotnet-integration",
+      ]),
+      mod("rn-m3", 3, "L8–L9+", { bn: "Turbopack, CWV ও War-Room", en: "Turbopack, CWV & War-Room" }, { bn: "LCP/INP/CLS, Standalone Docker ও Playwright E2E", en: "CWV tuning, Docker & E2E smoke tests" }, [], [
+        "nextjs-testing-turbopack-cwv-warroom",
+      ]),
     ],
-    relatedProjectSlugs: ["realtime-kanban-nextjs", "design-system-monorepo"],
+    relatedProjectSlugs: ["dotnet-modular-monolith-angular-nextjs", "realtime-kanban-nextjs", "design-system-monorepo"],
+  },
+  {
+    slug: "angular-enterprise-fullstack",
+    group: "web-mobile",
+    level: "Zero → Top 1%",
+    accent: "rose",
+    contentStatus: "complete",
+    waveNumber: 1,
+    nativeStack: ["Angular 19+", "Signals", "Zoneless", "RxJS", "TypeScript", "Playwright", "YARP BFF"],
+    title: { bn: "Angular এন্টারপ্রাইজ ও .NET BFF ফুল-স্ট্যাক", en: "Angular Enterprise & .NET BFF" },
+    shortTitle: "Angular",
+    tagline: {
+      bn: "Standalone, Signals/Zoneless, `httpResource`, `@defer`/Incremental Hydration ও .NET Core Modular Monolith + YARP BFF।",
+      en: "Complete 7-level modern Angular mastery: Standalone, Signals/Zoneless, `httpResource`, `@defer` hydration & `.NET` YARP BFF.",
+    },
+    description: {
+      bn: "আধুনিক Angular (L0–L1 → L8–L9+)-এর পূর্ণাঙ্গ বাংলা+ইংরেজি ট্র্যাক — `NgModule`-মুক্ত Standalone ও `@for (track)` থেকে শুরু করে Signals/Zoneless, `inject()` DI, Typed Reactive Forms, `HttpInterceptorFn`/`httpResource`/RxJS রেস-গার্ড, Incremental Hydration, Feature-Slice + ASP.NET Core YARP BFF এবং `HttpTestingController` + Bundle Budgets ওয়ার-রুম পর্যন্ত।",
+      en: "Zero-to-Principal modern Angular engineering tailored for enterprise `.NET` teams: Standalone bootstrap, Signals & Zoneless CD, hierarchical DI, typed Reactive Forms, `httpResource` & RxJS race prevention, `@defer` Incremental Hydration, Feature-Slice + YARP BFF (`HttpOnly` cookies, RFC 9457), and CI bundle/testing war-rooms.",
+    },
+    outcomes: [
+      { bn: "Standalone, `@if`/`@for (track)`, Signals ও Zoneless দিয়ে সুপার-ফাস্ট UI তৈরি", en: "Build fast zoneless UIs with Standalone components, control flow & Signals" },
+      { bn: "`httpResource`, `HttpInterceptorFn`, `exhaustMap` ও `@defer`/SSR দিয়ে প্রোডাকশন বাগ নির্মূল", en: "Eliminate race conditions, SSR crashes & dead clicks with `httpResource` and `@defer`" },
+      { bn: "Feature-Slice Angular + ASP.NET Core Modular Monolith/VSA + YARP BFF নিরাপদে যুক্ত করা", en: "Pair feature-sliced Angular with `.NET` Modular Monolith & YARP BFF (`HttpOnly` cookies)" },
+    ],
+    prerequisites: { bn: "HTML/CSS, JavaScript ও TypeScript বেসিক।", en: "HTML/CSS, JavaScript & TypeScript basics." },
+    modules: [
+      mod("ng-m1", 1, "L0–L3", { bn: "Standalone, Signals ও DI/Forms", en: "Standalone, Signals & DI/Forms" }, { bn: "মডার্ন Angular ফাউন্ডেশন ও Zoneless", en: "Control flow, zoneless & typed forms" }, [], [
+        "angular-setup-standalone-control-flow",
+        "angular-signals-reactivity-zoneless",
+        "angular-di-routing-reactive-forms",
+      ]),
+      mod("ng-m2", 2, "L4–L7", { bn: "HTTP/RxJS, SSR ও .NET YARP BFF", en: "HTTP/RxJS, SSR & .NET YARP BFF" }, { bn: "`httpResource`, `@defer` ও এন্টারপ্রাইজ বাউন্ডারি", en: "Interceptors, hydration & BFF security" }, [], [
+        "angular-httpclient-rxjs-httpresource",
+        "angular-defer-ssr-incremental-hydration",
+        "angular-modular-architecture-dotnet-bff",
+      ]),
+      mod("ng-m3", 3, "L8–L9+", { bn: "Testing, Budgets ও War-Room", en: "Testing, Budgets & War-Room" }, { bn: "`HttpTestingController`, লিক ও চাঙ্ক স্কিউ", en: "Zoneless testing, budgets & ops" }, [], [
+        "angular-testing-perf-production-warroom",
+      ]),
+    ],
+    relatedProjectSlugs: ["dotnet-modular-monolith-angular-nextjs", "design-system-monorepo"],
   },
   {
     slug: "backend-engineering-polyglot",
@@ -620,5 +668,59 @@ export const CATALOG_BLUEPRINT_COURSES: CourseDef[] = [
       "devrel-dx-demo-kit",
       "technical-seo-audit-kit",
     ],
+  },
+  {
+    slug: "russian-language",
+    group: "world-languages",
+    level: "Zero → Top 1%",
+    accent: "rose",
+    contentStatus: "complete",
+    waveNumber: 1,
+    nativeStack: ["33 Cyrillic", "Akanie", "6 Cases", "3 Tenses", "Aspect", "Verbs of Motion", "TORFL A1–C2"],
+    title: {
+      bn: "রাশিয়ান ভাষা কমপ্লিট বই (শূন্য থেকে প্রো · বাংলা ব্যাখ্যাসহ)",
+      en: "Complete Russian Language (Zero → Pro C1/C2)",
+    },
+    shortTitle: "Russian (Русский)",
+    tagline: {
+      bn: "শুধু বাংলা পড়তে জানলেই ৩৩ বর্ণমালা → শব্দ গঠন → ব্যাকরণ ও ৬ কারক → রাশিয়া সারভাইভাল → প্রো (TORFL A1–C2)!",
+      en: "From 33 Cyrillic letters & word building to 6 cases, 3 tenses, Russia survival scripts, Aspect, Motion & Pro C1/C2 fluency.",
+    },
+    description: {
+      bn: "রাশিয়া যাত্রা ও প্রো-লেভেল দক্ষতার জন্য একদম শূন্য থেকে বাংলা বইয়ের মতো ধাপে ধাপে সাজানো পূর্ণাঙ্গ রাশিয়ান কোর্স — ৩৩ অক্ষরের ইন্টারঅ্যাক্টিভ অডিও ল্যাব, ছদ্মবেশী অক্ষর, `Аканье` উচ্চারণ, শব্দ-লিঙ্গ, SVO বাক্য গঠন, ৩ কাল, বাংলা বিভক্তির সাথে মিলিয়ে ৬টি কারক, এয়ারপোর্ট-মেট্রো-ক্যাফে-হাসপাতাল সংলাপ, Verb Aspect, Verbs of Motion এবং B2–C2 প্রফেশনাল সাবলীলতা!",
+      en: "A textbook-clear bilingual Russian mastery course designed so anyone who reads Bengali can go from zero to Pro (TORFL A1–C2): interactive 33-letter audio lab, syllable building & stress (`akanie`), gender & numbers, English-style sentence formulas, all 3 tenses, all 6 cases, real Russia survival dialogues, Verb Aspect, Verbs of Motion, and B2–C2 workplace fluency.",
+    },
+    outcomes: [
+      { bn: "১ দিনেই ৩৩টি সিরিলিক অক্ষর, ৭ ছদ্মবেশী অক্ষর ও `Аканье` উচ্চারণ শিখে মস্কোর সাইনবোর্ড পড়া", en: "Decode all 33 Cyrillic letters, vowel reduction (`akanie`), and Moscow street signs from day one" },
+      { bn: "ইংরেজি ব্যাকরণের মতো পরিষ্কার ফর্মুলায় লিঙ্গ, সংখ্যা, SVO বাক্য, ৩ কাল ও ৬টি কারক আয়ত্ত করা", en: "Build sentences effortlessly with gender rules, 3 tenses, and the complete 6-case engine" },
+      { bn: "এয়ারপোর্ট, মেট্রো, সিম/ব্যাংক, ক্যাফে, বাসা ও হাসপাতাল একাই সামলে B1–C1 প্রো স্তরে পৌঁছানো", en: "Navigate daily life in Russia solo and master Aspect, Verbs of Motion, and B2–C1 workplace Russian" },
+    ],
+    prerequisites: {
+      bn: "কোনো পূর্ব রাশিয়ান বা ইংরেজি জ্ঞান লাগবে না — শুধু বাংলা পড়তে জানলেই শুরু করতে পারবে!",
+      en: "Zero prior Russian needed — anyone who can read Bengali can start from Chapter 1!",
+    },
+    modules: [
+      mod("ru-m1", 1, "L0–L1", { bn: "পর্ব ১: ৩৩ বর্ণমালা, শব্দ বানানো ও উচ্চারণ", en: "Part 1: 33 Cyrillic Letters, Syllables & Stress" }, { bn: "চেনা/ছদ্মবেশী অক্ষর, `Аканье` ও `Ь`/`Ъ`", en: "Reading Cyrillic, akanie & signs" }, [], [
+        "russian-cyrillic-alphabet-sounds",
+        "russian-syllables-stress-hard-soft",
+      ]),
+      mod("ru-m2", 2, "L2 · A1", { bn: "পর্ব ২: শব্দের লিঙ্গ, সংখ্যা ও প্রথম বাক্য গঠন", en: "Part 2: Gender, Numbers & First Sentences" }, { bn: "লিঙ্গ, বহুবচন, SVO, `У меня́ есть` ও প্রশ্ন", en: "Gender, plurals, SVO & questions" }, [], [
+        "russian-word-gender-plurals-pronouns",
+        "russian-first-sentences-svo-questions",
+      ]),
+      mod("ru-m3", 3, "L3–L4 · A2", { bn: "পর্ব ৩: ক্রিয়ার ৩ কাল ও সম্পূর্ণ ৬ কারক (Cases)", en: "Part 3: 3 Tenses & All 6 Russian Cases" }, { bn: "বর্তমান/অতীত/ভবিষ্যৎ + ৬ বিভক্তি ইঞ্জিন", en: "Verbs + Nominative to Instrumental" }, [], [
+        "russian-verbs-present-past-future",
+        "russian-cases-nom-acc-prep",
+        "russian-cases-gen-dat-inst",
+      ]),
+      mod("ru-m4", 4, "L5 · LIFE", { bn: "পর্ব ৪: রাশিয়া ভ্রমণ ও দৈনন্দিন সারভাইভাল কিট", en: "Part 4: Real-Life Russia Survival Kit" }, { bn: "এয়ারপোর্ট, মেট্রো, সিম, হালাল ক্যাফে, বাসা ও ডাক্তার", en: "Airport, metro, shops, flat & 112" }, [], [
+        "russian-survival-airport-metro-life",
+      ]),
+      mod("ru-m5", 5, "L6–L9+ · PRO", { bn: "পর্ব ৫: Aspect, Verbs of Motion ও প্রো লেভেল (B1 → C2)", en: "Part 5: Aspect, Motion & Pro Fluency (B1–C2)" }, { bn: "চলমান/সম্পন্ন, প্রিফিক্স, `что́бы`, Participles ও রোডম্যাপ", en: "Aspect pairs, prefixes, clauses & emails" }, [], [
+        "russian-aspect-verbs-of-motion",
+        "russian-pro-fluency-participles-registers",
+      ]),
+    ],
+    relatedProjectSlugs: ["russia-survival-fluency-playbook"],
   },
 ];

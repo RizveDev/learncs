@@ -128,6 +128,41 @@ export function CourseBrandIcon({ slug }: { slug: string }) {
         </svg>
       );
 
+    case "angular-enterprise-fullstack":
+      return (
+        <svg viewBox="0 0 48 48" className="h-11 w-11" aria-hidden="true">
+          <path d="M24 4 42 10.5 39 34 24 44 9 34 6 10.5 24 4z" fill="#DD0031" />
+          <path d="M24 4 42 10.5 39 34 24 44V4z" fill="#C3002F" />
+          <path
+            d="M24 11.5 13.5 34.5h3.9l2.1-5.2h9l2.1 5.2h3.9L24 11.5zm0 8 3 7.1h-6l3-7.1z"
+            fill="#FFFFFF"
+          />
+        </svg>
+      );
+
+    case "russian-language":
+      return (
+        <svg viewBox="0 0 48 48" className="h-11 w-11" aria-hidden="true">
+          <rect x="4" y="6" width="40" height="36" rx="9" fill="#0F172A" />
+          <rect x="6" y="8" width="36" height="10.6" rx="5" fill="#F8FAFC" />
+          <rect x="6" y="18.6" width="36" height="10.8" fill="#1D4ED8" />
+          <rect x="6" y="29.4" width="36" height="10.6" rx="5" fill="#DC2626" />
+          <rect x="6" y="15" width="36" height="4" fill="#F8FAFC" />
+          <rect x="6" y="29" width="36" height="4" fill="#DC2626" />
+          <text
+            x="24"
+            y="28.2"
+            textAnchor="middle"
+            fill="#FFFFFF"
+            fontSize="12.5"
+            fontWeight="900"
+            fontFamily="ui-sans-serif, system-ui, sans-serif"
+          >
+            РУ
+          </text>
+        </svg>
+      );
+
     case "devops-cloud-kubernetes":
       return (
         <svg viewBox="0 0 48 48" className="h-11 w-11" aria-hidden="true">

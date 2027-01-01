@@ -12,11 +12,15 @@ import { DSA_EXERCISES } from "./exercisesDsa";
 import { CPP_EXERCISES } from "./exercisesCpp";
 import { WAVE_A_EXERCISES } from "./exercisesWaveA";
 import { WAVE_B_EXERCISES } from "./exercisesWaveB";
+import { FRONTEND_EXERCISES } from "./exercisesFrontend";
+import { RUSSIAN_EXERCISES } from "./exercisesRussian";
 
 export const EXERCISES: ExerciseItem[] = [
   ...WEB_BACKEND_EXERCISES,
   ...WAVE_A_EXERCISES,
   ...WAVE_B_EXERCISES,
+  ...FRONTEND_EXERCISES,
+  ...RUSSIAN_EXERCISES,
   ...WAVE2_EXERCISES,
   ...SYSDESIGN_EXERCISES,
   {

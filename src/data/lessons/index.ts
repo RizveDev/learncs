@@ -89,6 +89,10 @@ import { MEMORY_OS_DEEP_MAP } from "./deep/memoryOsDeep";
 import { NET_DIST_DEEP_MAP } from "./deep/netDistDeep";
 import { SEC_DATA_DEEP_MAP } from "./deep/secDataDeep";
 import { DSA_ARCH_DEEP_MAP } from "./deep/dsaArchDeep";
+import { ANGULAR_LESSONS } from "./frontend/angularLessons";
+import { NEXTJS_LESSONS } from "./frontend/nextjsLessons";
+import { RUSSIAN_PART1_LESSONS } from "./languages/russianPart1";
+import { RUSSIAN_PART2_LESSONS } from "./languages/russianPart2";
 
 const DEEP_CHAPTER_MAP: Record<string, DeepChapterContent> = {
   "pointers-and-references": POINTERS_DEEP,
@@ -200,6 +204,10 @@ export const ALL_LESSONS: LessonData[] = [
   ...CSHARP_GAP_WAVE_B_LESSONS,
   ...CPP_GAP_WAVE_B_LESSONS,
   ...DSA_GAP_WAVE_B_LESSONS,
+  ...ANGULAR_LESSONS,
+  ...NEXTJS_LESSONS,
+  ...RUSSIAN_PART1_LESSONS,
+  ...RUSSIAN_PART2_LESSONS,
 ].map(attachDeepChapter);
 
 export function getLessonBySlug(slug: string): LessonData | undefined {

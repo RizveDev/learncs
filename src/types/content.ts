@@ -123,7 +123,8 @@ export type VisualizerId =
   | "realtime-protocols"
   | "cache-storage-policies"
   | "geo-prob-scale"
-  | "deploy-rollout-strategies";
+  | "deploy-rollout-strategies"
+  | "russian-cyrillic-cases";
 
 export type CodeMode =
   | "tri-lang"
@@ -132,7 +133,8 @@ export type CodeMode =
   | "rust-only"
   | "polyglot-backend"
   | "devops-sre"
-  | "postgres-dba";
+  | "postgres-dba"
+  | "russian-lang";
 
 export interface DeepPrimer {
   title: BiText;
@@ -564,7 +566,8 @@ export type CourseGroup =
   | "cloud-devops"
   | "ai-data"
   | "specialized"
-  | "product-leadership";
+  | "product-leadership"
+  | "world-languages";
 
 export interface CourseModule {
   id: string;

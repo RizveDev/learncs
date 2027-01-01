@@ -649,4 +649,356 @@ export const GUIDED_PROJECT_BLUEPRINTS: PortfolioProject[] = [
     ],
     interviewPitch: { bn: "দেখায় তুমি টেকনিক্যাল SEO-কে স্কেলেবল ইঞ্জিনিয়ারিং টুল দিয়ে অটোমেট করতে পারো।", en: "Elevates SEO beyond checklists into repeatable automated engineering audits." },
   }),
+  bp({
+    slug: "dotnet-modular-monolith-angular-nextjs",
+    trackId: 9,
+    tier: "Expert",
+    level: "Advanced",
+    roleSlugs: ["backend", "frontend"],
+    nativeStack: [
+      ".NET 10",
+      "ASP.NET Core",
+      "Modular Monolith",
+      "VSA",
+      "EF Core + PostgreSQL",
+      "YARP BFF",
+      "Angular 19+",
+      "Next.js 16",
+      "Outbox",
+      "OpenTelemetry",
+      "Playwright",
+    ],
+    title: {
+      bn: "End-to-End .NET Modular Monolith + VSA with Angular & Next.js BFF",
+      en: "End-to-End .NET Modular Monolith (VSA) + Angular & Next.js BFF",
+    },
+    tagline: {
+      bn: "একটি আসল এন্টারপ্রাইজ SaaS সিস্টেম: `Identity`/`Catalog`/`Ordering`/`Billing` আলাদা Postgres স্কিমা, Transactional Outbox, `HttpOnly` BFF কুকি, এবং Angular ও Next.js দুটি ক্লায়েন্টই শুরু থেকে প্রোডাকশন পর্যন্ত!",
+      en: "Build an enterprise SaaS commerce backbone from scratch: 4 isolated .NET Modular Monolith/VSA modules over PostgreSQL schemas, Transactional Outbox, YARP BFF (`HttpOnly` cookies), plus both Angular and Next.js frontends.",
+    },
+    estimatedHours: "24–36 hrs",
+    repoStructure: [
+      "README.md",
+      "docker-compose.yml",
+      "docs/adr/0001-modular-monolith-and-bff.md",
+      "src/BuildingBlocks/{Domain,Outbox,Observability,Contracts}/",
+      "src/Modules/Identity/{Features,Data,IdentityModule.cs}",
+      "src/Modules/Catalog/{Features,Data,CatalogModule.cs}",
+      "src/Modules/Ordering/{Features,Data,OrderingModule.cs}",
+      "src/Modules/Billing/{Features,Data,BillingModule.cs}",
+      "src/Gateway.Bff/{Program.cs,appsettings.json}",
+      "src/Host.Api/{Program.cs}",
+      "apps/web-angular/src/app/{core,features/{catalog,ordering,billing}}/",
+      "apps/web-nextjs/src/{proxy.ts,app/{(public),(app),api/bff}}/",
+      "tests/{ArchitectureTests,IntegrationTests,e2e-playwright}/",
+      ".github/workflows/ci.yml",
+    ],
+    architectureDiagram: `flowchart LR
+  User["Browser (HttpOnly Cookie)"] --> NG["Angular 19+ SPA"]
+  User --> NX["Next.js 16 Native BFF"]
+  NG -->|"/api/** + X-CSRF"| YARP["YARP BFF"]
+  YARP -->|"Bearer + traceparent"| API[".NET Host.Api (VSA)"]
+  NX -->|"Bearer + x-request-id"| API
+  subgraph MODS["Isolated PG Schemas"]
+    ID["Identity"]
+    CAT["Catalog"]
+    ORD["Ordering"]
+    BIL["Billing"]
+  end
+  API --> MODS
+  ORD -->|"Outbox"| OB["Worker"]
+  OB -->|"Idempotent"| BIL
+  MODS --> PG[("PostgreSQL 18")]
+  API --> OTEL["OpenTelemetry"]`,
+    deliverables: [
+      { bn: "৪টি আলাদা Postgres স্কিমাযুক্ত .NET মডিউল (`Identity`, `Catalog`, `Ordering`, `Billing`) + NetArchTest বাউন্ডারি গার্ড", en: "4 schema-isolated .NET VSA modules enforced by NetArchTest architecture rules" },
+      { bn: "Transactional Outbox + Idempotent Consumer (`Ordering` → `Billing`) ও RFC 9457 `ProblemDetails`", en: "Crash-safe Transactional Outbox bridging Ordering to Billing with RFC 9457 error contracts" },
+      { bn: "YARP BFF + Next.js Native BFF — ব্রাউজারে শূন্য JWT (`HttpOnly; Secure; SameSite=Lax` + CSRF + header stripping)", en: "Dual BFF security boundary keeping OAuth tokens strictly server-side" },
+      { bn: "Angular Feature-Slice (`signal`/`httpResource`/`exhaustMap`) ও Next.js (`use cache`/Server Actions/`proxy.ts`)", en: "Both Angular & Next.js apps implementing identical commerce workflows" },
+      { bn: "Testcontainers + `HttpTestingController` + Playwright E2E + GitHub Actions CI + OTel ট্রেস কোরিলেশন", en: "Full test pyramid, OpenTelemetry trace correlation, and CI pipeline" },
+    ],
+    milestones: [
+      ms(
+        "m1",
+        1,
+        { bn: "মনোরিপো, ADR ও PostgreSQL স্কিমা বাউন্ডারি", en: "Monorepo, ADR & Isolated PG Schemas" },
+        { bn: "একটি ADR লিখে ৪টি মডিউলের সীমানা ও `docker-compose.yml` (Postgres + Redis + OTel Collector) চালু করো।", en: "Lock architectural boundaries in ADR-0001 and boot Postgres, Redis, and OTel Collector locally." },
+        [
+          { bn: "`src/Modules/{Identity,Catalog,Ordering,Billing}` ও আলাদা `DbContext` (নিজস্ব Postgres স্কিমা) তৈরি করো", en: "Create 4 module projects each owning its own EF Core `DbContext` and Postgres schema" },
+          { bn: "`NetArchTest` লিখে নিষিদ্ধ ক্রস-মডিউল ইমপোর্ট (`Ordering` → `Billing.Internal`) CI-তেই ফেল করাও", en: "Add NetArchTest rule failing CI on forbidden cross-module references" },
+          { bn: "`docs/adr/0001-modular-monolith-and-bff.md`-এ Modular Monolith বনাম Microservices ট্রেড-অফ লেখো", en: "Record Modular Monolith + Dual BFF rationale in ADR-0001" },
+        ],
+        { bn: "`docker compose up -d` ও `dotnet test` সবুজ; ইচ্ছাকৃতভাবে ক্রস-মডিউল রেফারেন্স দিলে NetArchTest লাল হয়।", en: "`dotnet test` passes and deliberately referencing another module's internal type breaks NetArchTest." },
+        { bn: "মডিউলগুলোর মধ্যে শেয়ার করবে শুধুই `*.Contracts` ইভেন্ট/DTO — কোনো EF Entity নয়!", en: "Share only immutable Contracts/events across modules, never EF entities." },
+        {
+          filename: "tests/ArchitectureTests/ModuleBoundaryTests.cs",
+          lang: "csharp",
+          code: `using NetArchTest.Rules;
+using Xunit;
+
+public sealed class ModuleBoundaryTests
+{
+    [Fact]
+    public void Ordering_Should_Not_Depend_On_Billing_Internals()
+    {
+        var result = Types.InAssembly(typeof(Modules.Ordering.OrderingModule).Assembly)
+            .ShouldNot()
+            .HaveDependencyOn("Modules.Billing.Features")
+            .GetResult();
+
+        Assert.True(result.IsSuccessful, "Use Integration Events / Contracts instead!");
+    }
+}`,
+        },
+      ),
+      ms(
+        "m2",
+        2,
+        { bn: "Vertical Slice ফিচার, FluentValidation ও RFC 9457", en: "Vertical Slices, Validation & RFC 9457" },
+        { bn: "`Catalog` ও `Ordering`-এ ফোল্ডার-ভিত্তিক VSA স্লাইস বানাও (`CreateOrder`, `GetOrder`, `ListOrders`)।", en: "Ship clean self-contained VSA slices returning consistent RFC 9457 ProblemDetails." },
+        [
+          { bn: "প্রতিটি স্লাইসে Command/Query, Validator, Endpoint, এবং DTO একই ফাইলে/ফোল্ডারে রাখো", en: "Colocate Request, FluentValidation, Handler, and Minimal API route per slice" },
+          { bn: "সার্ভার-সাইড দাম গণনা (ক্লায়েন্ট `price` সম্পূর্ণ উপেক্ষা) ও `Idempotency-Key` হেডার যুক্ত করো", en: "Recompute totals strictly server-side and enforce `Idempotency-Key` on order creation" },
+          { bn: "Global Exception Handler দিয়ে সব এররে `ProblemDetails` + `traceId` ফেরত দাও", en: "Map domain/validation errors to RFC 9457 `ProblemDetails` with W3C `traceId`" },
+        ],
+        { bn: "একই `Idempotency-Key` দিয়ে ২ বার `POST /api/orders` করলে ১টিই অর্ডার তৈরি হয় এবং ২য় বারে `409`/`200` cached উত্তর দেয়।", en: "Duplicate `Idempotency-Key` POST creates strictly 1 order row in PostgreSQL." },
+        { bn: "Controller-ভিত্তিক বড় `OrderService` বানিও না — ছোট ও ফোকাসড স্লাইস রাখো।", en: "Keep slices cohesive; avoid god `OrderService` classes." },
+        {
+          filename: "src/Modules/Ordering/Features/CreateOrder/CreateOrderEndpoint.cs",
+          lang: "csharp",
+          code: `app.MapPost("/api/orders", async (
+    CreateOrderRequest req,
+    [FromHeader(Name = "Idempotency-Key")] string idempotencyKey,
+    OrderingDbContext db,
+    CancellationToken ct) =>
+{
+    if (string.IsNullOrWhiteSpace(idempotencyKey))
+        return Results.Problem(title: "Missing Idempotency-Key", statusCode: 400);
+
+    var order = Order.CreateServerPriced(req.Items, idempotencyKey);
+    db.Orders.Add(order);
+    await db.SaveChangesAsync(ct); // writes Order + OutboxMessage atomically!
+    return Results.Created($"/api/orders/{order.Id}", new { order.Id, order.Total });
+}).RequireAuthorization();`,
+        },
+      ),
+      ms(
+        "m3",
+        3,
+        { bn: "Transactional Outbox (`Ordering` → `Billing`)", en: "Transactional Outbox & Idempotent Billing" },
+        { bn: "অর্ডার সেভ আর ইনভয়েস ইভেন্টের মাঝখানে সার্ভার ক্র্যাশ করলেও ডেটা যেন কখনোই হারিয়ে না যায়!", en: "Guarantee zero lost events between order persistence and billing invoice generation." },
+        [
+          { bn: "একই DB ট্রানজ্যাকশনে `ordering.orders` এবং `ordering.outbox_messages` লিখো", en: "Persist domain row and outbox record inside the same EF Core transaction" },
+          { bn: "ব্যাকগ্রাউন্ড ওয়ার্কার দিয়ে `FOR UPDATE SKIP LOCKED` ব্যাচ পোল করে `OrderPlaced` ডিসপ্যাচ করো", en: "Poll pending messages safely across replicas with `SKIP LOCKED`" },
+          { bn: "`Billing` মডিউলে `processed_messages(event_id PK)` দিয়ে ডুপ্লিকেট ইনভয়েস ঠেকাও", en: "Deduplicate consumer retries via primary-key inbox tracking" },
+        ],
+        { bn: "অর্ডার ক্রিয়েটের পর ওয়ার্কার কিল করে আবার চালু করলেও ১টিই ইনভয়েস তৈরি হয় — ০ লস, ০ ডুপ্লিকেট।", en: "Kill/restart worker mid-flight and confirm exactly 1 invoice is generated." },
+        { bn: "কখনোই `SaveChangesAsync()`-এর পরে ব্রোকার `Publish()` সরাসরি করবে না (dual-write bug!)।", en: "Avoid dual writes by committing outbox messages in the same SQL transaction." },
+      ),
+      ms(
+        "m4",
+        4,
+        { bn: "YARP BFF ও Zero-Token Auth (`HttpOnly` কুকি)", en: "YARP BFF & Zero-Token Auth Boundary" },
+        { bn: "ব্রাউজার থেকে JWT সরিয়ে `HttpOnly; Secure; SameSite=Lax` কুকি + CSRF + DataProtection চালু করো।", en: "Keep OAuth tokens strictly server-side behind YARP and hardened cookies." },
+        [
+          { bn: "`src/Gateway.Bff`-এ YARP কনফিগার করে `/api/**` রিকোয়েস্ট `Host.Api`-তে প্রক্সি করো", en: "Configure YARP reverse proxy routes forwarding `/api/**` to `Host.Api`" },
+          { bn: "ইনকামিং ব্রাউজার `X-User-Id`/`X-Tenant-Id`/`Authorization` হেডার strip করে ভেরিফায়েড সেশন থেকে বসাও", en: "Strip spoofable client headers and inject server-held bearer token" },
+          { bn: "সব POST/PATCH/DELETE-এ `X-CSRF` / Origin যাচাই ও Redis DataProtection কি শেয়ারিং সেট করো", en: "Enforce CSRF/Origin checks and Redis-backed DataProtection keys" },
+        ],
+        { bn: "`document.cookie` চেক করলে সেশন টোকেন পাওয়া যায় না, এবং নকল `X-Tenant-Id` হেডার দিয়েও অন্যের ডেটা পড়া যায় না।", en: "Zero session token visible in JS; spoofed tenant headers cleanly ignored/rejected." },
+        { bn: "সার্ভার-সাইডে `X-Tenant-Id`, `X-User-Id`, ও `Authorization` strip করে নতুন করে বসাও।", en: "Always strip untrusted browser identity headers before injecting server tokens." },
+        {
+          filename: "src/Gateway.Bff/Program.cs",
+          lang: "csharp",
+          code: `builder.Services.AddReverseProxy()
+    .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"))
+    .AddTransforms(ctx => ctx.AddRequestTransform(transform =>
+    {
+        transform.ProxyRequest.Headers.Remove("X-Tenant-Id");
+        transform.ProxyRequest.Headers.Remove("X-User-Id");
+        transform.ProxyRequest.Headers.Remove("Authorization");
+        // Attach server-verified token & W3C traceparent here
+        return ValueTask.CompletedTask;
+    }));`,
+        },
+      ),
+      ms(
+        "m5",
+        5,
+        { bn: "Angular 19+ ও Next.js 16 ফ্রন্টএন্ড ইমপ্লিমেন্টেশন", en: "Build Angular & Next.js Frontends" },
+        { bn: "একই .NET ব্যাকএন্ডের সাথে দুটি স্ট্যান্ডার্ড ফ্রন্টএন্ড অপশনই তৈরি ও যাচাই করো।", en: "Implement Catalog, Order Creation, Live Search, and RFC 9457 error handling in both stacks." },
+        [
+          { bn: "**Angular (`apps/web-angular`):** Standalone + Zoneless + Signals, `features/ordering`, `httpResource` সার্চ, `exhaustMap` সাবমিট, `HttpInterceptorFn`, RFC 9457 Form ম্যাপার ও `@defer` চার্ট", en: "**Angular:** Zoneless signals, `httpResource` search, `exhaustMap` checkout, `ProblemDetails` form mapper, `@defer` island" },
+          { bn: "**Next.js (`apps/web-nextjs`):** App Router `(public)`/`(app)`, RSC `children` কম্পোজিশন, `\"use cache\"` + `cacheTag` ক্যাটালগ, Zod + `useActionState` + `updateTag` অ্যাকশন ও `proxy.ts` CSP nonce", en: "**Next.js:** RSC composition, explicit `use cache` catalog, zero-trust Server Actions (`useActionState` + `updateTag`), thin `proxy.ts`" },
+        ],
+        { bn: "Angular-এ `HttpTestingController` + `httpMock.verify()` এবং Next.js-এ `output: 'standalone'` + `npm run build` পাস।", en: "Both frontends compile cleanly, enforce strict boundaries, and surface `traceId` on errors." },
+        { bn: "`proxy.ts` শুধু routing, CSP nonce ও `x-request-id`-এ রাখো; ভারী DB কল DAL/API-তে করো।", en: "Keep `proxy.ts` thin and verify auth inside DAL, Actions, and `.NET` endpoints." },
+        {
+          filename: "apps/web-nextjs/src/proxy.ts",
+          lang: "typescript",
+          code: `import { NextResponse, type NextRequest } from "next/server";
+
+export function proxy(request: NextRequest) {
+  const reqId = request.headers.get("x-request-id") ?? crypto.randomUUID();
+  const headers = new Headers(request.headers);
+  headers.set("x-request-id", reqId);
+  const res = NextResponse.next({ request: { headers } });
+  res.headers.set("x-request-id", reqId);
+  return res;
+}
+
+export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"] };`,
+        },
+      ),
+      ms(
+        "m6",
+        6,
+        { bn: "Testcontainers, Playwright E2E, OTel ও CI/CD", en: "Full Tests, Observability & CI Pipeline" },
+        { bn: "রোলিং ডিপ্লয়ের আগে আসল Postgres, কুকি ও ডিস্ট্রিবিউটেড ট্রেসিং এন্ড-টু-এন্ড প্রমাণ করো।", en: "Verify the entire vertical stack automatically on every PR with CI gates." },
+        [
+          { bn: "Testcontainers দিয়ে আসল PostgreSQL-এ `CreateOrder` → Outbox → `Billing` ইন্টিগ্রেশন টেস্ট চালাও", en: "Run Testcontainers Postgres integration test verifying atomic Outbox + Billing invoice" },
+          { bn: "Playwright E2E: লগইন → অর্ডার তৈরি → রিলোড → `document.cookie` চেক → ডাবল-ক্লিক টেস্ট", en: "Playwright smoke covering login, order creation, reload persistence & `HttpOnly` cookie check" },
+          { bn: "GitHub Actions CI: `dotnet test` + Angular `budgets` + Next.js build + OTel `traceId` যাচাই", en: "Automate backend tests, frontend budgets, and E2E checks in `.github/workflows/ci.yml`" },
+        ],
+        { bn: "নতুন ক্লোনে ১টি `docker compose up` ও CI রান সবুজ; যেকোনো ব্যর্থ অর্ডারের `traceId` OTel ড্যাশবোর্ডে Angular/Next.js → BFF → .NET → Postgres জুড়ে দেখা যায়!", en: "End-to-end distributed trace visible from browser request through BFF and .NET into Postgres." },
+        { bn: "যেকোনো নতুন মডিউল ভাগ করার আগে লোড/টিম মেট্রিক দেখো — আগে থেকেই Microservices নয়!", en: "Extract a module to its own service only when scaling or team ownership genuinely justifies it." },
+      ),
+    ],
+    rubric: [
+      { bn: "কেন Microservices-এর বদলে Modular Monolith + VSA বেছে নিলে, এবং কোন সিগন্যাল পেলে `Billing` মডিউল আলাদা সার্ভিসে ভাঙবে?", en: "Why start with a Modular Monolith + VSA over Microservices, and what concrete signal triggers extracting `Billing`?" },
+      { bn: "ব্রাউজারে `localStorage`-এর বদলে Angular-এ YARP BFF আর Next.js-এ Native BFF কীভাবে XSS ব্লাস্ট রেডিয়াস কমায় — আর CSRF কেন তবুও দরকার?", en: "How do YARP BFF and Next.js Native BFF shrink XSS blast radius, and why is CSRF protection still mandatory?" },
+      { bn: "অর্ডার সেভ হওয়ার ঠিক ১ms পর `.NET` পড ক্র্যাশ করলে Transactional Outbox + Idempotent Inbox কীভাবে ঠিক ১টি ইনভয়েস নিশ্চিত করে?", en: "How do Transactional Outbox and Idempotent Inbox guarantee exactly-once invoice creation if the pod crashes right after commit?" },
+      { bn: "একই API কল Angular (`httpResource` + `exhaustMap`) আর Next.js (RSC + `useActionState` + `updateTag`)-এ কীভাবে রেস-কন্ডিশন ও ডাবল-সাবমিট ঠেকায়?", en: "Compare how Angular and Next.js each handle stale reads, double-submit writes, and cache freshness." },
+    ],
+    interviewPitch: {
+      bn: "একটি সিঙ্গেল প্রজেক্টেই প্রমাণ করে তুমি বাস্তব কোম্পানির এন্টারপ্রাইজ আর্কিটেকচার — .NET Modular Monolith/VSA, Outbox, YARP/Next.js BFF, Angular Signals, Next.js 16 RSC/Caching, OpenTelemetry ও Playwright E2E — সব একসাথে প্রোডাকশন-লেভেলে বানাতে ও ডিফেন্ড করতে পারো!",
+      en: "A flagship enterprise portfolio piece demonstrating end-to-end command of .NET Modular Monolith/VSA, Transactional Outbox, zero-token BFF security, Angular Signals, Next.js 16 RSC/caching, OpenTelemetry tracing, and full-stack testing.",
+    },
+  }),
+  bp({
+    slug: "russia-survival-fluency-playbook",
+    trackId: 12,
+    tier: "Practitioner",
+    level: "Beginner",
+    roleSlugs: ["frontend", "backend"],
+    nativeStack: [
+      "Cyrillic (33 Letters)",
+      "Akanie Phonetics",
+      "6 Russian Cases",
+      "3 Tenses + Aspect",
+      "Verbs of Motion",
+      "TORFL A1 → C1",
+    ],
+    title: {
+      bn: "৩০–৯০ দিনের রাশিয়া যাত্রা ও প্রো-ফ্লুয়েন্সি প্র্যাকটিস প্লেবুক",
+      en: "30–90 Day Russia Arrival & Pro Fluency Playbook",
+    },
+    tagline: {
+      bn: "শূন্য থেকে (শুধু বাংলা পড়ে) রাশিয়ায় টিকে থাকা, অফিস/ইউনিভার্সিটিতে কথা বলা ও TORFL B1–C1 অর্জনের ৬-মাইলস্টোন ব্যক্তিগত অ্যাকশন প্লেবুক!",
+      en: "A 6-milestone practical roadmap taking a Bengali reader from 33 Cyrillic letters to confident arrival in Russia and B1–C1 fluency.",
+    },
+    estimatedHours: "30–90 days (25 min/day)",
+    repoStructure: [
+      "Week-1/33-cyrillic-flashcards.md",
+      "Week-2/top-300-survival-words.md",
+      "Week-3-4/self-intro-60s-audio.mp3",
+      "Month-2/6-case-cheatbook.md",
+      "Month-2/russia-arrival-scripts/{airport,metro,sim-bank,cafe,flat,clinic}.md",
+      "Month-3/aspect-and-motion-pairs.md",
+      "Month-4-6/workplace-emails-and-news-notes.md",
+    ],
+    architectureDiagram: `flowchart LR
+  M1["M1: 33 Letters & Stress"] --> M2["M2: Gender, Plurals & 300 Words"]
+  M2 --> M3["M3: 3 Tenses & First Sentences"]
+  M3 --> M4["M4: All 6 Cases Engine"]
+  M4 --> M5["M5: Russia Survival Roleplays"]
+  M5 --> M6["M6: Aspect, Motion & Pro B2-C1"]`,
+    deliverables: [
+      { bn: "৭ দিনে ৩৩ সিরিলিক অক্ষর + ২০টি আসল মস্কো সাইনবোর্ড ঝরঝরে পড়া", en: "Sight-read all 33 Cyrillic letters and 20 Moscow street signs in Week 1" },
+      { bn: "নিজের ১-মিনিটের রাশিয়ান পরিচয় অডিও + ৩০০ কোর শব্দের নোটবুক", en: "Recorded 60s Russian self-introduction + 300 high-frequency words" },
+      { bn: "১-পাতার ৬-কারক ও ৩-কালের ব্যক্তিগত ব্যাকরণ চিট-শিট", en: "Personal 1-page 6-Case & 3-Tense formula reference sheet" },
+      { bn: "এয়ারপোর্ট, মেট্রো, দোকান, হালাল ক্যাফে, বাসা ও ডাক্তার — ৬টি রোলপ্লে স্ক্রিপ্ট", en: "6 rehearsed survival dialogues for landing and living in Russia" },
+      { bn: "টপ ৫০ Aspect জোড়া + Verbs of Motion প্রিফিক্স + প্রফেশনাল ইমেইল প্যাক", en: "Top 50 Aspect pairs, Motion verbs & Russian work email templates" },
+    ],
+    milestones: [
+      ms(
+        "m1",
+        1,
+        { bn: "সপ্তাহ ১: ৩৩ বর্ণমালা, ৭ ছদ্মবেশী অক্ষর ও `Аканье`", en: "Week 1: 33 Cyrillic Letters & Stress" },
+        { bn: "যেকোনো ছাপার রাশিয়ান সাইনবোর্ড ইংরেজি/বাংলা ট্রান্সলেশন ছাড়াই পড়া।", en: "Decode printed Russian signs accurately without looking up letters." },
+        [
+          { bn: "অধ্যায় ১ ও ২ শেষ করো এবং ভিজ্যুয়ালাইজারে সব ৩৩ অক্ষরের অডিও শোনো", en: "Complete Chapters 1–2 and shadow all 33 audio letters in the interactive lab" },
+          { bn: "৭টি ছদ্মবেশী অক্ষর (`В, Е, Н, Р, С, У, Х`) ও ২০টি মস্কো সাইনবোর্ড খাতায় লেখো", en: "Hand-write the 7 False Friends and decode 20 real street/metro signs" },
+        ],
+        { bn: "`ВХОД`, `ВЫХОД`, `АПТЕКА`, `ВОКЗАЛ`, `РЕСТОРАН`, `МОЛОКО` (মালাকো) ২ সেকেন্ডে পড়তে পারো।", en: "Read 20 Cyrillic signs aloud smoothly under 2 seconds each." },
+        { bn: "প্রথম সপ্তাহে হাতের লেখা (cursive) নয় — আগে ছাপার অক্ষর ১০০% পাকা করো!", en: "Master block print 100% before touching Russian cursive." },
+      ),
+      ms(
+        "m2",
+        2,
+        { bn: "সপ্তাহ ২–৩: লিঙ্গ, সংখ্যা (১–১০০০), SVO ও ৩ কাল", en: "Weeks 2–3: Gender, Numbers & 3 Tenses" },
+        { bn: "৩০০ কোর শব্দ, দাম বলা ও নিজের ১-মিনিটের পরিচয় তৈরি করা।", en: "Build a 300-word core vocabulary and speak in Present, Past, and Future." },
+        [
+          { bn: "অধ্যায় ৩, ৪, ও ৫ শেষ করো (`мой/моя́/моё`, `У меня́ есть`, `-л/-ла/-ли`)", en: "Finish Chapters 3–5 covering gender, SVO, `У меня́ есть`, and all 3 tenses" },
+          { bn: "দোকানের দাম (`1 рубль / 2–4 рубля́ / 5+ рубле́й`) ও ৬ বাক্যের নিজের পরিচয় অডিও রেকর্ড করো", en: "Practice prices and record your 60-second Russian introduction" },
+        ],
+        { bn: "না দেখে গতকাল, আজ ও আগামীকাল নিয়ে ৬টি সঠিক বাক্য বলতে পারো।", en: "Speak 6 cold sentences across yesterday, today, and tomorrow." },
+        { bn: "ইংরেজির `is/am/are` ও `do/does` ভুলে গিয়ে সরাসরি রাশিয়ান SVO ফর্মুলা অনুসরণ করো।", en: "Drop auxiliary `is/do` and trust the Russian pitch question rule." },
+      ),
+      ms(
+        "m3",
+        3,
+        { bn: "সপ্তাহ ৪–৬: সম্পূর্ণ ৬-কারক (Cases) ইঞ্জিন", en: "Weeks 4–6: Complete 6-Case Engine" },
+        { bn: "বাংলা বিভক্তির মতো করে ৬টি কারকের শেষ অক্ষর অটোমেটিক করে ফেলা।", en: "Make Nominative through Instrumental feel automatic in real speech." },
+        [
+          { bn: "অধ্যায় ৬ ও ৭ শেষ করো এবং ৬-কেস ভিজ্যুয়ালাইজারে ১০টি প্রিয় শব্দ রূপান্তর করো", en: "Complete Chapters 6–7 and drill 10 daily nouns across all 6 cases" },
+          { bn: "১ পাতার নিজের `6-Case Cheatbook` বানাও (`в Москве́` vs `в Москву́`, `нет + Gen`, `Мне + Dat`, `с + Inst`)", en: "Write your personal 1-page 6-case cheat sheet" },
+        ],
+        { bn: "`Мне ну́жен ко́фе без са́хара, с молоко́м` এবং `Я живу́ в Москве́ / е́ду в Москву́` না ভেবেই বলতে পারো।", en: "Produce location, destination, absence, age, and profession sentences effortlessly." },
+        { bn: "প্রিপজিশন (`без/из/для` = Gen, `с` = Inst, `в/на` = Prep/Acc) সাথে জুড়ে মুখস্থ করো!", en: "Always learn prepositions paired with their required case." },
+      ),
+      ms(
+        "m4",
+        4,
+        { bn: "সপ্তাহ ৭–৮: রাশিয়া অ্যারাইভাল ও দৈনন্দিন ৬টি রোলপ্লে", en: "Weeks 7–8: 6 Real-Life Arrival Roleplays" },
+        { bn: "রাশিয়ায় ল্যান্ড করার প্রথম ২৪ ঘণ্টা থেকে মাসিক জীবনযাপন একাই সামলানো।", en: "Handle immigration, metro, SIM, dining, housing, and emergencies solo." },
+        [
+          { bn: "অধ্যায় ৮-এর ৬টি সংলাপ (এয়ারপোর্ট, মেট্রো/ট্রয়কা, সুপারমার্কেট, হালাল ক্যাফে, ফ্ল্যাট, ডাক্তার/112) শ্যাডো করো", en: "Shadow all 6 dialogues in Chapter 8 aloud" },
+          { bn: "`ФИО` ফর্ম ফিলআপ ও `Паке́т ну́жен? Ка́ртой и́ли нали́чными?` দ্রুত উত্তর দেওয়ার ড্রিল করো", en: "Drill rapid checkout and official `ФИО` form vocabulary" },
+        ],
+        { bn: "ইংরেজি ছাড়াই ৬টি পরিস্থিতির প্রতিটি রোলপ্লেতে স্বচ্ছন্দে উত্তর দিতে পারো।", en: "Complete all 6 arrival roleplays entirely in Russian." },
+      ),
+      ms(
+        "m5",
+        5,
+        { bn: "মাস ৩: Verb Aspect ও Verbs of Motion (TORFL B1)", en: "Month 3: Aspect & Verbs of Motion (B1)" },
+        { bn: "চলমান বনাম সম্পন্ন কাজ এবং পায়ে/গাড়িতে + প্রিফিক্স ক্রিয়া আয়ত্ত করা।", en: "Cross the A2 → B1 fluency threshold with aspect pairs and prefixed motion." },
+        [
+          { bn: "অধ্যায় ৯ শেষ করে টপ ৫০ Imperfective/Perfective জোড়া ফ্ল্যাশকার্ড বানাও", en: "Build flashcards for the top 50 НСВ/СВ aspect pairs" },
+          { bn: "রোজ ৫ মিনিট `идти́/ходи́ть`, `е́хать/е́здить`, ও `при-/у-/в-/вы-/пере-` দিয়ে নিজের দিনের গল্প বলো", en: "Narrate your daily commute aloud using 2×2 motion verbs and prefixes" },
+        ],
+        { bn: "`бу́ду` + Perfective ভুল শূন্য; `Вы выхо́дите?` ও স্ট্যান্ডআপ আপডেট ঝরঝরে।", en: "Zero `бу́ду` + Perfective errors; natural commute & work updates." },
+      ),
+      ms(
+        "m6",
+        6,
+        { bn: "মাস ৪–৬: প্রো ফ্লুয়েন্সি (B2 → C1/C2) ও অফিস/মিডিয়া", en: "Months 4–6: Pro Russian (B2 → C1/C2)" },
+        { bn: "জটিল বাক্য, অফিস ইমেইল, সংবাদ ও নেটিভ কথোপকথনে সাবলীল হওয়া।", en: "Operate comfortably in Russian workplaces, universities, and native media." },
+        [
+          { bn: "অধ্যায় ১০ শেষ করে `что́бы` (+Past), `е́сли бы`, `кото́рый`, ও Participles অনুশীলন করো", en: "Master `что́бы`, `е́сли бы`, declined `кото́рый`, and news participles" },
+          { bn: "প্রতিদিন ১৫ মিনিট রাশিয়ান পডকাস্ট/সংবাদ শোনো ও সপ্তাহে ২টি রাশিয়ান ইমেইল/ডায়েরি লেখো", en: "Immerse 15 min/day in Russian media and write 2 short workplace/diary pieces weekly" },
+        ],
+        { bn: "৩–৫ মিনিট টানা নিজের কাজ/লক্ষ্য নিয়ে রাশিয়ানে বলতে পারো এবং সহজ সংবাদ পড়ে ৮০%+ বোঝো।", en: "Hold a 5-minute unscripted Russian conversation and read standard news smoothly." },
+      ),
+    ],
+    rubric: [
+      { bn: "তুমি কি ট্রান্সলেটর ছাড়াই যেকোনো ছাপার রাশিয়ান সাইনবোর্ড ও মেনু পড়ে উচ্চারণ করতে পারো?", en: "Can you read printed Russian signs and menus aloud without a translator?" },
+      { bn: "`в Москве́` বনাম `в Москву́`, `нет + Gen`, `Мне + Dat`, ও `с/рабо́тать + Inst` কি স্বতঃস্ফূর্তভাবে আসে?", en: "Do all 6 cases trigger naturally on everyday nouns and prepositions?" },
+      { bn: "ক্যাফে, মেট্রো, সুপারমার্কেট ও অফিসে বিনয়ী `Вы` ও `Я бы хоте́л(а)` ব্যবহার করতে পারো?", en: "Can you navigate Russia politely using `Вы` and `Я бы хоте́л(а)`?" },
+    ],
+    interviewPitch: {
+      bn: "এই ৬-মাইলস্টোন প্লেবুক অনুসরণ করলে শুধু বাংলা জানা একজন শিক্ষার্থীও শূন্য থেকে শুরু করে রাশিয়ায় সম্পূর্ণ স্বাধীনভাবে চলাফেরা, পড়াশোনা ও প্রফেশনাল কাজ করার মতো প্রো-লেভেল রাশিয়ান আয়ত্ত করতে পারবে!",
+      en: "A structured, zero-to-pro personal mastery plan turning Cyrillic beginners into independent, workplace-ready Russian speakers.",
+    },
+  }),
 ];
