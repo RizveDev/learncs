@@ -2,8 +2,9 @@
 
 import React from "react";
 import Link from "next/link";
-import { Terminal, FlaskConical, FolderGit2, Compass, Briefcase, BookOpen, Wrench, Users } from "lucide-react";
+import { FlaskConical, FolderGit2, Compass, Briefcase, BookOpen, Wrench, Users } from "lucide-react";
 import { useApp } from "@/context/AppContext";
+import { KarmoLabsMark } from "./KarmoLabsLogo";
 
 const FOOTER_LINKS = [
   { href: "/courses", bn: "সব কোর্স", en: "ACADEMY" },
@@ -52,9 +53,7 @@ export function Footer() {
       <div className="border-t border-[var(--border)]">
         <div className="mx-auto flex w-full max-w-full flex-col items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 py-7 sm:flex-row">
           <Link href="/" className="inline-flex items-center gap-2.5 font-bold tracking-tight">
-            <span className="flex h-8 w-8 items-center justify-center rounded bg-[var(--brand)] text-[var(--on-brand)]">
-              <Terminal className="h-4 w-4" />
-            </span>
+            <KarmoLabsMark className="h-8 w-8 shrink-0" />
             <span className="text-lg text-[var(--text)]">
               Karmo<span className="text-[var(--brand)]">Labs</span>
             </span>

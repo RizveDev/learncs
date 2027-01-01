@@ -35,6 +35,7 @@ import type { CourseMenuGroup } from "@/lib/navigation";
 import type { SiteConfigResponse, SiteSettings } from "@/types/cms";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { Footer } from "./Footer";
+import { KarmoLabsMark } from "./KarmoLabsLogo";
 
 const SearchModal = dynamic(
   () => import("./SearchModal").then((mod) => mod.SearchModal),
@@ -383,9 +384,7 @@ export function AppShell({
               )}
 
               <Link href="/" className="flex shrink-0 items-center gap-2.5 text-[var(--text)]">
-                <span className="inline-flex h-8 w-8 items-center justify-center rounded bg-[var(--brand)] text-[var(--on-brand)]">
-                  <Terminal className="h-4 w-4" />
-                </span>
+                <KarmoLabsMark className="h-8 w-8 shrink-0" />
                 <span className="text-[19px] font-bold tracking-tight">
                   Karmo<span className="text-[var(--brand)]">Labs</span>
                 </span>
