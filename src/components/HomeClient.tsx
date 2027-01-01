@@ -4,7 +4,9 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  Award,
   BookOpen,
+  Brain,
   Briefcase,
   ChevronLeft,
   ChevronRight,
@@ -20,6 +22,7 @@ import {
   Search,
   Server,
   ShieldAlert,
+  ShieldCheck,
   Terminal,
   Users,
   Wrench,
@@ -529,6 +532,200 @@ export function HomeClient({ data }: { data: HomeViewData }) {
       </section>
 
       <div className="mx-auto w-full max-w-full space-y-12 px-4 py-10 sm:px-6 lg:px-8 sm:py-12">
+
+        {/* 1. KarmoLabs 3-Pillar Ecosystem Band (Academy · Studio · Mentorship) */}
+        <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm sm:p-8">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border)] pb-5">
+            <div className="space-y-1.5">
+              <span className="inline-block rounded-full bg-[var(--brand)]/12 px-3 py-1 font-mono-code text-[11px] font-bold uppercase tracking-wide text-[var(--brand)]">
+                KarmoLabs Ecosystem · karmolabs.com
+              </span>
+              <h2 className="text-2xl font-extrabold text-[var(--text)] sm:text-3xl">
+                {lang === "bn"
+                  ? "শুধু কোর্স নয় — পূর্ণাঙ্গ ইঞ্জিনিয়ারিং প্ল্যাটফর্ম"
+                  : "More Than Courses — A Complete Engineering House"}
+              </h2>
+              <p className="max-w-2xl text-sm text-[var(--text-muted)]">
+                {lang === "bn"
+                  ? "একই ইন্ডাস্ট্রি স্ট্যান্ডার্ডে শেখা (Academy), সফটওয়্যার তৈরি করা (Studio) এবং ক্যারিয়ার গড়া (Mentorship)।"
+                  : "Consistent industry standards across structured learning (Academy), real software delivery (Studio), and 1:1 guidance (Mentorship)."}
+              </p>
+            </div>
+            <Link
+              href="/playbook"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-4 py-2 text-xs font-bold text-[var(--text)] transition hover:border-[var(--brand)] hover:text-[var(--brand)]"
+            >
+              <BookOpen className="h-3.5 w-3.5 text-[var(--brand)]" />
+              <span>{lang === "bn" ? "ওপেন প্লেবুক পড়ুন" : "Read Open Playbook"}</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            <Link
+              href="/courses"
+              className="group flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] p-5 transition hover:border-[var(--brand)]"
+            >
+              <div className="space-y-2">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--brand)]/12 text-[var(--brand)]">
+                  <BookOpen className="h-4.5 w-4.5" />
+                </span>
+                <h3 className="text-base font-bold text-[var(--text)]">
+                  {lang === "bn" ? "১. KarmoLabs Academy" : "1. KarmoLabs Academy"}
+                </h3>
+                <p className="text-xs leading-relaxed text-[var(--text-muted)]">
+                  {lang === "bn"
+                    ? "বাংলা ও ইংরেজিতে ৩২টি কোর্স, ৩০৫+ ডিপ লেসন, ইন্টারঅ্যাক্টিভ ভিজ্যুয়ালাইজার ও সার্টিফিকেশন এক্সাম।"
+                    : "Bilingual 32-course curriculum, 305+ deep lessons, interactive visualizers & anti-cheat exams."}
+                </p>
+              </div>
+              <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[var(--brand)] transition group-hover:translate-x-0.5">
+                {lang === "bn" ? "কোর্স দেখুন" : "Explore Academy"} <ArrowRight className="h-3.5 w-3.5" />
+              </span>
+            </Link>
+
+            <Link
+              href="/services"
+              className="group flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] p-5 transition hover:border-[var(--brand)]"
+            >
+              <div className="space-y-2">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--brand)]/12 text-[var(--brand)]">
+                  <Wrench className="h-4.5 w-4.5" />
+                </span>
+                <h3 className="text-base font-bold text-[var(--text)]">
+                  {lang === "bn" ? "২. KarmoLabs Studio" : "2. KarmoLabs Studio"}
+                </h3>
+                <p className="text-xs leading-relaxed text-[var(--text-muted)]">
+                  {lang === "bn"
+                    ? "কাস্টম SaaS (.NET Core, Angular, Next.js), আর্কিটেকচার অডিট ও ক্লায়েন্ট প্রজেক্ট ডেলিভারি।"
+                    : "Custom SaaS (.NET Core, Angular, Next.js), architecture audits, and client delivery."}
+                </p>
+              </div>
+              <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[var(--brand)] transition group-hover:translate-x-0.5">
+                {lang === "bn" ? "প্রজেক্ট সাবমিট করুন" : "Submit a Project"} <ArrowRight className="h-3.5 w-3.5" />
+              </span>
+            </Link>
+
+            <Link
+              href="/mentorship"
+              className="group flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] p-5 transition hover:border-[var(--brand)]"
+            >
+              <div className="space-y-2">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--brand)]/12 text-[var(--brand)]">
+                  <Users className="h-4.5 w-4.5" />
+                </span>
+                <h3 className="text-base font-bold text-[var(--text)]">
+                  {lang === "bn" ? "৩. Mentorship & Talent Loop" : "3. Mentorship & Talent Loop"}
+                </h3>
+                <p className="text-xs leading-relaxed text-[var(--text-muted)]">
+                  {lang === "bn"
+                    ? "১:১ লাইভ মেন্টরশিপ, মক ইন্টারভিউ এবং টপ সার্টিফায়েড স্টুডেন্টদের জন্য রিয়েল প্রজেক্টে কাজের সুযোগ।"
+                    : "1:1 mentorship, live mock interviews, and real project paths for top certified learners."}
+                </p>
+              </div>
+              <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[var(--brand)] transition group-hover:translate-x-0.5">
+                {lang === "bn" ? "মেন্টরশিপ দেখুন" : "Join Mentorship"} <ArrowRight className="h-3.5 w-3.5" />
+              </span>
+            </Link>
+          </div>
+        </section>
+
+        {/* 1.5. Signature KarmoLabs Platform Features (4-Card Differentiator Strip) */}
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 className="text-2xl font-extrabold tracking-tight text-[var(--text)]">
+                {lang === "bn" ? "কেন KarmoLabs আলাদা?" : "Signature Platform Features"}
+              </h2>
+              <p className="mt-1 text-sm text-[var(--text-muted)]">
+                {lang === "bn"
+                  ? "সাধারণ AI চ্যাটবটের বদলে হিউম্যান সাইকোলজি ও প্রোডাকশন বাস্তবতায় তৈরি শেখার পরিবেশ।"
+                  : "Built on learning science, real failure simulations, and verifiable proof-of-work."}
+              </p>
+            </div>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <Link
+              href="/war-room"
+              className="group rounded-xl border border-rose-500/30 bg-[var(--surface)] p-5 shadow-sm transition hover:border-rose-500"
+            >
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-rose-500/12 text-rose-600 dark:text-rose-400">
+                <ShieldAlert className="h-4.5 w-4.5" />
+              </span>
+              <h3 className="mt-3 text-sm font-bold text-[var(--text)]">
+                {lang === "bn" ? "War-Room আউটেজ ল্যাব" : "War-Room Outage Lab"}
+              </h3>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
+                {lang === "bn"
+                  ? "৬টি রিয়েল প্রোডাকশন আউটেজ — লগ ও মেট্রিক দেখে নিজেই ঠিক করো (Productive Failure)।"
+                  : "Debug 6 real production outages with telemetry & logs before seeing answers."}
+              </p>
+              <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-rose-600 dark:text-rose-400">
+                {lang === "bn" ? "ওয়ার-রুমে যাও" : "Enter War-Room"} <ArrowRight className="h-3 w-3" />
+              </span>
+            </Link>
+
+            <Link
+              href="/courses/math-for-cs-ai"
+              className="group rounded-xl border border-indigo-500/30 bg-[var(--surface)] p-5 shadow-sm transition hover:border-indigo-500"
+            >
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-500/12 text-indigo-600 dark:text-indigo-400">
+                <Brain className="h-4.5 w-4.5" />
+              </span>
+              <h3 className="mt-3 text-sm font-bold text-[var(--text)]">
+                {lang === "bn" ? "Socratic কোচ ও Math ট্র্যাক" : "Socratic Coach & Math"}
+              </h3>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
+                {lang === "bn"
+                  ? "সরাসরি উত্তর না দিয়ে ৪-ধাপের প্রশ্নে শেখানো + নতুন Math for CS & AI কোর্স।"
+                  : "4-step no-spoiler Socratic hints plus our new Math for CS, Eng & AI course."}
+              </p>
+              <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-indigo-600 dark:text-indigo-400">
+                {lang === "bn" ? "ম্যাথ শুরু করো" : "Start Math Track"} <ArrowRight className="h-3 w-3" />
+              </span>
+            </Link>
+
+            <Link
+              href="/u/guest"
+              className="group rounded-xl border border-amber-500/30 bg-[var(--surface)] p-5 shadow-sm transition hover:border-amber-500"
+            >
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-amber-500/12 text-amber-600 dark:text-amber-400">
+                <Award className="h-4.5 w-4.5" />
+              </span>
+              <h3 className="mt-3 text-sm font-bold text-[var(--text)]">
+                {lang === "bn" ? "Verified Profile ও এক্সাম" : "Verified Profile & Exams"}
+              </h3>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
+                {lang === "bn"
+                  ? "২,৩৯১+ প্রশ্নের অ্যান্টি-চিটিং এক্সাম, `KL-` ব্যাজ ও শেয়ারযোগ্য Proof-of-Work প্রোফাইল।"
+                  : "2,391-question anti-cheat bank, badges & shareable Proof-of-Work profile."}
+              </p>
+              <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-amber-600 dark:text-amber-400">
+                {lang === "bn" ? "প্রোফাইল দেখো" : "View Profile"} <ArrowRight className="h-3 w-3" />
+              </span>
+            </Link>
+
+            <Link
+              href="/playbook"
+              className="group rounded-xl border border-[var(--brand)]/30 bg-[var(--surface)] p-5 shadow-sm transition hover:border-[var(--brand)]"
+            >
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--brand)]/12 text-[var(--brand)]">
+                <ShieldCheck className="h-4.5 w-4.5" />
+              </span>
+              <h3 className="mt-3 text-sm font-bold text-[var(--text)]">
+                {lang === "bn" ? "Open Engineering Playbook" : "Open Engineering Playbook"}
+              </h3>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
+                {lang === "bn"
+                  ? "Modular Monolith, VSA, Git/PR চেকলিস্ট, সিকিউরিটি ও অপারেশনাল স্ট্যান্ডার্ড।"
+                  : "Modular Monolith, VSA, PR checklists, security & SRE standards."}
+              </p>
+              <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[var(--brand)]">
+                {lang === "bn" ? "প্লেবুক পড়ো" : "Read Playbook"} <ArrowRight className="h-3 w-3" />
+              </span>
+            </Link>
+          </div>
+        </section>
 
         {/* 2. Featured Deep Engineering Tracks (.tpx-courses style) */}
         <section className="space-y-5">
@@ -1070,105 +1267,6 @@ export function HomeClient({ data }: { data: HomeViewData }) {
                   })}
                 </div>
               </div>
-            </div>
-          </div>
-        </section>
-
-        {/* KarmoLabs 3-Pillar Ecosystem Band (Academy · Studio · Mentorship) */}
-        <section className="mx-auto w-full max-w-full px-4 py-12 sm:px-6 lg:px-8">
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm sm:p-10">
-            <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border)] pb-6">
-              <div className="space-y-1.5">
-                <span className="inline-block rounded-full bg-[var(--brand)]/12 px-3 py-1 font-mono-code text-[11px] font-bold uppercase tracking-wide text-[var(--brand)]">
-                  KarmoLabs Ecosystem · karmolabs.com
-                </span>
-                <h2 className="text-2xl font-extrabold text-[var(--text)] sm:text-3xl">
-                  {lang === "bn"
-                    ? "শুধু কোর্স নয় — পূর্ণাঙ্গ ইঞ্জিনিয়ারিং প্ল্যাটফর্ম"
-                    : "More Than Courses — A Complete Engineering House"}
-                </h2>
-                <p className="max-w-2xl text-sm text-[var(--text-muted)]">
-                  {lang === "bn"
-                    ? "একই ইন্ডাস্ট্রি স্ট্যান্ডার্ডে শেখা (Academy), সফটওয়্যার তৈরি করা (Studio) এবং ক্যারিয়ার গড়া (Mentorship)।"
-                    : "Consistent industry standards across structured learning (Academy), real software delivery (Studio), and 1:1 guidance (Mentorship)."}
-                </p>
-              </div>
-              <Link
-                href="/playbook"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-4 py-2 text-xs font-bold text-[var(--text)] transition hover:border-[var(--brand)] hover:text-[var(--brand)]"
-              >
-                <BookOpen className="h-3.5 w-3.5 text-[var(--brand)]" />
-                <span>{lang === "bn" ? "ওপেন প্লেবুক পড়ুন" : "Read Open Playbook"}</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-
-            <div className="mt-6 grid gap-5 md:grid-cols-3">
-              <Link
-                href="/courses"
-                className="group flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] p-5 transition hover:border-[var(--brand)]"
-              >
-                <div className="space-y-2">
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--brand)]/12 text-[var(--brand)]">
-                    <BookOpen className="h-4.5 w-4.5" />
-                  </span>
-                  <h3 className="text-base font-bold text-[var(--text)]">
-                    {lang === "bn" ? "১. KarmoLabs Academy" : "1. KarmoLabs Academy"}
-                  </h3>
-                  <p className="text-xs leading-relaxed text-[var(--text-muted)]">
-                    {lang === "bn"
-                      ? "বাংলা ও ইংরেজিতে ৭-লেভেল কোর্স, ইন্টারঅ্যাক্টিভ ভিজ্যুয়ালাইজার ও অ্যান্টি-চিটিং সার্টিফিকেশন এক্সাম।"
-                      : "Bilingual 7-level curriculum, interactive visualizers, and anti-cheat certification exams."}
-                  </p>
-                </div>
-                <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[var(--brand)] group-hover:translate-x-0.5 transition">
-                  {lang === "bn" ? "কোর্স দেখুন" : "Explore Academy"} <ArrowRight className="h-3.5 w-3.5" />
-                </span>
-              </Link>
-
-              <Link
-                href="/services"
-                className="group flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] p-5 transition hover:border-[var(--brand)]"
-              >
-                <div className="space-y-2">
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--brand)]/12 text-[var(--brand)]">
-                    <Wrench className="h-4.5 w-4.5" />
-                  </span>
-                  <h3 className="text-base font-bold text-[var(--text)]">
-                    {lang === "bn" ? "২. KarmoLabs Studio" : "2. KarmoLabs Studio"}
-                  </h3>
-                  <p className="text-xs leading-relaxed text-[var(--text-muted)]">
-                    {lang === "bn"
-                      ? "কাস্টম SaaS (.NET Core, Angular, Next.js), আর্কিটেকচার অডিট ও ক্লায়েন্ট প্রজেক্ট ডেলিভারি।"
-                      : "Custom SaaS (.NET Core, Angular, Next.js), architecture audits, and client delivery."}
-                  </p>
-                </div>
-                <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[var(--brand)] group-hover:translate-x-0.5 transition">
-                  {lang === "bn" ? "প্রজেক্ট সাবমিট করুন" : "Submit a Project"} <ArrowRight className="h-3.5 w-3.5" />
-                </span>
-              </Link>
-
-              <Link
-                href="/mentorship"
-                className="group flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] p-5 transition hover:border-[var(--brand)]"
-              >
-                <div className="space-y-2">
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--brand)]/12 text-[var(--brand)]">
-                    <Users className="h-4.5 w-4.5" />
-                  </span>
-                  <h3 className="text-base font-bold text-[var(--text)]">
-                    {lang === "bn" ? "৩. Mentorship & Talent Loop" : "3. Mentorship & Talent Loop"}
-                  </h3>
-                  <p className="text-xs leading-relaxed text-[var(--text-muted)]">
-                    {lang === "bn"
-                      ? "১:১ লাইভ মেন্টরশিপ, মক ইন্টারভিউ এবং টপ সার্টিফায়েড স্টুডেন্টদের জন্য রিয়েল প্রজেক্টে কাজের সুযোগ।"
-                      : "1:1 mentorship, live mock interviews, and real project paths for top certified learners."}
-                  </p>
-                </div>
-                <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[var(--brand)] group-hover:translate-x-0.5 transition">
-                  {lang === "bn" ? "মেন্টরশিপ দেখুন" : "Join Mentorship"} <ArrowRight className="h-3.5 w-3.5" />
-                </span>
-              </Link>
             </div>
           </div>
         </section>
