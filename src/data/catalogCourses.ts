@@ -723,4 +723,62 @@ export const CATALOG_BLUEPRINT_COURSES: CourseDef[] = [
     ],
     relatedProjectSlugs: ["russia-survival-fluency-playbook"],
   },
+  {
+    slug: "math-for-cs-ai",
+    group: "ai-data",
+    level: "Zero → Top 1%",
+    accent: "indigo",
+    contentStatus: "complete",
+    waveNumber: 1,
+    nativeStack: ["Discrete Math", "Number Theory", "Linear Algebra", "Calculus", "Probability", "IEEE-754 & SLO Math"],
+    title: {
+      bn: "ম্যাথ ফর CS, ইঞ্জিনিয়ারিং ও AI (শূন্য থেকে টপ ১%)",
+      en: "Math for CS, Engineering & AI (Zero → Top 1%)",
+    },
+    shortTitle: "Math for CS & AI",
+    tagline: {
+      bn: "Discrete Math → Number Theory & Crypto → Linear Algebra → Calculus & Gradients → Probability & Info Theory → Practical Engineering Math!",
+      en: "From logic, proofs, and RSA math through linear algebra, backprop, Bayes, entropy, IEEE-754 stability, and capacity/SLO math.",
+    },
+    description: {
+      bn: "স্কুলের শুকনো সূত্র নয় — MIT 6.042J, 3Blue1Brown, MIT 18.06, Mathematics for Machine Learning, Rosen ও Concrete Mathematics থেকে যাচাইকৃত ১২টি ডিপ লেসন, যেখানে প্রতিটি গণিত সরাসরি প্রোডাকশন বাগ ও AI/সিস্টেমসের সাথে যুক্ত।",
+      en: "Twelve deep bilingual lessons grounded in MIT 6.042J, 3Blue1Brown, MIT 18.06, MML Book, Rosen, Concrete Mathematics, Goldberg IEEE-754, and Google SRE.",
+    },
+    outcomes: [
+      { bn: "De Morgan, Induction, Pigeonhole ও RSA ক্রিপ্টো ম্যাথ দিয়ে বাগ-মুক্ত গার্ড ও ID সাইজিং", en: "Write bug-free logic guards, inductive proofs, and collision-safe ID sizing" },
+      { bn: "Cosine Similarity, SVD/PCA, Chain Rule/Backprop ও Gradient Descent হাতে-কলমে বোঝা", en: "Master embeddings, SVD/PCA, backpropagation, and stable optimization" },
+      { bn: "Bayes, Entropy, IEEE-754 Softmax/Log-Sum-Exp, Little’s Law ও P99 ক্যাপাসিটি প্ল্যানিং", en: "Apply Bayes, cross-entropy, Log-Sum-Exp, Little’s Law, Amdahl, and SLO budgets" },
+    ],
+    prerequisites: {
+      bn: "হাইস্কুল বেসিক গণিত ও যেকোনো একটি প্রোগ্রামিং ভাষার প্রাথমিক ধারণা।",
+      en: "High-school algebra and basic familiarity with any programming language.",
+    },
+    modules: [
+      mod("math-m1", 1, "L0–L1 · DISCRETE", { bn: "পর্ব ১: লজিক, প্রুফ, সেট ও ইনডাকশন", en: "Part 1: Logic, Proofs, Sets & Induction" }, { bn: "De Morgan, quantifiers, invariants", en: "Boolean guards & recursion proofs" }, [], [
+        "math-logic-truth-tables-proofs",
+        "math-sets-relations-induction",
+      ], "Rosen, MIT 6.042J"),
+      mod("math-m2", 2, "L2 · CRYPTO & COUNT", { bn: "পর্ব ২: Combinatorics ও Number Theory / Crypto", en: "Part 2: Combinatorics & Number Theory / Crypto" }, { bn: "Birthday Paradox, `-1 % 5`, RSA", en: "Collisions, modular math & RSA" }, [], [
+        "math-combinatorics-pigeonhole-recurrences",
+        "math-number-theory-crypto-foundations",
+      ], "Concrete Mathematics, Clark NT"),
+      mod("math-m3", 3, "L3–L4 · LINALG", { bn: "পর্ব ৩: Linear Algebra (AI ও 3D জ্যামিতি)", en: "Part 3: Linear Algebra (Vectors, SVD & PCA)" }, { bn: "Cosine similarity, eigenvalues, SVD", en: "Embeddings & dimensionality reduction" }, [], [
+        "math-vectors-matrices-transformations",
+        "math-eigenvalues-svd-pca",
+      ], "3Blue1Brown, MIT 18.06, MML Book"),
+      mod("math-m4", 4, "L5 · CALCULUS", { bn: "পর্ব ৪: Calculus, Gradients ও Optimization", en: "Part 4: Calculus, Gradients & Optimization" }, { bn: "Chain rule, backprop, GD/AdamW", en: "Derivatives to stable training" }, [], [
+        "math-derivatives-chain-rule-backprop",
+        "math-optimization-gradient-descent-convexity",
+      ], "3Blue1Brown, MML Book"),
+      mod("math-m5", 5, "L6 · PROB & INFO", { bn: "পর্ব ৫: Probability, Statistics ও Info Theory", en: "Part 5: Probability, Bayes & Info Theory" }, { bn: "Base-rate fallacy, entropy, A/B tests", en: "Bayes, cross-entropy & p-hacking" }, [], [
+        "math-probability-bayes-distributions",
+        "math-information-theory-entropy-estimation",
+      ], "Bishop PRML, MML Book"),
+      mod("math-m6", 6, "L7–L9+ · ENG MATH", { bn: "পর্ব ৬: Practical Engineering Math", en: "Part 6: Practical Engineering Math" }, { bn: "IEEE-754, Log-Sum-Exp, Little’s Law, P99", en: "Stability, quantization & SLO math" }, [], [
+        "math-floating-point-numerical-stability",
+        "math-capacity-queueing-slo-engineering",
+      ], "Goldberg IEEE-754, Google SRE Book"),
+    ],
+    relatedProjectSlugs: [],
+  },
 ];

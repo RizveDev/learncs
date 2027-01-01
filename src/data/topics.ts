@@ -584,4 +584,28 @@ export const TOPIC_CATEGORIES: TopicCategory[] = [
       "russian-pro-fluency-participles-registers",
     ],
   },
+  {
+    id: "math-for-cs-ai",
+    label: { bn: "ম্যাথ ফর CS ও AI (শূন্য → টপ ১%)", en: "Math for CS, Engineering & AI" },
+    shortLabel: "Math for CS & AI",
+    accent: "indigo",
+    description: {
+      bn: "Discrete Math, Number Theory & Crypto, Linear Algebra, Calculus & Gradients, Probability & Info Theory এবং Practical Engineering Math।",
+      en: "Discrete Math, Crypto Number Theory, Linear Algebra, Calculus & Backprop, Probability, Entropy, IEEE-754 & Capacity/SLO Math.",
+    },
+    lessonSlugs: [
+      "math-logic-truth-tables-proofs",
+      "math-sets-relations-induction",
+      "math-combinatorics-pigeonhole-recurrences",
+      "math-number-theory-crypto-foundations",
+      "math-vectors-matrices-transformations",
+      "math-eigenvalues-svd-pca",
+      "math-derivatives-chain-rule-backprop",
+      "math-optimization-gradient-descent-convexity",
+      "math-probability-bayes-distributions",
+      "math-information-theory-entropy-estimation",
+      "math-floating-point-numerical-stability",
+      "math-capacity-queueing-slo-engineering",
+    ],
+  },
 ];

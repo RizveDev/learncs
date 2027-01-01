@@ -93,6 +93,8 @@ import { ANGULAR_LESSONS } from "./frontend/angularLessons";
 import { NEXTJS_LESSONS } from "./frontend/nextjsLessons";
 import { RUSSIAN_PART1_LESSONS } from "./languages/russianPart1";
 import { RUSSIAN_PART2_LESSONS } from "./languages/russianPart2";
+import { MATH_PART1_LESSONS } from "./math/mathPart1Discrete";
+import { MATH_PART2_LESSONS } from "./math/mathPart2LinAlgCalcProb";
 
 const DEEP_CHAPTER_MAP: Record<string, DeepChapterContent> = {
   "pointers-and-references": POINTERS_DEEP,
@@ -208,6 +210,8 @@ export const ALL_LESSONS: LessonData[] = [
   ...NEXTJS_LESSONS,
   ...RUSSIAN_PART1_LESSONS,
   ...RUSSIAN_PART2_LESSONS,
+  ...MATH_PART1_LESSONS,
+  ...MATH_PART2_LESSONS,
 ].map(attachDeepChapter);
 
 export function getLessonBySlug(slug: string): LessonData | undefined {

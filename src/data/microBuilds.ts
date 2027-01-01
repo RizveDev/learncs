@@ -1991,6 +1991,69 @@ export const MICRO_BUILDS: MicroBuildSpec[] = [
       { bn: "সব ৪ দৃশ্যে ইংরেজি ছাড়াই উত্তর দিতে পারো।", en: "Complete all 4 scenes purely in Russian." },
     ],
   },
+  {
+    id: "mb-math-bayes",
+    slug: "math-micro-bayes-spam-filter",
+    track: "python",
+    courseSlug: "math-for-cs-ai",
+    estimatedMinutes: 30,
+    level: "Boring Starter",
+    title: { bn: "Naive Bayes Spam Filter (Log-Space)", en: "Naive Bayes Spam Filter (Log-Space)" },
+    boringGoal: {
+      bn: "মাত্র ৫০ লাইনের Python-এ Laplace Smoothing + log-probability ব্যবহার করে সত্যিকারের Bayes ক্লাসিফায়ার বানানো — কোনো scikit-learn ছাড়া!",
+      en: "Build a real Naive Bayes classifier from scratch with Laplace smoothing and log-probabilities—no ML frameworks.",
+    },
+    constraints: [
+      { bn: "কোনো ML লাইব্রেরি নয় — শুধু Python `math.log` ও `Counter`।", en: "Use only Python stdlib (`math.log`, `collections.Counter`)." },
+      { bn: "অচেনা শব্দের জন্য `+1` Laplace smoothing বাধ্যতামূলক।", en: "Handle unseen tokens with add-1 Laplace smoothing." },
+    ],
+    stuckScenarios: [
+      { bn: "সরাসরি সম্ভাবনা গুণ করতে গিয়ে সব স্কোর `0.0` (underflow) হয়ে যাওয়া।", en: "Multiplying raw probabilities underflows to `0.0`." },
+      { bn: "অচেনা শব্দে `KeyError` বা `log(0)` ক্র্যাশ।", en: "Missing vocabulary words crash with `log(0)`." },
+    ],
+    aiTeacherPrompt: {
+      bn: "I am building a tiny Naive Bayes spam filter in Python with log-probabilities and Laplace smoothing. Do NOT write the code. Ask me 1 question about why summing logs beats multiplying probabilities.",
+      en: "I am building a tiny Naive Bayes spam filter in Python with log-probabilities. Do NOT write the code; ask me 1 guiding question.",
+    },
+    variations: [
+      { title: { bn: "Base-Rate Shift", en: "Base-Rate Shift" }, twist: { bn: "স্প্যাম prior `0.5` থেকে `0.01`-এ নামিয়ে false positive দেখো।", en: "Drop prior to `0.01` and observe precision changes." } },
+    ],
+    verificationChecklist: [
+      { bn: "অচেনা শব্দ থাকলেও ক্র্যাশ ছাড়াই ক্লাসিফাই করে।", en: "Handles unseen words without crashing or returning 0." },
+      { bn: "Log-space যোগ ব্যবহৃত হয়েছে।", en: "Scores computed strictly in log-space." },
+    ],
+  },
+  {
+    id: "mb-math-gd",
+    slug: "math-micro-gradient-descent-lab",
+    track: "python",
+    courseSlug: "math-for-cs-ai",
+    estimatedMinutes: 35,
+    level: "Core Rep",
+    title: { bn: "1D/2D Gradient Descent ও Divergence Lab", en: "1D/2D Gradient Descent & Divergence Lab" },
+    boringGoal: {
+      bn: "নিজের হাতে GD ও Momentum লিখে দেখো ঠিক কোন Learning Rate-এ লস `0`-তে নামে আর কখন `NaN` হয়ে ফেটে পড়ে!",
+      en: "Implement GD and Momentum from scratch and observe exact stability boundaries and divergence traps.",
+    },
+    constraints: [
+      { bn: "PyTorch/NumPy ছাড়া বিশুদ্ধ Python/TS লুপে লেখো।", en: "Pure Python or TypeScript—zero ML libraries." },
+      { bn: "`isfinite(loss)` গার্ড দিয়ে ডাইভারজেন্স হলে নিরাপদে থামাও।", en: "Abort cleanly with a clear error when loss becomes non-finite." },
+    ],
+    stuckScenarios: [
+      { bn: "`lr = 1.5` দিলে `-20, +40, -80` হয়ে বিস্ফোরণ।", en: "`lr = 1.5` oscillates and diverges exponentially." },
+    ],
+    aiTeacherPrompt: {
+      bn: "I am coding gradient descent on f(x,y) = x^2 + 25y^2 with momentum. Do NOT give me the code. Ask me 1 question about why the y-axis oscillates.",
+      en: "I am coding gradient descent on x^2 + 25y^2. Do NOT write the code; ask me 1 question about ravine oscillations.",
+    },
+    variations: [
+      { title: { bn: "Compare Momentum", en: "Compare Momentum" }, twist: { bn: "Momentum (`beta=0.9`) যোগ করে iteration count তুলনা করো।", en: "Add momentum and compare convergence steps." } },
+    ],
+    verificationChecklist: [
+      { bn: "`lr = 0.1`-এ `loss < 0.01` পৌঁছায়।", en: "Converges cleanly at `lr = 0.1`." },
+      { bn: "`lr = 1.5` দিলে পরিষ্কার divergence এরর ধরে।", en: "Detects and aborts cleanly on `lr = 1.5`." },
+    ],
+  },
 ];
 
 export function getMicroBuildsForCourse(courseSlug: string): MicroBuildSpec[] {

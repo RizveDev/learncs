@@ -14,6 +14,7 @@ import { WAVE_A_EXERCISES } from "./exercisesWaveA";
 import { WAVE_B_EXERCISES } from "./exercisesWaveB";
 import { FRONTEND_EXERCISES } from "./exercisesFrontend";
 import { RUSSIAN_EXERCISES } from "./exercisesRussian";
+import { MATH_EXERCISES } from "./exercisesMath";
 
 export const EXERCISES: ExerciseItem[] = [
   ...WEB_BACKEND_EXERCISES,
@@ -21,6 +22,7 @@ export const EXERCISES: ExerciseItem[] = [
   ...WAVE_B_EXERCISES,
   ...FRONTEND_EXERCISES,
   ...RUSSIAN_EXERCISES,
+  ...MATH_EXERCISES,
   ...WAVE2_EXERCISES,
   ...SYSDESIGN_EXERCISES,
   {
